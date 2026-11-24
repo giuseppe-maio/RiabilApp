@@ -1,0 +1,1057 @@
+RiabilApp Matrice dei requisiti
+Versione 1.2   23 novembre 2026
+Questa matrice mostra come gli elementi tecnici soddisfano i requisiti funzionali e, nella vista inversa, quali requisiti giustificano ciascun elemento tecnico. Le due viste derivano dallo stesso insieme di relazioni. La copertura è progettuale: i documenti non attestano implementazione completata, test eseguiti o accettazione dei piloti.
+Documenti del progetto: Analisi funzionale; Analisi tecnica; Matrice dei requisiti.
+Riferimento di partenza: analisi preliminare v0.6. Cartella RiabilApp
+MR MET Significato delle relazioni
+Codice
+Relazione
+Uso
+D
+Realizzazione diretta
+L’elemento implementa il comportamento funzionale o il suo controllo specifico.
+S
+Supporto
+L’elemento rende possibile o protegge la realizzazione: stack, isolamento, infrastruttura o gestione.
+V
+Verifica
+L’elemento descrive come verificare il requisito; la relazione non sostituisce una realizzazione diretta.
+
+Un requisito è indicato come Progettato quando ha una realizzazione D e non dipende da una decisione aperta; è Condizionato quando rimangono decisioni di dominio o operative. In entrambi i casi l’implementazione e il collaudo sono ancora da eseguire. Lo stato Confermato del requisito funzionale riguarda la fonte della richiesta, non l’avanzamento del software.
+La classificazione considera le decisioni ancora aperte dichiarate dal requisito e quelle degli elementi tecnici collegati in D. La propagazione è conservativa: una decisione dell’elemento tecnico può riguardare soltanto parte del collegamento. Non si propagano decisioni appartenenti soltanto ad altri RF che condividono un RT. DEC-008 e DEC-012, confermate con S7, restano tracciate nel registro e cessano di essere condizioni aperte; DEC-011 continua a governare i termini. Conferma della richiesta e copertura progettuale mantengono significati distinti.
+Controllo del catalogo
+Esito strutturale
+Requisiti funzionali
+85
+Elementi tecnici
+68
+Relazioni complessive
+235
+RF con almeno una realizzazione D
+85
+RT collegati a uno o più RF
+68
+RF con decisioni aperte o regola da definire
+72
+Identificativi duplicati o relazioni verso ID inesistenti
+0
+Implementazioni e test attestati da questa matrice
+0; matrice di progetto
+
+La presenza di una relazione dimostra la tracciabilità prevista. La valutazione di sufficienza richiede la lettura dei criteri di accettazione RF, dei dettagli RT e delle decisioni collegate. Le verifiche strutturali comprendono unicità degli ID, esistenza dei riferimenti, almeno una D per RF e corrispondenza esatta delle due direzioni.
+MR RF Copertura dei requisiti funzionali
+MR RF ORG Organizzazioni, accessi e ruoli
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-ORG-001
+Profili dei due piloti
+RT-DAT-006 Organization.profile applica capacità server: singolo con una risorsa terapista; centro con individuali/posturale e seed di quattro terapisti più amministratore distinto.
+S RT-ARC-002
+Condizionato
+DEC-002
+RF-ORG-002
+Isolamento dei dati per organizzazione
+RT-DAT-001 Foreign key composte con org_id impediscono di collegare un record a un parent appartenente a un’altra organizzazione.
+RT-SEC-002 Il server valida membership e org_id e li propaga anche a job, callback, cache ed esportazioni.
+RT-SEC-003 RLS fail closed e ruolo runtime senza bypass impediscono letture/scritture incrociate anche se manca il filtro applicativo.
+S RT-CFG-003, RT-MSG-002, RT-REP-003, RT-SCH-003
+V RT-TST-001
+Progettato
+RF-ORG-003
+Autorizzazioni degli operatori
+RT-SEC-001 Login nominativo e sessione valida identificano l’operatore; revoca e CSRF impediscono richieste non autenticate o non valide.
+RT-SEC-004 Permission check per comando e membership applica la matrice dei ruoli anche agli accessi diretti alle API.
+S RT-API-003
+Condizionato
+DEC-001, DEC-013
+RF-ORG-004
+Viste operative e amministrative coerenti
+RT-SCH-007 Le viste per ruolo interrogano gli stessi eventi e versioni dell’agenda, evitando copie amministrative divergenti.
+S RT-ARC-003, RT-REP-001, RT-SCH-002
+V RT-TST-003
+Condizionato
+DEC-001
+
+MR RF PAZ Pazienti e disponibilità personali
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-PAZ-001
+Registrazione del paziente
+RT-DAT-003 Patient con identità interna e contatti separati registra una persona senza assumere il telefono come chiave.
+Condizionato
+DEC-019
+RF-PAZ-002
+Aggiornamento anagrafico
+RT-DAT-003 Aggiornamento dei campi ammessi con versione impedisce sovrascritture concorrenti e conserva i collegamenti storici.
+S RT-API-003
+Condizionato
+DEC-013, DEC-019
+RF-PAZ-003
+Ricerca dei pazienti
+RT-DAT-003 Ricerca normalizzata, filtrata per organizzazione e paginata restituisce soltanto i pazienti autorizzati.
+Progettato
+RF-PAZ-004
+Disattivazione con storico
+RT-DAT-004 Stato di disattivazione e decorrenza preservano riferimenti storici e segnalano gli appuntamenti futuri interessati.
+S RT-SEC-005
+Condizionato
+DEC-010, DEC-019
+RF-PAZ-005
+Indisponibilità personali
+RT-DAT-005 Acquisizione facoltativa di available_from qualificato e date di indisponibilità distinte impedisce di trattare una stima come certezza o come selezione della prima seduta.
+S RT-REC-002, RT-REC-008
+Condizionato
+DEC-009, DEC-010
+
+MR RF PRE Prestazioni individuali e di gruppo
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-PRE-001
+Classificazione e ambito delle prestazioni
+RT-DAT-006 Enum e controlli server vietano gruppo domiciliare, recuperi individuali e capacità centro nel profilo singolo.
+S RT-ARC-002, RT-CFG-002
+Condizionato
+DEC-002
+RF-PRE-002
+Scheda della prestazione
+RT-DAT-006 ServiceDefinition conserva modalità, luogo, durata e requisiti tipizzati da validare prima della prenotazione.
+Condizionato
+DEC-002
+RF-PRE-003
+Registrazione della prestazione erogata
+RT-PAY-001 PerformedService registra una sola erogazione effettiva con paziente, terapista, data e durata, distinta dalla prenotazione.
+S RT-REP-002
+Condizionato
+DEC-006
+
+MR RF RIS Risorse e disponibilità
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-RIS-001
+Inventario delle risorse
+RT-DAT-007 Resource censisce terapisti, stanze e unità fisiche di macchinario, con capacità e disponibilità proprie.
+Condizionato
+DEC-002
+RF-RIS-002
+Calendario delle disponibilità
+RT-SCH-001 Calendari disponibili e chiusure sono confrontati con l’intero intervallo di impiego prima dell’allocazione.
+S RT-DAT-007
+Condizionato
+DEC-002, DEC-010
+RF-RIS-003
+Controllo della capacità delle risorse
+RT-SCH-001 Exclusion constraints e unità fisiche distinte impediscono impieghi simultanei oltre le risorse disponibili.
+S RT-DAT-007, RT-GRP-004, RT-SCH-002, RT-SCH-004
+Condizionato
+DEC-002
+RF-RIS-004
+Intervalli di impiego delle risorse individuali
+RT-SCH-001 ResourceAllocation conserva intervallo specifico, preparazione e ripristino senza assumere uguale durata per tutte le risorse.
+S RT-DAT-007
+Condizionato
+DEC-002
+
+MR RF AGE Agenda individuale e prenotazioni
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-AGE-001
+Prenotazione completa della prestazione
+RT-SCH-002 Guard e transazione unica confermano evento, partecipante e tutte le allocazioni oppure annullano ogni effetto.
+S RT-API-001, RT-ARC-001, RT-OPS-006, RT-SCH-001
+V RT-TST-001
+Progettato
+RF-AGE-002
+Compatibilità degli impegni del paziente
+RT-SCH-003 PatientCommitment controlla gli impegni attivi, incluse riserve, impedendo prestazioni sovrapposte nella stessa organizzazione.
+S RT-REC-002
+Progettato
+RF-AGE-003
+Riprogrammazione senza perdita della prenotazione
+RT-SCH-004 Sostituzione atomica delle allocazioni conserva la prenotazione originaria quando il nuovo piano non è valido.
+S RT-API-003
+V RT-TST-001
+Progettato
+RF-AGE-004
+Annullamento della prestazione individuale
+RT-SCH-005 Cancel cambia stato e libera risorse mantenendo audit; non crea recuperi o corrispettivi per servizio non fruito.
+Condizionato
+DEC-006, DEC-010
+RF-AGE-005
+Luogo della visita domiciliare
+RT-SCH-006 VisitLocation associa il luogo all’appuntamento domiciliare senza richiedere una stanza o una sede del centro.
+Condizionato
+DEC-003
+RF-AGE-006
+Compatibilità dei trasferimenti
+RT-SCH-006 Verifica dei due vicini dell’agenda confronta viaggio stimato e buffer distinti con gli intervalli disponibili.
+S RT-ARC-004, RT-SCH-004
+Condizionato
+DEC-003
+RF-AGE-007
+Consultazione della giornata operativa
+RT-SCH-007 Read model per giorno locale, professionista e sede opzionale presenta eventi, risorse e attività da risolvere.
+S RT-ARC-003
+V RT-TST-003
+Progettato
+
+MR RF GRP Ginnastica posturale di gruppo
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-GRP-001
+Calendario ordinario dei gruppi
+RT-GRP-001 Ricorrenze versionate materializzano sedute datate con identità stabile e generazione ripetibile senza duplicati.
+Condizionato
+DEC-004
+RF-GRP-002
+Capienza configurabile della seduta
+RT-GRP-004 Conteggio dei SeatClaim attivi sotto lock confronta i posti con capacità configurata e capienza ammessa della stanza.
+S RT-CFG-001
+Progettato
+RF-GRP-003
+Impegno integrale del terapista
+RT-GRP-004 Una sola allocazione del terapista copre l’intera seduta, indipendentemente dal numero dei partecipanti.
+S RT-ANN-002
+Progettato
+RF-GRP-004
+Impegno integrale della stanza
+RT-GRP-004 Una sola allocazione della stanza copre l’intera seduta e ne impedisce l’uso concorrente per altre attività.
+S RT-ANN-002
+Progettato
+RF-GRP-005
+Partecipazioni ordinarie da iscrizione
+RT-GRP-003 Enrollment mensile genera partecipazioni ordinarie univoche riferite a gruppo, paziente e seduta concreta.
+Condizionato
+DEC-004, DEC-005, DEC-010
+RF-GRP-006
+Assenza che libera soltanto il posto
+RT-REC-001 L’assenza libera il solo claim del partecipante; le allocazioni comuni di terapista e stanza restano attive.
+Condizionato
+DEC-010
+RF-GRP-007
+Giorni di chiusura e calendario
+RT-GRP-001 Chiusure e modifiche della ricorrenza producono anteprima delle sedute coinvolte, senza cancellare silenziosamente prenotazioni esistenti.
+Condizionato
+DEC-004, DEC-015
+RF-GRP-008
+Registrazione delle presenze di gruppo
+RT-REC-006 AttendanceCommand registra l’esito di ogni partecipazione identificata e conserva rettifiche e ripetizioni senza doppio conteggio.
+S RT-REP-002
+Condizionato
+DEC-010
+
+MR RF ABB Abbonamenti mensili
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-ABB-001
+Durata mensile dell’abbonamento
+RT-GRP-002 Subscription conserva date effettive di un mese e un piano versionato; eccezioni non solari restano subordinate alla decisione.
+S RT-DAT-002
+V RT-TST-002
+Condizionato
+DEC-005, DEC-006
+RF-ABB-002
+Iscrizione per il mese successivo
+RT-GRP-002 Data di iscrizione distinta dal periodo consente l’acquisto nel mese precedente per validità nel successivo.
+Condizionato
+DEC-005, DEC-006
+RF-ABB-003
+Frequenza settimanale configurabile
+RT-GRP-002 sessionsPerWeek è un parametro del piano verificato sulle ricorrenze concrete, senza conversione automatica in otto sedute mensili.
+V RT-TST-002
+Condizionato
+DEC-005, DEC-006
+RF-ABB-004
+Validità e origine delle partecipazioni ordinarie
+RT-GRP-003 Partecipazione ordinaria riferisce iscrizione e abbonamento validi; non viene generata oltre il loro intervallo effettivo.
+S RT-REC-001
+Condizionato
+DEC-005, DEC-010, DEC-016
+
+MR RF REC Diritti e recuperi personali
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-REC-001
+Ambito esclusivo dei recuperi
+RT-REC-001 Il comando crea diritti solo da partecipazione ordinaria della posturale centro e rifiuta ogni altro ambito.
+S RT-CFG-001, RT-CFG-002, RT-DAT-006, RT-SCH-005
+Progettato
+RF-REC-002
+Diritto da assenza personale ordinaria
+RT-REC-001 La transazione di assenza ordinaria crea RecoveryRight con paziente, abbonamento, origine e scadenza persistiti.
+S RT-API-001
+Condizionato
+DEC-010
+RF-REC-003
+Unicità del diritto originario
+RT-REC-001 Vincolo UNIQUE sull’assenza di origine e comando idempotente impediscono duplicazioni anche con richieste concorrenti.
+S RT-API-002, RT-DAT-001, RT-GRP-003
+V RT-TST-001
+Progettato
+RF-REC-004
+Ordinamento FIFO
+RT-REC-003 Il matcher usa priority_at stabile: comunicazione alla prima entrata, nuovo istante solo al rientro S5; non compatibilità e rifiuto non alterano la posizione FIFO.
+Condizionato
+DEC-007
+RF-REC-005
+Idoneità della seduta ospitante
+RT-REC-002 EligibilityEvaluator valuta l’eventuale data dichiarata e la sua certezza insieme agli altri vincoli, distinguendo incompatibilità e necessità di verifica senza scegliere sempre la prima seduta.
+S RT-CFG-004, RT-DAT-005, RT-REC-003, RT-SCH-003
+Condizionato
+DEC-009, DEC-010
+RF-REC-006
+Riserva del posto per una proposta
+RT-REC-004 Claim, diritto, proposta e intenzione di invio condividono il commit; una sostituzione dopo rifiuto rilascia il precedente claim prima di crearne un altro.
+S RT-ARC-001, RT-GRP-004
+V RT-TST-001
+Condizionato
+DEC-011
+RF-REC-007
+Conferma della prenotazione di recupero
+RT-REC-005 Accettazione valida converte atomicamente la riserva solo con diritto ancora attivo e termini rispettati; stato terminale impedisce conferme tardive anche su posti liberi.
+S RT-API-001, RT-API-002, RT-MSG-002
+V RT-TST-001
+Condizionato
+DEC-011
+RF-REC-008
+Soddisfacimento con una sola presenza
+RT-REC-006 Presenza al primo o all’ultimo recupero porta il diritto a SATISFIED e impedisce ulteriori presenze sostitutive.
+V RT-TST-002
+Condizionato
+DEC-010
+RF-REC-009
+Unico recupero successivo al primo mancato
+RT-REC-006 Prima assenza chiude claim e impegno precedenti, reinserisce lo stesso diritto con nuova priorità atomica e permette il solo tentativo di ordinalità 2.
+V RT-TST-002
+Condizionato
+DEC-010
+RF-REC-010
+Decadenza dopo l’ultima assenza
+RT-REC-006 Assenza personale al tentativo 2 chiude FORFEITED con motivo LAST_RECOVERY_MISSED, distinto da NO_RESPONSE; vincoli impediscono un terzo recupero.
+V RT-TST-002
+Condizionato
+DEC-010
+RF-REC-011
+Scadenza con l’abbonamento originario
+RT-REC-007 Scadenza originaria limita candidature e conferme; il job chiude gli ancora aperti per SUBSCRIPTION_END senza confondere o sovrascrivere una decadenza anticipata NO_RESPONSE.
+S RT-DAT-002, RT-MSG-004, RT-OPS-003, RT-REC-005
+V RT-TST-002
+Condizionato
+DEC-005, DEC-010
+RF-REC-012
+Rinnovo senza riattivazione dei diritti
+RT-REC-007 Il rinnovo crea un nuovo abbonamento e non modifica origine, scadenza o stato dei diritti precedenti.
+S RT-CFG-003
+V RT-TST-002
+Condizionato
+DEC-005, DEC-010, DEC-016
+RF-REC-013
+Separazione tra proposte e assenze ai recuperi
+RT-MSG-004 DECLINED rilascia la proposta e riattiva il matching dello stesso diritto senza cambiare FIFO; NO_RESPONSE_TIMEOUT al termine qualificato chiude anche il diritto con motivo NO_RESPONSE. Entrambi restano fuori dal conteggio S5.
+RT-REC-006 Solo l’esito della partecipazione prenotata avanza S5; rifiuto, silenzio e guasto non sono assenze, anche quando il silenzio produce una distinta decadenza del diritto.
+S RT-ANN-001, RT-MSG-003
+V RT-TST-002
+Condizionato
+DEC-010, DEC-011, DEC-013
+RF-REC-014
+Rientro in FIFO dopo il primo recupero mancato
+RT-REC-003 La transizione atomica della prima assenza registra reentry_at una sola volta e lo usa come nuova priorità dello stesso diritto, conservando comunicazione iniziale, origine e scadenza.
+Condizionato
+DEC-007
+RF-REC-015
+Rettifica di presenze e assenze di recupero
+RT-REC-008 Comando di rettifica mostra dipendenze, conserva storia e blocca riattribuzioni automatiche nei casi operativi ancora non decisi.
+S RT-ANN-003, RT-DAT-008
+Condizionato
+DEC-001, DEC-010
+
+MR RF ANN Annullamenti del centro e sedute aggiuntive
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-ANN-001
+Creazione automatica della seduta aggiuntiva
+RT-ANN-001 Un solo commit annulla l’evento, libera risorse, congela posizioni e crea la seduta ADDITIONAL collegata.
+S RT-API-001
+Condizionato
+DEC-014, DEC-015
+RF-ANN-002
+Unicità e origine della seduta aggiuntiva
+RT-ANN-001 Unique sull’origine dell’annullamento restituisce lo stesso additional_session_id per retry e comandi concorrenti.
+S RT-API-002, RT-DAT-001
+V RT-TST-001
+Condizionato
+DEC-014, DEC-015
+RF-ANN-003
+Pianificazione della seduta aggiuntiva
+RT-ANN-002 UNPLANNED non occupa risorse; plan verifica intervallo, terapista, stanza e capienza prima di SCHEDULED.
+Condizionato
+DEC-014, DEC-015
+RF-ANN-004
+Conservazione dei partecipanti originari
+RT-ANN-003 Snapshot conserva ordinari attesi, già assenti e recuperi ospiti, senza dipendere dagli iscritti presenti al momento successivo.
+Condizionato
+DEC-014, DEC-015
+RF-ANN-005
+Attribuzione dei benefici della seduta aggiuntiva
+RT-ANN-003 Decisioni per categoria fondate sullo snapshot registrano l’attribuzione senza doppio beneficio; gli esiti concreti ancora aperti non sono riempiti automaticamente.
+Condizionato
+DEC-006, DEC-014, DEC-015
+
+MR RF COM Comunicazioni e risposte
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-COM-001
+Invio delle proposte di recupero
+RT-MSG-001 Outbox persistita con l’offerta consente invio post-commit, ripresa e riconciliazione senza ricreare proposte.
+S RT-ARC-004, RT-OPS-002, RT-REC-004
+Condizionato
+DEC-013
+RF-COM-002
+Associazione della risposta alla proposta
+RT-MSG-002 Firma del corpo, account server e inbox deduplicata instradano soltanto eventi autentici all’organizzazione e proposta pertinenti.
+RT-MSG-003 Token opaco e legame destinatario-paziente disambiguano la risposta; i casi incerti passano all’operatore.
+S RT-REC-005, RT-SEC-002
+Condizionato
+DEC-013
+RF-COM-003
+Gestione assistita della risposta
+RT-MSG-003 OperatorTask raccoglie risposte ambigue; la risoluzione assistita usa gli stessi comandi autorizzati del flusso automatico.
+V RT-TST-003
+Condizionato
+DEC-001, DEC-013
+RF-COM-004
+Termine di risposta e rilascio della riserva
+RT-MSG-004 Il worker conserva la proposta prima del termine; al termine qualificato chiude atomicamente offerta e diritto per NO_RESPONSE, libera le riserve e invalida invii pendenti, rispettando il massimo dell’abbonamento.
+S RT-DAT-002, RT-OPS-003, RT-REC-004, RT-REC-005
+V RT-TST-002
+Condizionato
+DEC-011, DEC-013
+RF-COM-005
+Gestione degli errori di consegna
+RT-MSG-004 FAILED e UNKNOWN restano eventi tecnici riconciliabili; la decadenza per silenzio richiede la condizione di comunicazione approvata in DEC-011, non il solo errore di invio.
+S RT-ARC-004, RT-MSG-001, RT-OPS-004, RT-OPS-005
+Condizionato
+DEC-011, DEC-013
+RF-COM-006
+Preferenze e autorizzazione al contatto
+RT-MSG-003 ChannelAuthorization registra evidenza, preferenza e revoca; il worker ricontrolla prima dell’invio e indirizza la gestione assistita.
+S RT-DAT-003, RT-SEC-005
+Condizionato
+DEC-013, DEC-019
+
+MR RF PAG Erogazione e incassi
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-PAG-001
+Corrispettivo delle prestazioni fruite
+RT-PAY-001 Charge riferisce un’erogazione individuale effettiva e un importo validato, senza addebito automatico dalla prenotazione.
+S RT-SCH-005
+Condizionato
+DEC-006
+RF-PAG-002
+Registrazione separata dell’incasso
+RT-PAY-002 Payment e allocazioni conservano incasso, data e imputazioni separati dal periodo della prestazione o dell’abbonamento.
+Condizionato
+DEC-006
+RF-PAG-003
+Obbligazioni economiche dell’abbonamento
+RT-PAY-003 SubscriptionObligation conserva periodo e condizioni; automatismi economici attendono la decisione senza assumere importi o scadenze.
+S RT-GRP-002
+Condizionato
+DEC-006
+RF-PAG-004
+Rettifica dei movimenti economici
+RT-PAY-003 Movimenti correttivi motivati riferiscono gli originali e aggiornano una sola volta il saldo senza cancellare la storia.
+S RT-API-002, RT-DAT-008, RT-REC-008, RT-SEC-004
+Condizionato
+DEC-001, DEC-006
+
+MR RF REP Consultazione, report ed esportazione
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-REP-001
+Consultazione dei periodi storici
+RT-REP-001 Query temporali su eventi persistiti rendono consultabili i periodi storici senza archivi separati o azzeramenti annuali.
+S RT-DAT-002, RT-DAT-004, RT-GRP-001, RT-PAY-002
+Condizionato
+DEC-004, DEC-019, DEC-020
+RF-REP-002
+Situazione dei recuperi del paziente
+RT-REP-001 La vista del diritto espone comunicazione iniziale e nuovo istante di rientro, proposte/esiti e cause di chiusura distinte, senza conteggiare silenzio o rifiuto come assenze.
+Condizionato
+DEC-004, DEC-020
+RF-REP-003
+Conteggi delle attività
+RT-REP-002 Aggregazioni separate di eventi, intervalli e partecipazioni producono sedute, ore e presenze senza moltiplicare le risorse del gruppo.
+S RT-DAT-008, RT-REC-006
+Condizionato
+DEC-004, DEC-020
+RF-REP-004
+Esportazione e stampa dei dati
+RT-REP-003 Export scoped e download autorizzati conservano identificativi, relazioni, filtri e formato approvato con scadenza dell’artefatto.
+S RT-SEC-002
+Condizionato
+DEC-019, DEC-020
+
+MR RF CFG Configurazione delle regole
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-CFG-001
+Applicazione dei parametri configurati
+RT-CFG-001 L’interprete applica parametri ammessi e invarianti S7 distinti: nuovo istante al rientro, rifiuto senza riprioritizzazione e mancata risposta con decadenza, senza inventare il termine.
+Condizionato
+DEC-016
+RF-CFG-002
+Validazione prima della pubblicazione
+RT-CFG-002 JSON Schema e validazione semantica rifiutano campi inattesi, valori incompatibili e pubblicazioni dipendenti da regole non decise.
+S RT-API-001, RT-API-003, RT-DAT-006, RT-SEC-004
+V RT-TST-003
+Condizionato
+DEC-016
+RF-CFG-003
+Versione e decorrenza delle regole
+RT-CFG-003 Versione pubblicata immutabile, decorrenza non sovrapposta e riferimenti nei record preservano spiegazione e storia delle pratiche.
+Condizionato
+DEC-016
+RF-CFG-004
+Simulazione senza effetti operativi
+RT-CFG-004 La simulazione usa lo stesso evaluator con fotografia dati e Clock, ma non scrive claim, diritti o outbox.
+Progettato
+RF-CFG-005
+Spiegazione e tracciamento delle decisioni
+RT-CFG-004 PolicyEvaluation conserva versione, riferimenti agli input, reason codes ed esito per ricostruire la decisione applicata.
+S RT-DAT-008, RT-REC-002
+Condizionato
+DEC-001, DEC-019
+
+MR RF OPS Esigenze di esercizio
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-OPS-001
+Ripristino del servizio e dei dati
+RT-OPS-004 Copia esterna e prova isolata ripristinano anche job, inbox/outbox e policy, riconciliando effetti esterni prima degli invii.
+S RT-OPS-001, RT-OPS-006
+V RT-TST-004
+Condizionato
+DEC-018
+RF-OPS-002
+Automazioni senza schermata aperta
+RT-OPS-003 Job persistiti riprendono nuova ricerca, rientro e termini senza ricatturare priorità o duplicare effetti, riconciliando risposte e cause già registrate.
+S RT-ARC-001, RT-MSG-001, RT-OPS-002, RT-OPS-005, RT-REC-007, RT-SEC-002
+Condizionato
+DEC-017, DEC-018
+RF-OPS-003
+Uso da postazione fissa e telefono
+RT-ARC-003 SPA responsiva rende disponibili i percorsi operativi su desktop e telefono, mantenendo server autorevole per vincoli e tempi.
+S RT-SCH-007
+V RT-TST-003
+Progettato
+RF-OPS-004
+Continuità durante interruzioni
+RT-OPS-006 Runbook e attività di riconciliazione gestiscono operazioni manuali durante disservizi, evitando conferme offline non coordinate.
+S RT-OPS-002, RT-OPS-004, RT-OPS-005
+Condizionato
+DEC-017, DEC-018
+RF-OPS-005
+Conservazione e gestione dei dati personali
+RT-SEC-005 Classificazione per finalità e categoria consente retention, accessi e procedure di cancellazione/anonimizzazione proporzionate e verificabili.
+S RT-REP-003
+Condizionato
+DEC-013, DEC-019
+
+MR RF DEMO Dimostrazione pubblica e verifica nei piloti
+Requisito funzionale
+Realizzazione D e meccanismo
+Supporto verifica e stato
+RF-DEMO-001
+Avvio riproducibile della dimostrazione
+RT-OPS-001 Wrapper, lockfile, immagini fissate e Compose avviano da checkout pulito applicazione, schema e dataset sintetico senza account esterni.
+S RT-ARC-001, RT-DAT-001, RT-DEM-001, RT-SEC-001
+V RT-TST-004
+Condizionato
+DEC-021
+RF-DEMO-002
+Due organizzazioni dimostrative sintetiche
+RT-DEM-001 Seed crea professionista A e centro B con risorse, ruoli e vincoli distinti, verificando anche separazione dei dati.
+Condizionato
+DEC-021
+RF-DEMO-003
+Ripristino degli scenari dimostrativi
+RT-DEM-001 Reset versionato è consentito soltanto sul database demo e ricostruisce gli stessi scenari senza raggiungere provider reali.
+Condizionato
+DEC-021
+RF-DEMO-004
+Simulazione del canale di comunicazione
+RT-ARC-004 MessagingPort sostituisce il provider con eventi simulati di accettazione, ritardo, duplicazione ed errore sugli stessi comandi.
+S RT-DEM-001
+Condizionato
+DEC-003, DEC-013
+RF-DEMO-005
+Evidenze professionali verificabili
+RT-DEM-002 README, ADR, contratti, test e pipeline collegati a RF/RT rendono riproducibili e valutabili le scelte professionali.
+S RT-API-001, RT-ARC-002, RT-OPS-001
+V RT-TST-004
+Condizionato
+DEC-013, DEC-017, DEC-019, DEC-021, DEC-022
+RF-DEMO-006
+Valutazione operativa nei due piloti
+RT-DEM-002 Misure concordate separatamente per domicilio e centro confrontano risultati reali con la baseline, senza equipararli alla demo.
+Condizionato
+DEC-013, DEC-017, DEC-019, DEC-021, DEC-022
+
+MR RT Requisiti coperti da ogni elemento tecnico
+MR RT ARC Architettura e confini del codice
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-ARC-001
+Monolite modulare e transazioni SQL
+S RF-AGE-001, RF-DEMO-001, RF-OPS-002, RF-REC-006
+RT-ARC-002
+Moduli e struttura repository
+S RF-DEMO-005, RF-ORG-001, RF-PRE-001
+RT-ARC-003
+Interfaccia React e contratti tipizzati
+D RF-OPS-003
+S RF-AGE-007, RF-ORG-004
+RT-ARC-004
+Porte per integrazioni e simulazioni
+D RF-DEMO-004
+S RF-AGE-006, RF-COM-001, RF-COM-005
+
+MR RT SEC Identità, isolamento e protezione
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-SEC-001
+Accesso nominativo e sessione server
+D RF-ORG-003
+S RF-DEMO-001
+RT-SEC-002
+Contesto di organizzazione autorevole
+D RF-ORG-002
+S RF-COM-002, RF-OPS-002, RF-REP-004
+RT-SEC-003
+RLS come difesa aggiuntiva
+D RF-ORG-002
+RT-SEC-004
+Permessi per comando e responsabilità
+D RF-ORG-003
+S RF-CFG-002, RF-PAG-004
+RT-SEC-005
+Dati personali, segreti e conservazione
+D RF-OPS-005
+S RF-COM-006, RF-PAZ-004
+
+MR RT DAT Modello persistente e integrità
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-DAT-001
+Schema relazionale e migrazioni
+D RF-ORG-002
+S RF-ANN-002, RF-DEMO-001, RF-REC-003
+RT-DAT-002
+Istanti, date locali e periodi
+S RF-ABB-001, RF-COM-004, RF-REC-011, RF-REP-001
+RT-DAT-003
+Anagrafica e destinatari distinti
+D RF-PAZ-001, RF-PAZ-002, RF-PAZ-003
+S RF-COM-006
+RT-DAT-004
+Disattivazione e consultazione storica
+D RF-PAZ-004
+S RF-REP-001
+RT-DAT-005
+Disponibilità dichiarata e indisponibilità personali
+D RF-PAZ-005
+S RF-REC-005
+RT-DAT-006
+Catalogo e combinazioni ammesse
+D RF-ORG-001, RF-PRE-001, RF-PRE-002
+S RF-CFG-002, RF-REC-001
+RT-DAT-007
+Risorse e requisiti tipizzati
+D RF-RIS-001
+S RF-RIS-002, RF-RIS-003, RF-RIS-004
+RT-DAT-008
+Audit e correzioni tracciate
+S RF-CFG-005, RF-PAG-004, RF-REC-015, RF-REP-003
+
+MR RT SCH Prenotazioni e allocazioni
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-SCH-001
+Intervalli e conflitti delle risorse
+D RF-RIS-002, RF-RIS-003, RF-RIS-004
+S RF-AGE-001
+RT-SCH-002
+Prenotazione atomica di tutte le risorse
+D RF-AGE-001
+S RF-ORG-004, RF-RIS-003
+RT-SCH-003
+Impegni del paziente
+D RF-AGE-002
+S RF-ORG-002, RF-REC-005
+RT-SCH-004
+Riprogrammazione senza perdita
+D RF-AGE-003
+S RF-AGE-006, RF-RIS-003
+RT-SCH-005
+Annullamento individuale
+D RF-AGE-004
+S RF-PAG-001, RF-REC-001
+RT-SCH-006
+Luogo, viaggio e margini domiciliari
+D RF-AGE-005, RF-AGE-006
+RT-SCH-007
+Agenda condivisa e letture operative
+D RF-AGE-007, RF-ORG-004
+S RF-OPS-003
+
+MR RT GRP Gruppi, abbonamenti e partecipazioni ordinarie
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-GRP-001
+Ricorrenza e sedute concrete
+D RF-GRP-001, RF-GRP-007
+S RF-REP-001
+RT-GRP-002
+Programma e abbonamento mensile
+D RF-ABB-001, RF-ABB-002, RF-ABB-003
+S RF-PAG-003
+RT-GRP-003
+Iscrizione mensile e partecipazioni
+D RF-ABB-004, RF-GRP-005
+S RF-REC-003
+RT-GRP-004
+Posti e risorse comuni della seduta
+D RF-GRP-002, RF-GRP-003, RF-GRP-004
+S RF-REC-006, RF-RIS-003
+
+MR RT REC Diritti personali, FIFO e catena S5
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-REC-001
+Assenza ordinaria e unico diritto
+D RF-GRP-006, RF-REC-001, RF-REC-002, RF-REC-003
+S RF-ABB-004
+RT-REC-002
+Valutazione di idoneità
+D RF-REC-005
+S RF-AGE-002, RF-CFG-005, RF-PAZ-005
+RT-REC-003
+FIFO serializzato e priorità al rientro
+D RF-REC-004, RF-REC-014
+S RF-REC-005
+RT-REC-004
+Proposta, riserva e intenzione d’invio
+D RF-REC-006
+S RF-COM-001, RF-COM-004
+RT-REC-005
+Accettazione e scadenza in competizione
+D RF-REC-007
+S RF-COM-002, RF-COM-004, RF-REC-011
+RT-REC-006
+Presenze e unico ultimo recupero
+D RF-GRP-008, RF-REC-008, RF-REC-009, RF-REC-010, RF-REC-013
+S RF-REP-003
+RT-REC-007
+Fine abbonamento e rinnovi
+D RF-REC-011, RF-REC-012
+S RF-OPS-002
+RT-REC-008
+Rettifiche e revoche come comandi separati
+D RF-REC-015
+S RF-PAG-004, RF-PAZ-005
+
+MR RT ANN Annullamento del centro e seduta aggiuntiva
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-ANN-001
+Annullamento e creazione atomica
+D RF-ANN-001, RF-ANN-002
+S RF-REC-013
+RT-ANN-002
+Ciclo della seduta aggiuntiva
+D RF-ANN-003
+S RF-GRP-003, RF-GRP-004
+RT-ANN-003
+Situazione originaria e beneficiari
+D RF-ANN-004, RF-ANN-005
+S RF-REC-015
+
+MR RT CFG Regole dichiarative e versioni
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-CFG-001
+Schema tipizzato e interprete limitato
+D RF-CFG-001
+S RF-GRP-002, RF-REC-001
+RT-CFG-002
+Validazione strutturale e semantica
+D RF-CFG-002
+S RF-PRE-001, RF-REC-001
+RT-CFG-003
+Pubblicazione e decorrenza immutabili
+D RF-CFG-003
+S RF-ORG-002, RF-REC-012
+RT-CFG-004
+Simulazione e spiegazione
+D RF-CFG-004, RF-CFG-005
+S RF-REC-005
+
+MR RT API Contratti HTTP e controllo dei comandi
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-API-001
+Contratto OpenAPI e comandi di dominio
+S RF-AGE-001, RF-ANN-001, RF-CFG-002, RF-DEMO-005, RF-REC-002, RF-REC-007
+RT-API-002
+Idempotenza dei comandi
+S RF-ANN-002, RF-PAG-004, RF-REC-003, RF-REC-007
+RT-API-003
+Versioni ed errori azionabili
+S RF-AGE-003, RF-CFG-002, RF-ORG-003, RF-PAZ-002
+
+MR RT MSG Comunicazioni durevoli
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-MSG-001
+Outbox e invio recuperabile
+D RF-COM-001
+S RF-COM-005, RF-OPS-002
+RT-MSG-002
+Webhook autenticati e inbox
+D RF-COM-002
+S RF-ORG-002, RF-REC-007
+RT-MSG-003
+Correlazione, assistenza e permesso del canale
+D RF-COM-002, RF-COM-003, RF-COM-006
+S RF-REC-013
+RT-MSG-004
+Termini, rilascio e guasti del canale
+D RF-COM-004, RF-COM-005, RF-REC-013
+S RF-REC-011
+
+MR RT PAY Prestazioni e movimenti economici
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-PAY-001
+Erogazione e corrispettivo individuale
+D RF-PAG-001, RF-PRE-003
+RT-PAY-002
+Incasso e imputazione separati
+D RF-PAG-002
+S RF-REP-001
+RT-PAY-003
+Obbligazioni e rettifiche economiche
+D RF-PAG-003, RF-PAG-004
+
+MR RT REP Storico e letture amministrative
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-REP-001
+Storico e situazione dei diritti
+D RF-REP-001, RF-REP-002
+S RF-ORG-004
+RT-REP-002
+Conteggi distinti e ricostruibili
+D RF-REP-003
+S RF-GRP-008, RF-PRE-003
+RT-REP-003
+Esportazioni e stampe autorizzate
+D RF-REP-004
+S RF-OPS-005, RF-ORG-002
+
+MR RT OPS Build, installazione ed esercizio
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-OPS-001
+Build e pacchetto riproducibili
+D RF-DEMO-001
+S RF-DEMO-005, RF-OPS-001
+RT-OPS-002
+Topologia di installazione proporzionata
+S RF-COM-001, RF-OPS-002, RF-OPS-004
+RT-OPS-003
+Job persistenti e ripresa
+D RF-OPS-002
+S RF-COM-004, RF-REC-011
+RT-OPS-004
+Backup e ripristino del processo
+D RF-OPS-001
+S RF-COM-005, RF-OPS-004
+RT-OPS-005
+Osservabilità e gestione allarmi
+S RF-COM-005, RF-OPS-002, RF-OPS-004
+RT-OPS-006
+Interruzioni, rilascio e riconciliazione
+D RF-OPS-004
+S RF-AGE-001, RF-OPS-001
+
+MR RT TST Verifica tecnica e gate di rilascio
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-TST-001
+Test SQL, isolamento e competizione
+V RF-AGE-001, RF-AGE-003, RF-ANN-002, RF-ORG-002, RF-REC-003, RF-REC-006, RF-REC-007
+RT-TST-002
+Scenari temporali e invarianti S5
+V RF-ABB-001, RF-ABB-003, RF-COM-004, RF-REC-008, RF-REC-009, RF-REC-010, RF-REC-011, RF-REC-012, RF-REC-013
+RT-TST-003
+Contratti e percorsi UI
+V RF-AGE-007, RF-CFG-002, RF-COM-003, RF-OPS-003, RF-ORG-004
+RT-TST-004
+Pipeline CI e artefatti verificabili
+V RF-DEMO-001, RF-DEMO-005, RF-OPS-001
+
+MR RT DEM Demo pubblica e riscontro nei piloti
+Elemento tecnico
+Requisiti RF coperti e tipo di relazione
+RT-DEM-001
+Scenari sintetici e reset isolato
+D RF-DEMO-002, RF-DEMO-003
+S RF-DEMO-001, RF-DEMO-004
+RT-DEM-002
+Evidenze professionali e misure del pilota
+D RF-DEMO-005, RF-DEMO-006
+
+MR DEC Registro delle decisioni e impatto
+DEC-001 Ruoli, autorizzazioni e deroghe
+Quali operazioni può compiere ciascun ruolo, incluse correzioni, deroghe, dati economici e pubblicazione delle regole?
+RF dichiarati dalla decisione RF-CFG-005, RF-COM-003, RF-ORG-003, RF-ORG-004, RF-PAG-004, RF-REC-015
+RT che dichiarano la decisione RT-SEC-001, RT-SEC-004
+RT collegati in D ai RF interessati RT-CFG-004, RT-MSG-003, RT-PAY-003, RT-REC-008, RT-SCH-007, RT-SEC-001, RT-SEC-004
+DEC-002 Prestazioni, risorse e intervalli di impiego
+Quali sono durata, risorse, competenze richieste e intervalli di preparazione, uso e ripristino delle prestazioni individuali?
+RF dichiarati dalla decisione RF-PRE-002, RF-RIS-001, RF-RIS-002, RF-RIS-004
+Ulteriori RF condizionati dai propri RT diretti RF-ORG-001, RF-PRE-001, RF-RIS-003
+RT che dichiarano la decisione RT-DAT-006, RT-DAT-007, RT-SCH-001
+RT collegati in D ai RF interessati RT-DAT-006, RT-DAT-007, RT-SCH-001
+DEC-003 Trasferimenti e margini nel domicilio
+Come si determinano tempi di viaggio, margini, luogo di partenza/rientro e pause per il professionista domiciliare?
+RF dichiarati dalla decisione RF-AGE-006
+Ulteriori RF condizionati dai propri RT diretti RF-AGE-005, RF-DEMO-004
+RT che dichiarano la decisione RT-ARC-004, RT-SCH-006
+RT collegati in D ai RF interessati RT-ARC-004, RT-SCH-006
+DEC-004 Calendario, chiusure e conteggi annuali
+Quali periodi, chiusure, regole di modifica dei gruppi e conteggi annuali servono oggi, compresa l’eventuale soglia storica delle 72 sedute?
+RF dichiarati dalla decisione RF-GRP-005, RF-GRP-007, RF-REP-003
+Ulteriori RF condizionati dai propri RT diretti RF-GRP-001, RF-REP-001, RF-REP-002
+RT che dichiarano la decisione RT-GRP-001, RT-REP-001, RT-REP-002
+RT collegati in D ai RF interessati RT-GRP-001, RT-GRP-003, RT-REP-001, RT-REP-002
+DEC-005 Eccezioni al mese solare e rinnovi
+Come funzionano gli eventuali mesi non solari, l’iscrizione nei casi eccezionali e il rinnovo manuale o automatico?
+RF dichiarati dalla decisione RF-ABB-001, RF-ABB-002, RF-REC-011
+Ulteriori RF condizionati dai propri RT diretti RF-ABB-003, RF-ABB-004, RF-GRP-005, RF-REC-012
+RT che dichiarano la decisione RT-DAT-002, RT-GRP-002, RT-GRP-003, RT-REC-007
+RT collegati in D ai RF interessati RT-GRP-002, RT-GRP-003, RT-REC-007
+DEC-006 Condizioni economiche e incassi
+Quali tariffe, scadenze, modalità di incasso, pagamenti parziali e rettifiche devono essere gestiti, e quale trattamento economico ha la seduta aggiuntiva?
+RF dichiarati dalla decisione RF-ANN-005, RF-PAG-001, RF-PAG-002, RF-PAG-003, RF-PAG-004
+Ulteriori RF condizionati dai propri RT diretti RF-ABB-001, RF-ABB-002, RF-ABB-003, RF-AGE-004, RF-PRE-003
+RT che dichiarano la decisione RT-GRP-002, RT-PAY-001, RT-PAY-002, RT-PAY-003, RT-SCH-005
+RT collegati in D ai RF interessati RT-ANN-003, RT-GRP-002, RT-PAY-001, RT-PAY-002, RT-PAY-003, RT-SCH-005
+DEC-007 FIFO: istante, granularità e spareggi
+S7 del 23 novembre 2026. Stato Parzialmente confermata. Confermato: Per il primo ingresso, l’istante della comunicazione dell’assenza determina la priorità FIFO ed è distinto dall’istante di registrazione. Dopo il primo recupero mancato la priorità viene aggiornata all’istante di rientro, secondo DEC-008. Gli spareggi devono produrre un ordine deterministico. Un diritto non compatibile con una seduta conserva la priorità applicabile per le successive occasioni compatibili. Da completare: La proposta non specifica la chiave concreta di spareggio. Resta da precisare la gestione di più diritti dello stesso paziente: la domanda iniziale la poneva, ma la proposta approvata non la risolveva.
+RF dichiarati dalla decisione RF-REC-004, RF-REC-014
+RT che dichiarano la decisione RT-DAT-002, RT-REC-003
+RT collegati in D ai RF interessati RT-REC-003
+DEC-008 FIFO: rientro dopo il primo recupero mancato
+S7 del 23 novembre 2026. Stato Confermata. Confermato: Dopo l’assenza personale al primo recupero, il medesimo diritto ancora valido assume una nuova priorità FIFO basata sull’istante di rientro in coda. Origine, scadenza dell’abbonamento originario e limite del secondo e ultimo recupero restano invariati. Attuazione: Il rientro aggiorna una sola volta la priorità dello stesso diritto ancora valido; ripetizioni tecniche non producono altri spostamenti. Gli spareggi e i diritti multipli restano in DEC-007. Il rifiuto di una proposta non è questo rientro.
+RF dichiarati dalla decisione RF-REC-004, RF-REC-014
+RT che dichiarano la decisione RT-REC-003
+RT collegati in D ai RF interessati RT-REC-003
+DEC-009 Idoneità delle sedute di recupero
+S6 del 23 novembre 2026. Stato Parzialmente confermata. Confermato: Il paziente può fornire facoltativamente un’indicazione della propria prima disponibilità utile; l’applicazione la acquisisce distinguendo se è certa o stimata. L’indisponibilità ha un inizio dichiarato; la fine può essere soltanto probabile e deve conservare questa qualificazione. L’indicazione della prima disponibilità resta distinta dalla fine dell’indisponibilità e non è un campo obbligatorio ricavato automaticamente da essa. Da completare: La fine probabile dell’indisponibilità o una prima disponibilità soltanto stimata non determinano da sole se una seduta successiva sia candidabile, proponibile con riserva di conferma o esclusa fino a un aggiornamento. Restano da determinare i giorni e gruppi ammessi, l’eventuale recupero anticipato e l’uso di posti mai occupati da iscritti. La nuova indicazione non conferma automaticamente tutti i dettagli storici sulle fasce orarie ricorrenti o sull’esclusione dei giorni ordinari. Una ricerca cronologica della prima seduta compatibile è un eventuale dettaglio applicativo da motivare separatamente: S6 descrive un dato fornito dal paziente, non impone tale ordinamento al matcher.
+RF dichiarati dalla decisione RF-PAZ-005, RF-REC-005
+RT che dichiarano la decisione RT-DAT-005, RT-REC-002
+RT collegati in D ai RF interessati RT-DAT-005, RT-REC-002
+DEC-010 Preavviso, rettifiche e revoche personali
+Quali preavvisi, assenze future, rettifiche di esito e revoche personali sono ammessi e con quali effetti su posti già assegnati?
+RF dichiarati dalla decisione RF-GRP-006, RF-GRP-008, RF-REC-002, RF-REC-005, RF-REC-015, RF-RIS-002
+Ulteriori RF condizionati dai propri RT diretti RF-ABB-004, RF-AGE-004, RF-GRP-005, RF-PAZ-004, RF-PAZ-005, RF-REC-008, RF-REC-009, RF-REC-010, RF-REC-011, RF-REC-012, RF-REC-013
+RT che dichiarano la decisione RT-DAT-004, RT-DAT-005, RT-DAT-008, RT-GRP-003, RT-REC-006, RT-REC-007, RT-REC-008, RT-SCH-005
+RT collegati in D ai RF interessati RT-DAT-004, RT-DAT-005, RT-GRP-003, RT-MSG-004, RT-REC-001, RT-REC-002, RT-REC-006, RT-REC-007, RT-REC-008, RT-SCH-001, RT-SCH-005
+DEC-011 Termini di risposta e finestra serale
+Quando parte il termine di risposta e come funzionano durata, finestra serale, preavviso minimo, mancata consegna e scadenza dell’abbonamento?
+RF dichiarati dalla decisione RF-COM-004, RF-COM-005, RF-REC-006, RF-REC-007, RF-REC-013
+RT che dichiarano la decisione RT-DAT-002, RT-MSG-004, RT-REC-004
+RT collegati in D ai RF interessati RT-MSG-004, RT-REC-004, RT-REC-005, RT-REC-006
+DEC-012 Effetti di rifiuti e mancate risposte
+S7 del 23 novembre 2026. Stato Confermata. Confermato: Il rifiuto esplicito produce una nuova proposta compatibile sullo stesso diritto, senza cambiare la priorità FIFO né consumare la catena S5; se non esiste un posto compatibile il diritto resta in attesa. In assenza di risposta la proposta originaria rimane invariata fino al termine: al suo decorso senza risposta decadono sia la proposta sia il diritto. Questa decadenza è distinta dalla fine dell’abbonamento e dalle assenze ai recuperi prenotati. Attuazione: Evento iniziale, durata e condizioni del termine restano in DEC-011. Si interpreta il decorso dei termini come scadenza del termine di risposta validamente applicabile alla proposta. La fine dell’abbonamento resta un limite distinto e non viene prorogata. Un errore di comunicazione non equivale da solo a mancata risposta.
+RF dichiarati dalla decisione RF-COM-004, RF-COM-005, RF-REC-007, RF-REC-013
+RT che dichiarano la decisione RT-MSG-004
+RT collegati in D ai RF interessati RT-MSG-004, RT-REC-005, RT-REC-006
+DEC-013 Canale, destinatari e autorizzazione al contatto
+Quale canale reale, numero/account, formato di risposta e procedura di autorizzazione o revoca del contatto saranno usati?
+RF dichiarati dalla decisione RF-COM-001, RF-COM-002, RF-COM-003, RF-COM-005, RF-COM-006, RF-PAZ-002
+Ulteriori RF condizionati dai propri RT diretti RF-COM-004, RF-DEMO-004, RF-DEMO-005, RF-DEMO-006, RF-OPS-005, RF-ORG-003, RF-REC-013
+RT che dichiarano la decisione RT-ARC-004, RT-DEM-002, RT-MSG-001, RT-MSG-003, RT-MSG-004, RT-SEC-001, RT-SEC-005
+RT collegati in D ai RF interessati RT-ARC-004, RT-DAT-003, RT-DEM-002, RT-MSG-001, RT-MSG-002, RT-MSG-003, RT-MSG-004, RT-REC-006, RT-SEC-001, RT-SEC-004, RT-SEC-005
+DEC-014 Beneficiari della seduta aggiuntiva
+S6 del 23 novembre 2026. Stato Parzialmente confermata. Confermato: La valutazione usa la situazione delle partecipazioni al momento dell’annullamento. La decisione deve essere distinta per categoria di partecipante. Nuovo diritto personale e seduta aggiuntiva non sono assegnati come doppio beneficio implicito per lo stesso evento. Da completare: Non sono ancora specificati gli esiti per ordinario atteso, ordinario già assente e ospite in recupero. Per l’ospite non è ancora stabilito il trattamento del diritto già impegnato e della partecipazione sostitutiva. Le conseguenze economiche restano soggette a DEC-006.
+RF dichiarati dalla decisione RF-ANN-004, RF-ANN-005
+Ulteriori RF condizionati dai propri RT diretti RF-ANN-001, RF-ANN-002, RF-ANN-003
+RT che dichiarano la decisione RT-ANN-001, RT-ANN-002, RT-ANN-003
+RT collegati in D ai RF interessati RT-ANN-001, RT-ANN-002, RT-ANN-003
+DEC-015 Pianificazione e ulteriori annullamenti del centro
+S6 del 23 novembre 2026. Stato Parzialmente confermata. Confermato: La seduta aggiuntiva è creata immediatamente come da pianificare. Data, orario e risorse sono assegnati successivamente dopo verifica. La scadenza dei diritti personali alla fine degli abbonamenti non è applicata automaticamente alla seduta aggiuntiva. Non viene dedotta una catena automatica illimitata di ulteriori sedute aggiuntive. Da completare: Non è individuato chi sceglie e autorizza la pianificazione o le sue modifiche. Non è definita la politica completa per revoca o ulteriore annullamento della seduta aggiuntiva. L’assenza di una scadenza dedotta dall’abbonamento non stabilisce un eventuale termine massimo autonomo o tutte le condizioni di fruizione successive.
+RF dichiarati dalla decisione RF-ANN-003, RF-ANN-005, RF-GRP-007
+Ulteriori RF condizionati dai propri RT diretti RF-ANN-001, RF-ANN-002, RF-ANN-004
+RT che dichiarano la decisione RT-ANN-001, RT-ANN-002, RT-ANN-003
+RT collegati in D ai RF interessati RT-ANN-001, RT-ANN-002, RT-ANN-003, RT-GRP-001
+DEC-016 Pubblicazione e decorrenza delle regole
+Chi pubblica le configurazioni, quale decorrenza si applica e come si gestiscono pratiche pendenti e migrazioni?
+RF dichiarati dalla decisione RF-ABB-004, RF-CFG-001, RF-CFG-002, RF-CFG-003, RF-REC-012
+RT che dichiarano la decisione RT-CFG-002, RT-CFG-003
+RT collegati in D ai RF interessati RT-CFG-001, RT-CFG-002, RT-CFG-003, RT-GRP-003, RT-REC-007
+DEC-017 Installazione e operatività senza connessione
+Quali modalità di installazione e quali attività devono essere disponibili durante un’interruzione di connessione?
+RF dichiarati dalla decisione RF-OPS-002, RF-OPS-004
+Ulteriori RF condizionati dai propri RT diretti RF-DEMO-005, RF-DEMO-006
+RT che dichiarano la decisione RT-DEM-002, RT-OPS-002, RT-OPS-006
+RT collegati in D ai RF interessati RT-DEM-002, RT-OPS-003, RT-OPS-006
+DEC-018 Continuità, carico, RPO e RTO
+Quali sono finestre di servizio, volumi, tempi di risposta, perdita massima di dati e tempo massimo di ripristino accettabili?
+RF dichiarati dalla decisione RF-OPS-001, RF-OPS-002
+Ulteriori RF condizionati dai propri RT diretti RF-OPS-004
+RT che dichiarano la decisione RT-OPS-002, RT-OPS-004, RT-OPS-005, RT-OPS-006
+RT collegati in D ai RF interessati RT-OPS-003, RT-OPS-004, RT-OPS-006
+DEC-019 Conservazione e protezione dei dati personali
+Quali dati sono necessari, per quali finalità, in quale contesto normativo e con quali tempi e procedure di conservazione?
+RF dichiarati dalla decisione RF-CFG-005, RF-COM-006, RF-OPS-005, RF-PAZ-001, RF-PAZ-002, RF-PAZ-004, RF-REP-001, RF-REP-004
+Ulteriori RF condizionati dai propri RT diretti RF-DEMO-005, RF-DEMO-006
+RT che dichiarano la decisione RT-API-002, RT-DAT-004, RT-DAT-008, RT-DEM-002, RT-OPS-005, RT-REP-003, RT-SEC-005
+RT collegati in D ai RF interessati RT-CFG-004, RT-DAT-003, RT-DAT-004, RT-DEM-002, RT-MSG-003, RT-REP-001, RT-REP-003, RT-SEC-005
+DEC-020 Report, esportazioni e dati iniziali
+Quali report, stampe, formati di esportazione e dati iniziali devono essere disponibili nei piloti?
+RF dichiarati dalla decisione RF-REP-003, RF-REP-004
+Ulteriori RF condizionati dai propri RT diretti RF-REP-001, RF-REP-002
+RT che dichiarano la decisione RT-REP-001, RT-REP-002, RT-REP-003
+RT collegati in D ai RF interessati RT-REP-001, RT-REP-002, RT-REP-003
+DEC-021 Materiale pubblico e condizioni della demo
+Quale materiale può essere pubblico e quali condizioni disciplinano repository, licenza e un’eventuale demo online?
+RF dichiarati dalla decisione RF-DEMO-001, RF-DEMO-002, RF-DEMO-005
+Ulteriori RF condizionati dai propri RT diretti RF-DEMO-003, RF-DEMO-006
+RT che dichiarano la decisione RT-DEM-001, RT-DEM-002
+RT collegati in D ai RF interessati RT-DEM-001, RT-DEM-002, RT-OPS-001
+DEC-022 Misure di successo delle prove nei piloti
+Quali casi, misure iniziali e soglie consentono ai due piloti di dichiarare utile il primo incremento?
+RF dichiarati dalla decisione RF-DEMO-006
+Ulteriori RF condizionati dai propri RT diretti RF-DEMO-005
+RT che dichiarano la decisione RT-DEM-002
+RT collegati in D ai RF interessati RT-DEM-002
+MR REV Gestione delle revisioni
+Ogni modifica parte dall’ID interessato. Il requisito funzionale mantiene fonte, stato e criterio di accettazione; gli elementi tecnici riportano la modifica che lo realizza. La matrice aggiunge o rimuove la relazione pertinente e ricalcola entrambe le viste. Gli ID ritirati restano riservati. Un nuovo esito di test potrà essere registrato con versione applicativa e prova eseguita, senza trasformare retroattivamente la presente copertura progettuale in collaudo.

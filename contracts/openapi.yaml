@@ -1,0 +1,255 @@
+openapi: 3.1.2
+info:
+  title: RiabilApp · Demo locale
+  version: 0.2.0
+paths:
+  /api/v1/session:
+    get:
+      operationId: getSession
+      summary: Identità corrente e token CSRF per i form della stessa origine
+      responses:
+        '200':
+          description: Sessione anonima o autenticata
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [subject, csrf]
+                properties:
+                  subject: { type: [string, 'null'] }
+                  csrf: { type: string }
+  /api/v1/catalog:
+    get:
+      operationId: getCatalog
+      summary: Organizzazione e prestazioni visibili all'identità corrente
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Catalogo dell'organizzazione autorizzata
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [organization, services]
+                properties:
+                  organization:
+                    type: object
+                    required: [id, name, profile, timezone, therapists, administrators]
+                    properties:
+                      id: { type: string, format: uuid }
+                      name: { type: string }
+                      profile: { enum: [SOLE_PRACTITIONER, CENTER] }
+                      timezone: { type: string }
+                      therapists: { type: integer, minimum: 0 }
+                      administrators: { type: integer, minimum: 0 }
+                  services:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, mode, locationKind]
+                      properties:
+                        id: { type: string, format: uuid }
+                        name: { type: string }
+                        mode: { enum: [INDIVIDUAL, GROUP] }
+                        locationKind: { enum: [HOME, CENTER] }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Accesso negato }
+  /api/v1/agenda:
+    get:
+      operationId: getAgenda
+      summary: Agenda del giorno locale e opzioni di prenotazione dell’organizzazione
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: query, name: date, description: Giorno locale. Il valore predefinito è oggi nel fuso dell’organizzazione., schema: { type: string, format: date } }
+        - { in: query, name: therapistId, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Appuntamenti ordinati per inizio, inclusi gli annullati
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Day' }
+        '400': { description: Filtro non valido }
+        '401': { description: Sessione richiesta }
+        '403': { description: Accesso negato }
+  /api/v1/appointments:
+    post:
+      operationId: bookAppointment
+      summary: Prenota tutte le risorse e il paziente in una transazione
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Booking' }
+      responses:
+        '201': { $ref: '#/components/responses/Recorded' }
+        '400': { description: Dati o intestazioni non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso o CSRF non valido }
+        '404': { description: Elemento non disponibile nell’organizzazione }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/appointments/{id}/reschedule:
+    post:
+      operationId: rescheduleAppointment
+      summary: Sposta la prenotazione conservando paziente e prestazione
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/AppointmentId' }
+        - { $ref: '#/components/parameters/IfMatch' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Reschedule' }
+      responses:
+        '200': { $ref: '#/components/responses/Recorded' }
+        '400': { description: Dati o intestazioni non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso o CSRF non valido }
+        '404': { description: Elemento non disponibile nell’organizzazione }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { description: Versione superata }
+        '428': { description: If-Match obbligatorio }
+  /api/v1/appointments/{id}/cancel:
+    post:
+      operationId: cancelAppointment
+      summary: Annulla e libera gli impegni della prenotazione
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/AppointmentId' }
+        - { $ref: '#/components/parameters/IfMatch' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Cancellation' }
+      responses:
+        '200': { $ref: '#/components/responses/Recorded' }
+        '400': { description: Dati o intestazioni non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso o CSRF non valido }
+        '404': { description: Elemento non disponibile nell’organizzazione }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { description: Versione superata }
+        '428': { description: If-Match obbligatorio }
+components:
+  parameters:
+    AppointmentId: { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    IdempotencyKey: { in: header, name: Idempotency-Key, required: true, schema: { type: string, format: uuid }, description: Una chiave per comando e attore. Riutilizzarla al retry dello stesso payload. }
+    IfMatch: { in: header, name: If-Match, required: true, schema: { type: string }, example: '"1"' }
+    Csrf: { in: header, name: X-CSRF-TOKEN, required: true, schema: { type: string }, description: Token restituito dalla sessione autenticata. }
+  responses:
+    Recorded:
+      description: Esito del comando, riprodotto anche per un retry identico
+      headers:
+        ETag: { schema: { type: string }, description: Versione tra virgolette }
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id, version, status]
+            properties:
+              id: { $ref: '#/components/schemas/Id' }
+              version: { type: integer, minimum: 1 }
+              status: { enum: [BOOKED, CANCELLED] }
+    Conflict:
+      description: Sovrapposizione, indisponibilità, trasferimento incompatibile o chiave già utilizzata con dati diversi
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [status, detail]
+            properties:
+              status: { const: 409 }
+              detail: { type: string }
+  schemas:
+    Id: { type: string, format: uuid }
+    OptionalId: { type: [string, 'null'], format: uuid }
+    Booking:
+      type: object
+      required: [patientId, serviceId, therapistId, start]
+      properties:
+        patientId: { $ref: '#/components/schemas/Id' }
+        serviceId: { $ref: '#/components/schemas/Id' }
+        therapistId: { $ref: '#/components/schemas/Id' }
+        roomId: { $ref: '#/components/schemas/OptionalId' }
+        machineId: { $ref: '#/components/schemas/OptionalId' }
+        start: { type: string, example: '2027-02-01T09:00', description: Data e ora locale al minuto nel fuso dell’organizzazione }
+        reason: { type: [string, 'null'] }
+    Cancellation:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 250 }
+    Reschedule:
+      allOf:
+        - { $ref: '#/components/schemas/Booking' }
+        - { $ref: '#/components/schemas/Cancellation' }
+    Entry:
+      type: object
+      required: [id, patientId, serviceId, therapistId, roomId, machineId, startsAt, endsAt, place, status, version]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        patientId: { $ref: '#/components/schemas/Id' }
+        serviceId: { $ref: '#/components/schemas/Id' }
+        therapistId: { $ref: '#/components/schemas/Id' }
+        roomId: { $ref: '#/components/schemas/OptionalId' }
+        machineId: { $ref: '#/components/schemas/OptionalId' }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        place: { type: string }
+        status: { enum: [BOOKED, CANCELLED] }
+        version: { type: integer, minimum: 1 }
+    Day:
+      type: object
+      required: [date, timezone, patients, resources, services, appointments]
+      properties:
+        date: { type: string, format: date }
+        timezone: { type: string }
+        patients:
+          type: array
+          items:
+            type: object
+            required: [id, name, homeLocation]
+            properties:
+              id: { $ref: '#/components/schemas/Id' }
+              name: { type: string }
+              homeLocation: { type: [string, 'null'] }
+        resources:
+          type: array
+          items:
+            type: object
+            required: [id, name, kind, opensAt, closesAt]
+            properties:
+              id: { $ref: '#/components/schemas/Id' }
+              name: { type: string }
+              kind: { enum: [THERAPIST, ROOM, MACHINE] }
+              opensAt: { type: string }
+              closesAt: { type: string }
+        services:
+          type: array
+          items:
+            type: object
+            required: [id, name, locationKind, durationMinutes, needsRoom, needsMachine]
+            properties:
+              id: { $ref: '#/components/schemas/Id' }
+              name: { type: string }
+              locationKind: { enum: [HOME, CENTER] }
+              durationMinutes: { type: integer, minimum: 1 }
+              needsRoom: { type: boolean }
+              needsMachine: { type: boolean }
+        appointments:
+          type: array
+          items: { $ref: '#/components/schemas/Entry' }
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID

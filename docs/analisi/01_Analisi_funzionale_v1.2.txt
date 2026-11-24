@@ -1,0 +1,592 @@
+RiabilApp Analisi funzionale
+Versione 1.2   23 novembre 2026
+Questo documento definisce ciò che RiabilApp deve consentire ai due piloti: il professionista singolo prevalentemente domiciliare e il centro con quattro terapisti e un amministratore. I requisiti distinguono le decisioni confermate, le conseguenze progettuali proposte e le regole da completare. Ogni voce ha un identificativo stabile e un criterio di accettazione; la matrice separata collega la voce alla soluzione tecnica.
+Documenti del progetto: Analisi funzionale; Analisi tecnica; Matrice dei requisiti.
+Riferimento di partenza: analisi preliminare v0.6. Cartella RiabilApp
+AF INTRO Quadro di riferimento
+Il progetto ha tre obiettivi: dimostrare competenze attraverso un repository pubblico riproducibile, verificare l’utilità operativa nei due piloti e valutare il riuso fra centri. La demo usa dati sintetici; il collaudo nei piloti deve produrre evidenze proprie.
+Profilo
+Prestazioni e risorse
+Recuperi
+Professionista singolo
+Prestazioni individuali, soprattutto a domicilio; unica risorsa il professionista.
+Non applicabili.
+Centro
+Prestazioni individuali con risorse condivise; posturale di gruppo con un terapista e una stanza per tutta la durata.
+Solo posturale di gruppo con abbonamento.
+
+Valori di lavoro del centro: capienza 20 e due sedute ordinarie settimanali, configurabili e indipendenti. Abbonamento di un mese, normalmente solare, con iscrizione nel mese precedente. Un diritto personale ammette una sola presenza sostitutiva; il primo recupero mancato può essere recuperato una sola ulteriore volta. Ogni diritto residuo decade alla fine dell’abbonamento originario. L’annullamento del centro genera una seduta aggiuntiva esterna agli abbonamenti esistenti.
+AF MET Metodo di lettura
+Stato
+Significato
+Confermato
+Deriva da una precisazione esplicita S1–S7. La verifica applicativa è ancora da eseguire.
+Derivato
+Comportamento proposto per rendere concretamente utilizzabile o verificabile la richiesta; non è presentato come accordo già acquisito.
+Da definire
+Serve una decisione di dominio o operativa. Il requisito identifica il comportamento da completare e ne conserva la tracciabilità.
+
+Il catalogo contiene 85 requisiti in 15 aree. Gli ID RF sono permanenti: le revisioni possono modificare il contenuto e lo stato, ma non riutilizzano un ID eliminato per un requisito diverso. I criteri di accettazione sono risultati attesi, non test già superati.
+Le aree OPS e DEMO comprendono anche esigenze di esercizio e deliverable del progetto. Per esempio, la raccolta degli esiti dei piloti può avvenire mediante un protocollo di collaudo documentato; non impone di costruire un ulteriore modulo applicativo dedicato alla valutazione.
+AF ORG Organizzazioni, accessi e ruoli
+Il prodotto serve un professionista singolo e un centro con quattro terapisti e un amministratore. L’organizzazione è proposta come confine dei dati; la matrice dei permessi deve ancora essere approvata.
+RF-ORG-001 Profili dei due piloti
+Consentire l’operatività del professionista singolo e del centro come due profili distinti dello stesso prodotto.
+Accettazione Sono predisposti un profilo singolo e uno centro. Il primo offre attività individuali; il secondo offre anche posturale di gruppo. I quattro terapisti del centro e l’amministratore sono identificabili come attori diversi.
+Stato Confermato. Ambito Entrambi i piloti. Fonte S1 (riuso); S2 (due piloti); S3 (ambiti).
+RF-ORG-002 Isolamento dei dati per organizzazione
+Limitare la consultazione e la modifica dei dati all’organizzazione per cui l’operatore è autorizzato.
+Accettazione Un operatore del centro A non legge né modifica un paziente, appuntamento, recupero o esportazione del centro B, anche usando un identificativo valido di B; un errore di accesso non rivela il contenuto richiesto.
+Stato Derivato. Ambito Entrambi i piloti. Fonte S1–S2; v0.6 §1 Organizzazioni, proposta necessaria al riuso.
+RF-ORG-003 Autorizzazioni degli operatori
+Autorizzare ciascuna operazione nominativa mediante l’identità e i permessi dell’operatore.
+Accettazione Una volta approvata la matrice dei ruoli, il terapista privo del permesso di pubblicazione non pubblica regole. Il ruolo amministratore non rende automaticamente la persona prenotabile come terapista.
+Stato Derivato. Ambito Entrambi i piloti. Fonte S2 (attori); v0.6 §2 e RT01, proposta. Decisioni DEC-001.
+RF-ORG-004 Viste operative e amministrative coerenti
+Presentare a operatori e amministrazione viste coerenti degli stessi eventi registrati.
+Accettazione Una presenza salvata dal terapista è visibile nel riepilogo amministrativo senza un secondo inserimento; il professionista singolo può consultare entrambe le viste secondo i propri permessi.
+Stato Derivato. Ambito Entrambi i piloti. Fonte S1 (fattibilità amministrativa e operativa); S2; v0.6 §1, proposta. Decisioni DEC-001.
+AF PAZ Pazienti e disponibilità personali
+L’anagrafica contiene i dati necessari a identificare e contattare il paziente nell’organizzazione. Le funzioni storiche di F1 sono riprese come proposte funzionali; dati obbligatori e conservazione vanno concordati.
+RF-PAZ-001 Registrazione del paziente
+Registrare un paziente con identità propria nell’organizzazione e recapiti separati dall’identificativo.
+Accettazione Due pazienti possono condividere il telefono di un familiare o dell’operatore senza essere unificati. Ogni paziente mantiene appuntamenti e diritti distinti.
+Stato Derivato. Ambito Entrambi i piloti. Fonte F1 Anagrafica, fonte storica; S2; v0.6 §3 Paziente e contatto. Decisioni DEC-019.
+RF-PAZ-002 Aggiornamento anagrafico
+Aggiornare i dati anagrafici e di contatto senza creare un nuovo paziente.
+Accettazione La sostituzione del numero di telefono mantiene le prenotazioni e lo storico dello stesso paziente; non trasferisce automaticamente le autorizzazioni al contatto dal vecchio destinatario al nuovo.
+Stato Derivato. Ambito Entrambi i piloti. Fonte F1 Modifica paziente, da validare; v0.6 §3. Decisioni DEC-019, DEC-013.
+RF-PAZ-003 Ricerca dei pazienti
+Ricercare i pazienti dell’organizzazione attraverso nome e cognome.
+Accettazione Inserendo le prime lettere del cognome si ottengono i pazienti corrispondenti dell’organizzazione; omonimi restano selezionabili come persone distinte.
+Stato Derivato. Ambito Entrambi i piloti. Fonte F1 Anagrafica, ricerca per cognome; funzione storica riproposta.
+RF-PAZ-004 Disattivazione con storico
+Disattivare un paziente rispetto alle nuove attività preservando i collegamenti storici autorizzati.
+Accettazione Un paziente disattivato non compare nell’elenco ordinario per nuove iscrizioni; le sue sedute e registrazioni precedenti restano consultabili secondo i permessi e la conservazione concordata.
+Stato Derivato. Ambito Entrambi i piloti. Fonte F1 Vecchi pazienti e F2 00:24:46–00:28:03, evidenze storiche; v0.6 §3. Decisioni DEC-019.
+RF-PAZ-005 Indisponibilità personali
+Registrare le indicazioni del paziente sull’indisponibilità e sull’eventuale prima disponibilità utile, distinguendo date certe e stimate.
+Accettazione Se il paziente comunica indisponibilità dal 24 novembre, fine probabile il 27 e prima disponibilità certa dal 30, l’applicazione conserva separatamente le tre indicazioni e le rispettive qualificazioni. Se la prima disponibilità non è fornita, la registrazione rimane possibile senza inventarne il valore. Una fine probabile o una prima disponibilità stimata non vengono presentate come certe; il loro effetto sulla candidatura segue la regola ancora da concordare in DEC-009.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S6: prima disponibilità utile facoltativamente indicata dal paziente con qualificazione certa/stimata, inizio dell’indisponibilità e fine soltanto probabile. F1 e F2 00:17:02–00:19:28 restano riferimenti storici per eventuali ulteriori dettagli delle disponibilità. Decisioni DEC-009.
+AF PRE Prestazioni individuali e di gruppo
+La posturale di gruppo esiste soltanto nel centro. Tutte le altre prestazioni sono individuali. Le caratteristiche operative delle singole prestazioni devono essere raccolte nei piloti.
+RF-PRE-001 Classificazione e ambito delle prestazioni
+Applicare la classificazione posturale di gruppo esclusivamente al centro e la classificazione individuale a ogni altra prestazione.
+Accettazione Nel profilo singolo una prestazione non può essere configurata come gruppo; nel centro una prestazione diversa dalla posturale è individuale. Nessuna classificazione alternativa abilita recuperi individuali.
+Stato Confermato. Ambito Entrambi i piloti. Fonte S3; S5 mantiene il perimetro.
+RF-PRE-002 Scheda della prestazione
+Descrivere ogni prestazione tramite una scheda operativa con durata, luogo e fabbisogno di risorse.
+Accettazione Per due prestazioni rappresentative del centro sono consultabili durate e risorse differenti; la visita domiciliare non richiede la censitura di una stanza del centro. I valori provengono dal pilota, non da valori clinici presunti.
+Stato Derivato. Ambito Entrambi i piloti. Fonte S2 (attività e risorse); v0.6 RF16 e D10, proposta. Decisioni DEC-002.
+RF-PRE-003 Registrazione della prestazione erogata
+Registrare l’effettiva erogazione di una prestazione individuale separatamente dalla sua prenotazione.
+Accettazione Un appuntamento annullato non risulta erogato. Confermare una prestazione svolta aggiorna l’attività fruita senza marcare automaticamente un incasso ricevuto.
+Stato Derivato. Ambito Entrambi i piloti. Fonte S3 (pagamento per quanto fruito); v0.6 RF25.
+AF RIS Risorse e disponibilità
+Il centro condivide terapisti, stanze e macchinari. La posturale occupa un terapista e una stanza per l’intera seduta; le altre durate di impiego sono una decisione del catalogo prestazioni.
+RF-RIS-001 Inventario delle risorse
+Censire le risorse del centro con identità, categoria e capacità utilizzabile.
+Accettazione Due stanze e due esemplari dello stesso macchinario sono risorse distinguibili. L’inventario del pilota contiene quattro terapisti; l’amministratore non è aggiunto automaticamente alle risorse eroganti.
+Stato Derivato. Ambito Centro. Fonte S2; v0.6 RF18 e D10. Decisioni DEC-002.
+RF-RIS-002 Calendario delle disponibilità
+Registrare gli intervalli di disponibilità e indisponibilità delle risorse.
+Accettazione Un terapista assente e un macchinario in manutenzione risultano indisponibili nei rispettivi intervalli; le prenotazioni già coinvolte sono riconoscibili e non vengono cancellate silenziosamente.
+Stato Derivato. Ambito Entrambi i piloti. Fonte S2; v0.6 RF18–RF19, proposta. Decisioni DEC-002, DEC-010.
+RF-RIS-003 Controllo della capacità delle risorse
+Impedire assegnazioni che superino la capacità disponibile di una risorsa nel medesimo intervallo.
+Accettazione Due terapisti richiedono contemporaneamente lo stesso macchinario esclusivo: una sola prenotazione riesce. Due prestazioni con risorse distinte e disponibili possono invece essere confermate.
+Stato Derivato. Ambito Centro e agenda del professionista singolo. Fonte S2 (risorse limitate e condivise); v0.6 P02, proposta.
+RF-RIS-004 Intervalli di impiego delle risorse individuali
+Applicare alla prestazione individuale gli intervalli di occupazione concordati per ciascuna risorsa.
+Accettazione Una volta rilevata una prestazione campione, il macchinario è impegnato nella fase prevista e il terapista negli intervalli dichiarati; l’app non presume il terapista libero durante l’uso del macchinario.
+Stato Da definire. Ambito Prestazioni individuali del centro. Fonte S2; v0.6 §3 Prestazioni e D10: dettagli da raccogliere. Decisioni DEC-002.
+AF AGE Agenda individuale e prenotazioni
+Le prenotazioni individuali sono comuni ai due piloti. I controlli funzionali devono evitare impegni parziali, sovrapposizioni e, nel domicilio, sequenze incompatibili con gli spostamenti.
+RF-AGE-001 Prenotazione completa della prestazione
+Confermare una prenotazione individuale soltanto quando tutti i suoi impegni necessari possono essere acquisiti insieme.
+Accettazione Se la stanza è libera ma il macchinario richiesto è occupato, la prenotazione non viene confermata e non trattiene la stanza né il terapista.
+Stato Derivato. Ambito Entrambi i piloti. Fonte S2; v0.6 RF19 e P02, proposta.
+RF-AGE-002 Compatibilità degli impegni del paziente
+Impedire la presenza dello stesso paziente in appuntamenti temporalmente incompatibili.
+Accettazione Il paziente già prenotato dalle 10 alle 11 non riceve una seconda prenotazione sovrapposta nell’organizzazione, anche quando cambiano terapista e prestazione.
+Stato Derivato. Ambito Entrambi i piloti. Fonte v0.6 RF19, proposta necessaria alla coerenza dell’agenda.
+RF-AGE-003 Riprogrammazione senza perdita della prenotazione
+Mantenere la prenotazione originaria quando il tentativo di riprogrammazione non può essere completato.
+Accettazione Lo spostamento verso un intervallo con risorsa occupata fallisce e l’appuntamento originale conserva data e risorse; uno spostamento riuscito libera il precedente intervallo.
+Stato Derivato. Ambito Entrambi i piloti. Fonte v0.6 RF19 e P06, proposta.
+RF-AGE-004 Annullamento della prestazione individuale
+Annullare una prestazione individuale liberandone gli impegni di agenda senza generare un recupero.
+Accettazione Dopo l’annullamento di una visita individuale, gli intervalli tornano disponibili e non compare alcun diritto di recupero. Non è registrata automaticamente una prestazione erogata.
+Stato Derivato. Ambito Entrambi i piloti. Fonte S3 (nessun recupero individuale); v0.6 RF25, attuazione proposta.
+RF-AGE-005 Luogo della visita domiciliare
+Associare la visita domiciliare al luogo effettivo dell’appuntamento senza richiedere una stanza del centro.
+Accettazione Il professionista prenota una visita al domicilio indicato dal paziente usando sé stesso come unica risorsa erogante; il luogo è consultabile nell’agenda della giornata.
+Stato Derivato. Ambito Professionista singolo: prestazioni individuali. Fonte S2 (prevalente attività a domicilio); v0.6 RF17.
+RF-AGE-006 Compatibilità dei trasferimenti
+Verificare la fattibilità degli spostamenti fra la visita domiciliare e gli appuntamenti adiacenti.
+Accettazione Con fine della visita precedente alle 10:00, visita seguente alle 10:20 e trasferimento dichiarato di 30 minuti, la sequenza è segnalata come incompatibile. Il controllo considera sia provenienza sia destinazione.
+Stato Da definire. Ambito Professionista singolo: prestazioni individuali. Fonte S2; v0.6 RF17 e P01; regole di viaggio proposte. Decisioni DEC-003.
+RF-AGE-007 Consultazione della giornata operativa
+Mostrare all’operatore l’agenda della giornata con appuntamenti e impegni delle risorse pertinenti.
+Accettazione Il professionista vede visite e luoghi; il centro vede prestazioni individuali e sedute di gruppo, distinguendo prenotazioni, annullamenti e attività svolte. Un filtro per terapista non modifica gli appuntamenti.
+Stato Derivato. Ambito Entrambi i piloti. Fonte S1–S2; F1 Presenze/assenze, supporto storico; v0.6 §1.
+AF GRP Ginnastica posturale di gruppo
+La posturale del centro usa gruppi ordinari con calendario ricorrente. Capienza 20 e frequenza due volte alla settimana sono parametri distinti. Le chiusure e le modifiche successive richiedono regole esplicite.
+RF-GRP-001 Calendario ordinario dei gruppi
+Definire per ogni gruppo ordinario giorni settimanali e orari ricorrenti.
+Accettazione Un gruppo può avere mercoledì alle 18:30 e sabato alle 08:30; le due occorrenze mantengono l’identità del gruppo senza imporre lo stesso orario nei due giorni.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S4 (calendario ordinario confermato); F2 00:03:07–00:05:53 come descrizione richiamata.
+RF-GRP-002 Capienza configurabile della seduta
+Applicare la capienza della seduta configurata per il centro, assumendo inizialmente 20 posti.
+Accettazione Con 19 posti occupati una riserva porta l’occupazione a 20; una richiesta concorrente non ottiene il ventunesimo. La vecchia eccezione 8/9 non viene applicata.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S3 (20 come assunzione configurabile); v0.6 RF08.
+RF-GRP-003 Impegno integrale del terapista
+Impegnare un solo terapista per l’intera durata della seduta di posturale.
+Accettazione Una seduta dalle 09:00 alle 10:00 impedisce altre assegnazioni del terapista in quell’intervallo, indipendentemente dal numero di partecipanti presenti.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S3, requisito esplicito.
+RF-GRP-004 Impegno integrale della stanza
+Impegnare una sola stanza per l’intera durata della seduta di posturale.
+Accettazione La stanza della seduta dalle 09:00 alle 10:00 non è assegnabile contemporaneamente a un’altra attività, anche se nella posturale rimangono posti liberi.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S3, requisito esplicito.
+RF-GRP-005 Partecipazioni ordinarie da iscrizione
+Generare le partecipazioni ordinarie previste dall’iscrizione al gruppo nel periodo dell’abbonamento.
+Accettazione Un paziente iscritto per dicembre al gruppo lunedì/giovedì compare nelle occorrenze effettivamente previste in quel periodo; non vengono prodotte automaticamente otto partecipazioni mensili fisse.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte S3–S4; v0.6 RF24 e §3, modello attuativo. Decisioni DEC-004.
+RF-GRP-006 Assenza che libera soltanto il posto
+Rendere disponibile il posto di una partecipazione ordinaria registrata come assente, mantenendo gli impegni comuni della seduta.
+Accettazione In una seduta da 20 con due assenze ordinarie risultano due posti utilizzabili; terapista e stanza restano impegnati per l’intero intervallo.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte S3; F2 00:10:13–00:11:36, supporto storico; v0.6 P03. Decisioni DEC-010.
+RF-GRP-007 Giorni di chiusura e calendario
+Applicare al calendario le giornate di chiusura concordate dal centro.
+Accettazione La marcatura di una chiusura impedisce nuove sedute ordinarie nel giorno interessato. Per occorrenze già prenotate viene mostrato l’effetto da gestire, senza trasformare automaticamente tutti i pazienti in assenti personali.
+Stato Da definire. Ambito Centro: ginnastica posturale di gruppo. Fonte F1 Calendario, fonte storica; S4 sugli annullamenti; v0.6 D01 e D07. Decisioni DEC-004, DEC-015.
+RF-GRP-008 Registrazione delle presenze di gruppo
+Registrare l’esito di presenza o assenza del singolo partecipante alla seduta di gruppo.
+Accettazione Per una seduta svolta sono distinguibili presenti ordinari, assenti personali e partecipanti in recupero; ripetere il salvataggio dello stesso esito non aumenta i conteggi.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte F1 Presenze/assenze, storico; S3–S5 richiedono la distinzione degli esiti. Decisioni DEC-010.
+AF ABB Abbonamenti mensili
+La mensilità e l’iscrizione anticipata sono decisioni acquisite. La validità dell’abbonamento è distinta dalla data di registrazione e dagli incassi. Restano da definire eccezioni al mese solare e modalità di rinnovo.
+RF-ABB-001 Durata mensile dell’abbonamento
+Gestire un periodo di abbonamento della durata di un mese, normalmente coincidente con il mese solare.
+Accettazione Un abbonamento ordinario di dicembre registra il periodo 1–31 dicembre. Un periodo non solare richiede la regola esplicitamente concordata, senza essere calcolato per supposizione.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S4 (durata mensile, normalmente solare). Decisioni DEC-005.
+RF-ABB-002 Iscrizione per il mese successivo
+Registrare l’iscrizione nel mese corrente per l’abbonamento del mese successivo.
+Accettazione L’iscrizione registrata il 20 novembre riguarda normalmente il periodo 1–31 dicembre e non rende attivo un abbonamento a novembre; la data di incasso può essere distinta.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S4, requisito esplicito. Decisioni DEC-005.
+RF-ABB-003 Frequenza settimanale configurabile
+Applicare la frequenza ordinaria settimanale configurata per il programma del centro, assumendo inizialmente due sedute.
+Accettazione La configurazione indica due sedute ordinarie settimanali; non viene derivato un tetto di due recuperi mensili né di due presenze complessive nella settimana comprendendo i recuperi.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S3–S4; S5 mantiene separata la catena dei recuperi.
+RF-ABB-004 Validità e origine delle partecipazioni ordinarie
+Conservare il collegamento fra partecipazione ordinaria, abbonamento e programma applicabile nel periodo di origine.
+Accettazione Dopo il rinnovo di gennaio, una seduta ordinaria di dicembre continua a riferirsi all’abbonamento e alla configurazione di dicembre; una modifica del programma non la riassegna al nuovo periodo.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte S4–S5; v0.6 §3 e D12, tracciamento derivato. Decisioni DEC-016.
+AF REC Diritti e recuperi personali
+Il diritto personale nasce da una sola assenza ordinaria coperta da abbonamento e una presenza di recupero lo soddisfa. Dopo il primo recupero mancato, lo stesso diritto ancora valido rientra con nuova priorità per un secondo e ultimo recupero. Il rifiuto avvia una nuova proposta senza consumare la catena; la mancata risposta al termine della proposta fa decadere il diritto. Questa causa è distinta dalla fine dell’abbonamento e dall’assenza all’ultimo recupero.
+RF-REC-001 Ambito esclusivo dei recuperi
+Consentire i recuperi personali esclusivamente per la posturale di gruppo del centro.
+Accettazione Una richiesta relativa a una visita domiciliare o a una prestazione individuale del centro è rifiutata senza creare diritto, proposta o prenotazione di recupero; lo stesso controllo vale per un’operazione importata.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S3; S4–S5 confermano l’ambito.
+RF-REC-002 Diritto da assenza personale ordinaria
+Generare il diritto al recupero dall’assenza personale a una partecipazione ordinaria coperta dall’abbonamento.
+Accettazione L’assenza personale di Marta a una seduta ordinaria valida genera un diritto collegato a quella seduta e a quell’abbonamento. Una cancellazione del centro segue RF-ANN-001 e non genera assenze personali.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S3 (origine del diritto); S4 (annullamento distinto); S5. Decisioni DEC-010.
+RF-REC-003 Unicità del diritto originario
+Mantenere un unico diritto identificabile per la stessa assenza ordinaria.
+Accettazione Il salvataggio ripetuto dell’assenza restituisce il diritto esistente. L’assenza al primo recupero conserva quel diritto e non genera una nuova catena con limite azzerato.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte S5; v0.6 §3 e P08/P14, attuazione necessaria.
+RF-REC-004 Ordinamento FIFO
+Assegnare i posti di recupero seguendo l’ordine FIFO dei diritti ammissibili, con priorità iniziale dalla comunicazione dell’assenza e nuova priorità all’eventuale rientro previsto da RF-REC-014.
+Accettazione Al primo ingresso, se A comunica l’assenza alle 09:00 e B alle 09:30, A precede B quando entrambi sono idonei, anche se A viene registrato dopo B. Dopo il primo recupero mancato si usa invece l’istante di rientro secondo RF-REC-014. Un diritto escluso per incompatibilità conserva la priorità applicabile per la successiva seduta compatibile. Gli spareggi sono deterministici; chiave concreta e gestione di più diritti dello stesso paziente restano in DEC-007.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S4: sempre FIFO. S6: priorità iniziale dalla comunicazione, spareggi deterministici e conservazione per i non compatibili. S7: nuova priorità dall’istante di rientro dopo il primo recupero mancato. Decisioni DEC-007, DEC-008.
+RF-REC-005 Idoneità della seduta ospitante
+Selezionare le sedute ospitanti applicando i criteri di compatibilità approvati per il paziente e il diritto.
+Accettazione Nel set di casi convalidato, una seduta incompatibile con l’indisponibilità del paziente viene esclusa. Se il paziente indica con certezza una prima disponibilità dal 30 novembre, una seduta del 29 non è compatibile con tale indicazione. La sola fine probabile dell’indisponibilità o una prima disponibilità soltanto stimata non vengono presentate come disponibilità certe: il loro effetto sulla candidatura resta da concordare in DEC-009. I casi di giorno ordinario, recupero anticipato e posto mai occupato mantengono ciascuno un esito da concordare prima del collaudo.
+Stato Da definire. Ambito Centro: ginnastica posturale di gruppo. Fonte S6: il paziente può indicare la prima disponibilità utile, distinguendo dati certi e stimati; la fine dell’indisponibilità può essere solo probabile. S4: FIFO. F1/F2 e v0.6 D06 restano riferimenti storici per gli ulteriori criteri di idoneità. Decisioni DEC-009, DEC-010.
+RF-REC-006 Riserva del posto per una proposta
+Riservare temporaneamente un posto associandolo a una proposta e al relativo diritto.
+Accettazione Una proposta valida sull’ultimo posto lo rende indisponibile alle altre proposte; lo stesso diritto non sostiene due riserve attive concorrenti. Terapista e stanza restano quelli della seduta.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte v0.6 §3 Proposta e §5, proposta attuativa coerente con S3–S5. Decisioni DEC-011.
+RF-REC-007 Conferma della prenotazione di recupero
+Convertire l’accettazione valida di una proposta in un’unica prenotazione di recupero nel periodo dell’abbonamento originario.
+Accettazione L’accettazione valida conferma la prenotazione sostituendo la riserva; una risposta duplicata non aggiunge posti. Una seduta di gennaio non è prenotata per un diritto di dicembre anche con risposta anticipata. Dopo il termine della proposta senza risposta, un’accettazione tardiva è rifiutata anche se il posto è ancora libero, perché proposta e diritto sono decaduti; non si riattiva il diritto.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte F2 00:44:23–00:48:05, obiettivo storico; S4–S5; v0.6 §5, attuazione proposta. S7: decadenza di proposta e diritto al termine senza risposta. Decisioni DEC-011, DEC-012.
+RF-REC-008 Soddisfacimento con una sola presenza
+Chiudere il diritto come soddisfatto quando il paziente frequenta una seduta di recupero collegata.
+Accettazione Se Marta frequenta il primo recupero, il diritto risulta soddisfatto e non permette un altro recupero per la stessa assenza. La sola prenotazione non produce questo esito.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S5 (un’unica prestazione sostitutiva fruita).
+RF-REC-009 Unico recupero successivo al primo mancato
+Consentire un solo recupero successivo quando il paziente manca per motivi personali al primo recupero.
+Accettazione Dopo l’assenza personale al primo recupero, lo stesso diritto permette il secondo e ultimo recupero entro la scadenza originaria. Registrare di nuovo la prima assenza non consuma un altro livello.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S5; S4 mantiene la scadenza originaria.
+RF-REC-010 Decadenza dopo l’ultima assenza
+Far decadere il diritto quando il paziente manca per motivi personali anche al secondo e ultimo recupero.
+Accettazione Dopo le assenze al primo e al secondo recupero, una terza prenotazione per la medesima assenza ordinaria viene rifiutata con motivo di decadenza per esaurimento della catena.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S5, regola esplicita.
+RF-REC-011 Scadenza con l’abbonamento originario
+Far decadere i diritti personali residui alla fine dell’abbonamento originario.
+Accettazione Alla fine dell’abbonamento di dicembre, un diritto non soddisfatto diventa inutilizzabile anche se Marta ha mancato il primo recupero e non ha ancora svolto l’ultimo; lo storico rimane consultabile.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S4; S5 mantiene questo termine. Decisioni DEC-005.
+RF-REC-012 Rinnovo senza riattivazione dei diritti
+Impedire che rinnovo o cambio di configurazione riattivino diritti conclusi o azzerino la loro catena.
+Accettazione Il rinnovo di gennaio non riattiva il diritto scaduto di dicembre. Un’assenza ordinaria distinta del nuovo periodo può avere un proprio diritto; non è un riavvio di quello precedente.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte S4–S5; v0.6 D12 e P14, attuazione derivata. Decisioni DEC-016.
+RF-REC-013 Separazione tra proposte e assenze ai recuperi
+Applicare agli esiti della proposta gli effetti confermati: nuova proposta compatibile dopo un rifiuto esplicito, decadenza di proposta e diritto al termine senza risposta, senza consumare la catena S5.
+Accettazione Se Marta rifiuta P1, P1 si chiude e il sistema ricerca una nuova proposta compatibile sullo stesso diritto; in assenza di posti compatibili il diritto resta in attesa. Il rifiuto conserva la priorità FIFO e non conta come assenza a un recupero. Se Marta non risponde, prima del termine P1 rimane invariata e non viene sostituita; al termine convalidato senza risposta decadono P1 e il diritto, anche se l’abbonamento non è ancora terminato. La causa resta distinta dalla fine dell’abbonamento. Questi esiti non consumano la catena S5 e si applicano sia alla proposta del primo recupero sia a quella dell’ultimo.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S5: la catena riguarda sedute di recupero mancate. S6: esiti distinti e separati dalla catena. S7: nuova proposta dopo il rifiuto; proposta invariata fino al termine senza risposta e poi decadenza sia della proposta sia del diritto. Decisioni DEC-012, DEC-011.
+RF-REC-014 Rientro in FIFO dopo il primo recupero mancato
+Reinserire il diritto ancora valido in attesa dell’ultimo recupero con una nuova priorità FIFO basata sull’istante di rientro in coda.
+Accettazione Marta aveva priorità iniziale alle 09:00 e A alle 10:00. Se Marta rientra alle 12:00 dopo l’assenza al primo recupero e A è ancora in attesa, A precede Marta; un nuovo diritto con priorità alle 13:00 la segue, a parità di idoneità. Ripetere lo stesso evento o riavviare l’applicazione non sposta di nuovo Marta. Origine, limite dell’ultimo recupero e scadenza dell’abbonamento restano invariati; gli eventuali pareggi seguono DEC-007.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S4–S5: FIFO, medesimo diritto e un solo ultimo recupero. S7: Marta assume una nuova priorità basata sull’istante di rientro in coda. Decisioni DEC-008, DEC-007.
+RF-REC-015 Rettifica di presenze e assenze di recupero
+Gestire la rettifica di un esito di recupero secondo una procedura esplicita che esponga gli effetti sul diritto.
+Accettazione Prima di correggere una presenza registrata per errore, l’operatore vede le prenotazioni e gli stati interessati; l’esito convalidato non duplica il diritto né nasconde una precedente assegnazione.
+Stato Da definire. Ambito Centro: ginnastica posturale di gruppo. Fonte v0.6 D02, D07 e §3: correzioni non ancora definite. Decisioni DEC-010, DEC-001.
+AF ANN Annullamenti del centro e sedute aggiuntive
+Un annullamento del centro produce una seduta aggiuntiva distinta dai recuperi personali e dagli abbonamenti esistenti. I beneficiari, soprattutto in presenza di assenti già dichiarati o recuperi ospiti, non sono ancora definiti.
+RF-ANN-001 Creazione automatica della seduta aggiuntiva
+Creare automaticamente una seduta aggiuntiva fuori dagli abbonamenti esistenti quando il centro annulla una seduta di posturale.
+Accettazione L’annullamento della seduta di gruppo produce una nuova seduta aggiuntiva collegata; non produce una serie di assenze personali o di diritti FIFO per tutti i partecipanti.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S4, decisione esplicita.
+RF-ANN-002 Unicità e origine della seduta aggiuntiva
+Conservare un’unica seduta aggiuntiva per lo stesso annullamento originario.
+Accettazione Due richieste ripetute o concorrenti di annullamento della stessa occorrenza identificano la medesima seduta aggiuntiva; lo storico permette di risalire alla seduta annullata.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte S4; v0.6 RF26 e P12, attuazione derivata.
+RF-ANN-003 Pianificazione della seduta aggiuntiva
+Gestire la seduta aggiuntiva come da pianificare fino all’assegnazione di un intervallo e delle risorse necessarie.
+Accettazione La seduta aggiuntiva viene creata anche senza data scelta; diventa programmata soltanto dopo la verifica di un terapista, una stanza per l’intera durata e capienza compatibile. Non viene dedotto automaticamente un orario e la fine degli abbonamenti originari non fa decadere automaticamente la seduta da pianificare. Responsabilità, eventuali limiti autonomi e successivi annullamenti restano in DEC-015.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S4: seduta aggiuntiva fuori dagli abbonamenti esistenti. S3: risorse della posturale. S6: creazione immediata da pianificare e assegnazione successiva verificata, senza applicazione automatica della scadenza personale. Decisioni DEC-015.
+RF-ANN-004 Conservazione dei partecipanti originari
+Conservare la situazione delle partecipazioni alla seduta nel momento del suo annullamento.
+Accettazione Se il gruppo cambia iscritti prima della seduta aggiuntiva, restano identificabili gli ordinari attesi, gli assenti già dichiarati e i recuperi ospiti della seduta annullata.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S6: uso della situazione delle partecipazioni al momento dell’annullamento e valutazione distinta per categoria. S4: separazione della seduta aggiuntiva dai recuperi personali. Decisioni DEC-014.
+RF-ANN-005 Attribuzione dei benefici della seduta aggiuntiva
+Attribuire la partecipazione alla seduta aggiuntiva secondo una regola approvata che eviti benefici duplicati per lo stesso evento.
+Accettazione La decisione sui benefici usa la situazione conservata al momento dell’annullamento. Per ordinario atteso, ordinario già assente e ospite in recupero servono esiti concordati separatamente prima dell’assegnazione automatica; nessuna categoria è ammessa o esclusa per supposizione. Nessuno riceve automaticamente sia un nuovo diritto personale sia un beneficio aggiuntivo non previsto.
+Stato Da definire. Ambito Centro: ginnastica posturale di gruppo. Fonte S4: extra distinto dagli abbonamenti. S6: snapshot, decisione per categoria e nessun doppio beneficio implicito confermati; esiti delle categorie, ciclo successivo e condizioni economiche ancora da precisare. Decisioni DEC-014, DEC-015, DEC-006.
+AF COM Comunicazioni e risposte
+L’obiettivo è proporre recuperi e acquisire risposte senza perdere il controllo delle eccezioni. Tempi di risposta, canale effettivo e condizioni per il contatto devono essere validati; la demo usa una simulazione.
+RF-COM-001 Invio delle proposte di recupero
+Inviare al destinatario pertinente la proposta di recupero valida generata dal sistema.
+Accettazione Una proposta pronta produce un messaggio contenente seduta e riferimento alla proposta; l’invio non viene effettuato per un diritto scaduto o per un destinatario non abilitato al canale.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte F1 Recuperi; F2 00:44:23–00:48:05, obiettivo storico; v0.6 §6. Decisioni DEC-013.
+RF-COM-002 Associazione della risposta alla proposta
+Associare ogni risposta acquisita alla proposta e al paziente a cui si riferisce.
+Accettazione Una risposta relativa alla proposta P1 non modifica P2, anche se lo stesso telefono è usato per due pazienti; una risposta ambigua viene mostrata come da gestire e non interpretata come accettazione certa.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte F2 00:46:58–00:50:36; v0.6 §3 Messaggio e §6, proposta. Decisioni DEC-013.
+RF-COM-003 Gestione assistita della risposta
+Consentire all’operatore autorizzato di registrare la risposta ottenuta tramite assistenza o contatto manuale.
+Accettazione Per il paziente senza WhatsApp, l’operatore registra la risposta telefonica sulla proposta corretta; sono applicati gli stessi controlli di posto, diritto e scadenza dell’accettazione automatica e l’operatore è identificato.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte F2 00:49:20–00:50:36, esigenza storica; v0.6 RF11. Decisioni DEC-001, DEC-013.
+RF-COM-004 Termine di risposta e rilascio della riserva
+Determinare il termine di risposta e la liberazione della riserva secondo la finestra temporale convalidata.
+Accettazione Su una finestra temporale convalidata, prima del termine senza risposta la proposta originaria rimane invariata; al termine decadono proposta e diritto secondo RF-REC-013 e la riserva viene liberata. Il collaudo distingue questo termine dalla fine dell’abbonamento, invio da consegna e i casi 18:59, 19:00, dopo le 19 e seduta alle 08:30 del giorno successivo. Evento iniziale e durata restano DEC-011: non sono dedotti automaticamente dalla regola storica.
+Stato Da definire. Ambito Centro: ginnastica posturale di gruppo. Fonte F1 Criteri generali (due ore e deroga 19–10); v0.6 D04: dettagli temporali ancora aperti in DEC-011. S7: effetti del termine senza risposta confermati in DEC-012. Decisioni DEC-011, DEC-012.
+RF-COM-005 Gestione degli errori di consegna
+Segnalare all’operatore i messaggi non consegnati distinguendoli dai rifiuti del paziente.
+Accettazione Un invio fallito appare come errore di comunicazione; di per sé non diventa un’assenza a recupero e non soddisfa né fa decadere il diritto. Se e quando decorra il termine in caso di mancata consegna resta in DEC-011. Quando un termine validamente applicabile decorre senza risposta, si applica la decadenza di proposta e diritto prevista da RF-REC-013.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte v0.6 §6, D04 e tabella eventi, proposta. S7: decadenza per mancata risposta al termine qualificato; condizioni del termine in caso di mancata consegna ancora da definire. Decisioni DEC-011, DEC-013, DEC-012.
+RF-COM-006 Preferenze e autorizzazione al contatto
+Gestire per destinatario e canale lo stato esplicito dell’autorizzazione al contatto e della sua eventuale revoca.
+Accettazione Il solo numero di telefono o l’abbonamento non rendono autorizzato un destinatario. Una revoca impedisce nuovi invii automatici sul canale; l’operatore vede il caso e usa soltanto modalità consentite.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte v0.6 §6 Integrazione WhatsApp, requisito derivato; condizioni del canale da verificare. Decisioni DEC-013, DEC-019.
+AF PAG Erogazione e incassi
+Le prestazioni individuali sono pagate per quanto fruito; la posturale usa un abbonamento mensile. Importo dovuto, erogazione e incasso sono fatti separati. Tariffe, scadenze e trattamento delle sedute aggiuntive rimangono da definire.
+RF-PAG-001 Corrispettivo delle prestazioni fruite
+Associare il corrispettivo individuale alle prestazioni effettivamente fruite dal paziente.
+Accettazione La prestazione individuale registrata come erogata entra nel riepilogo delle prestazioni fruite; una prestazione annullata non genera automaticamente il medesimo addebito. Eventuali penali richiedono un requisito distinto.
+Stato Confermato. Ambito Entrambi i piloti. Fonte S3 (pagamento per quanto fruito). Decisioni DEC-006.
+RF-PAG-002 Registrazione separata dell’incasso
+Registrare l’incasso come evento distinto dall’iscrizione e dall’erogazione della prestazione.
+Accettazione Un incasso registra importo, data e riferimento pertinente; erogare una prestazione non crea automaticamente quell’evento. Un pagamento per dicembre può avere una data di registrazione diversa dal periodo coperto.
+Stato Derivato. Ambito Entrambi i piloti. Fonte S3–S4; F1 Pagamenti, supporto storico; v0.6 RF25. Decisioni DEC-006.
+RF-PAG-003 Obbligazioni economiche dell’abbonamento
+Determinare le somme dovute per l’abbonamento secondo le condizioni economiche approvate.
+Accettazione Dopo la definizione di tariffa e scadenza, il riepilogo separa dovuto e incassato. Non viene applicato automaticamente il giorno 10 storico né un blocco per morosità non concordato.
+Stato Da definire. Ambito Centro: ginnastica posturale di gruppo. Fonte S3–S4; F1 Pagamenti (storico); v0.6 D09. Decisioni DEC-006.
+RF-PAG-004 Rettifica dei movimenti economici
+Consentire la rettifica autorizzata di un movimento economico conservandone la ricostruibilità.
+Accettazione La correzione di un importo inserito per errore mostra il valore precedente, quello corretto e l’autore; il riepilogo riflette una sola volta l’effetto convalidato.
+Stato Derivato. Ambito Entrambi i piloti. Fonte F1 Inserimento e modifica pagamenti, funzione storica; v0.6 RT04, proposta. Decisioni DEC-001, DEC-006.
+AF REP Consultazione, report ed esportazione
+Consultazione e report devono usare gli stessi eventi dell’operatività. I conteggi distinguono pianificato, svolto, presenza del paziente, ore del professionista e stato del diritto. Formati e indicatori finali richiedono accordo.
+RF-REP-001 Consultazione dei periodi storici
+Consultare gli eventi storici filtrandoli per periodo senza ripristinare un archivio al posto dei dati correnti.
+Accettazione Selezionare dicembre dell’anno precedente mostra gli eventi di quel periodo senza cancellare né sostituire quelli dell’anno corrente.
+Stato Derivato. Ambito Entrambi i piloti. Fonte F2 00:24:46–00:28:03, orientamento storico; v0.6 RF15. Decisioni DEC-019.
+RF-REP-002 Situazione dei recuperi del paziente
+Mostrare per il paziente la situazione di ciascun diritto e delle sedute di recupero collegate.
+Accettazione La scheda distingue assenza originaria, primo recupero, eventuale ultimo, proposte, prenotazioni, presenza e motivo di conclusione. Un diritto scaduto non è mostrato come ancora disponibile.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte F1 Situazione recuperi; S3–S5; v0.6 §3 e §5.
+RF-REP-003 Conteggi delle attività
+Produrre conteggi delle attività distinguendo sedute pianificate, sedute svolte, presenze e tempo del terapista.
+Accettazione Su due sedute previste di cui una svolta con 20 presenti, il report mostra una seduta svolta e 20 presenze, senza confonderle. Un secondo salvataggio non raddoppia l’attività del terapista.
+Stato Derivato. Ambito Entrambi i piloti. Fonte F1 Calendario e Utilità, storico; v0.6 D01 e RT04. Decisioni DEC-004, DEC-020.
+RF-REP-004 Esportazione e stampa dei dati
+Produrre copie esportabili o stampabili delle viste autorizzate mantenendo i riferimenti necessari a interpretarle.
+Accettazione Nel formato concordato, la situazione del paziente esportata conserva legame fra assenza, diritto e recuperi e concorda con la vista corrente; non include dati di un’altra organizzazione.
+Stato Derivato. Ambito Entrambi i piloti. Fonte F1 stampe; F2 00:28:03, esportazione; v0.6 RT10. Decisioni DEC-020, DEC-019.
+AF CFG Configurazione delle regole
+Il centro configura le regole e l’applicazione le esegue. I parametri supportati sono distinti dai confini di dominio già acquisiti: una configurazione non abilita recuperi individuali né trasforma la catena in due sedute fruite.
+RF-CFG-001 Applicazione dei parametri configurati
+Applicare alle operazioni i parametri configurati per il centro entro i vincoli di dominio confermati.
+Accettazione Una modifica autorizzata della capienza per nuove sedute cambia il controllo dei posti del centro interessato senza cambiare frequenza ordinaria, catena dei recuperi o configurazione di un altro centro.
+Stato Confermato. Ambito Centro: ginnastica posturale di gruppo. Fonte S2 (regole configurabili applicate); S3–S5 (parametri e invarianti). Decisioni DEC-016.
+RF-CFG-002 Validazione prima della pubblicazione
+Impedire la pubblicazione di una configurazione incompleta, incoerente o incompatibile con il profilo operativo.
+Accettazione Una bozza che abilita recuperi per prestazioni individuali, usa capacità non ammissibile o omette una regola necessaria viene respinta con motivo leggibile; la configurazione valida precedente resta applicabile.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte S2–S5; v0.6 RF21–RF22 e §6, proposta attuativa. Decisioni DEC-016.
+RF-CFG-003 Versione e decorrenza delle regole
+Associare ogni decisione operativa alla versione delle regole applicabile e alla sua decorrenza.
+Accettazione Una nuova versione non riscrive automaticamente l’esito di una proposta precedente; l’operatore può identificare la versione usata. Le eventuali migrazioni seguono la decisione esplicita DEC-016.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte S2; v0.6 D12 e §6, proposta. Decisioni DEC-016.
+RF-CFG-004 Simulazione senza effetti operativi
+Simulare una configurazione su casi di prova senza produrre prenotazioni o comunicazioni operative.
+Accettazione La simulazione dello stesso caso e della stessa versione restituisce lo stesso esito del valutatore operativo, ma non occupa posti e non invia messaggi reali.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte S1 (dimostrazione); S2 (regole applicate); v0.6 RF22, proposta.
+RF-CFG-005 Spiegazione e tracciamento delle decisioni
+Rendere ricostruibili le motivazioni delle decisioni automatiche e delle modifiche autorizzate.
+Accettazione Per un recupero l’operatore vede origine, versione, motivo di compatibilità o esclusione e relativo esito; per una deroga o correzione vede chi l’ha eseguita, quando e con quale motivazione.
+Stato Derivato. Ambito Entrambi i piloti. Fonte S1 (evidenze); v0.6 CS04 e RT04, proposta. Decisioni DEC-001, DEC-019.
+AF OPS Esigenze di esercizio
+Questa sezione esprime esigenze osservabili di esercizio, senza scegliere tecnologia o hosting. I livelli di servizio e la conservazione sono decisioni ancora aperte; il ripristino è distinto dall’esportazione per l’utente.
+RF-OPS-001 Ripristino del servizio e dei dati
+Rendere ripristinabili i dati operativi necessari a riprendere il lavoro dei piloti.
+Accettazione Una prova di ripristino ricostruisce appuntamenti, abbonamenti, diritti, proposte e configurazioni coerenti; perdita massima di dati e tempo di ripresa sono confrontati con gli obiettivi approvati in DEC-018.
+Stato Derivato. Ambito Entrambi i piloti. Fonte v0.6 RT06 e §8, esigenza proposta di continuità. Decisioni DEC-018.
+RF-OPS-002 Automazioni senza schermata aperta
+Eseguire le automazioni previste nelle finestre di servizio anche quando nessuna schermata è aperta.
+Accettazione Con tutte le schermate chiuse, una proposta raggiunge il proprio termine ed è gestita secondo la regola approvata; alla riapertura l’operatore vede l’esito senza dover avviare manualmente il processo.
+Stato Derivato. Ambito Centro: ginnastica posturale di gruppo. Fonte S2 (regole applicate); v0.6 §8, esigenza derivata. Decisioni DEC-017, DEC-018.
+RF-OPS-003 Uso da postazione fissa e telefono
+Consentire lo svolgimento dei flussi principali da postazione fissa e telefono con stati comprensibili.
+Accettazione Sui dispositivi concordati un operatore registra un’assenza e consulta il relativo esito; presenza, assenza e recupero restano distinguibili anche senza affidarsi soltanto ai colori.
+Stato Derivato. Ambito Entrambi i piloti. Fonte F1 Regole generali, fonte storica; v0.6 RT07, proposta da verificare nei piloti.
+RF-OPS-004 Continuità durante interruzioni
+Gestire le interruzioni di connessione secondo un profilo operativo concordato per ciascun pilota.
+Accettazione Per l’interruzione di prova è esplicito quali attività sono disponibili, differite o impedite e come riprendono; nessuna interfaccia mostra come definitivamente confermata una prenotazione non acquisita.
+Stato Da definire. Ambito Entrambi i piloti. Fonte F1 stand alone, ambiguo e storico; S2; v0.6 D08. Decisioni DEC-017.
+RF-OPS-005 Conservazione e gestione dei dati personali
+Applicare una politica approvata di conservazione e gestione dei dati personali per le diverse categorie di registrazioni.
+Accettazione Su dati di prova con termini concordati, l’operatore autorizzato distingue dati conservati, limitati o eliminabili; nessuna scadenza dell’abbonamento cancella automaticamente lo storico. Le richieste sui dati seguono una procedura identificata.
+Stato Da definire. Ambito Entrambi i piloti. Fonte v0.6 §7; finalità e termini specifici non confermati dalle fonti di progetto. Decisioni DEC-019.
+AF DEMO Dimostrazione pubblica e verifica nei piloti
+Il progetto ha tre obiettivi simultanei: evidenza professionale pubblicabile, verifica nei due piloti e riuso fra organizzazioni. La demo deve mostrare comportamenti reali del prodotto con dati sintetici; pubblicazione del codice e hosting online sono risultati distinti.
+RF-DEMO-001 Avvio riproducibile della dimostrazione
+Consentire a un valutatore di avviare e usare la dimostrazione seguendo istruzioni riproducibili.
+Accettazione Da una copia pulita del progetto, con i prerequisiti documentati, il valutatore avvia la demo e completa lo scenario guidato senza account WhatsApp reali.
+Stato Derivato. Ambito Portfolio pubblico e demo. Fonte S1 (portfolio pubblico); v0.6 CS01, criterio derivato. Decisioni DEC-021.
+RF-DEMO-002 Due organizzazioni dimostrative sintetiche
+Fornire due organizzazioni dimostrative con persone, recapiti e attività sintetici coerenti con i piloti.
+Accettazione La demo comprende un professionista singolo e un centro con quattro terapisti e un amministratore; i dati non sono copiati dalle anagrafiche reali e permettono di verificare la separazione delle organizzazioni.
+Stato Derivato. Ambito Portfolio pubblico e demo. Fonte S1–S3; v0.6 §1 Prototipo pubblico, proposta. Decisioni DEC-021.
+RF-DEMO-003 Ripristino degli scenari dimostrativi
+Ripristinare gli scenari dimostrativi a una situazione iniziale nota.
+Accettazione Dopo un recupero svolto e una prenotazione annullata nella demo, il ripristino ricrea la situazione dichiarata e permette di ripetere i casi; non modifica alcun dato operativo reale.
+Stato Derivato. Ambito Portfolio pubblico e demo. Fonte S1; v0.6 CS01 e §1, proposta.
+RF-DEMO-004 Simulazione del canale di comunicazione
+Simulare il canale di comunicazione mantenendo gli stessi esiti funzionali delle proposte.
+Accettazione Lo scenario riproduce accettazione, rifiuto, mancata risposta, errore e risposta duplicata senza inviare messaggi reali; la prenotazione segue gli stessi controlli funzionali del percorso operativo.
+Stato Derivato. Ambito Portfolio pubblico e demo. Fonte S1; v0.6 §1 e §6, proposta.
+RF-DEMO-005 Evidenze professionali verificabili
+Mettere a disposizione evidenze che colleghino obiettivi professionali, requisiti, decisioni e verifiche del prodotto.
+Accettazione Un valutatore segue dalla guida uno scenario, ne identifica il requisito e trova la decisione progettuale e la verifica corrispondenti; limiti e assunzioni della demo sono dichiarati.
+Stato Derivato. Ambito Portfolio pubblico. Fonte S1 (dimostrare competenze alle aziende); v0.6 CS06. Decisioni DEC-021.
+RF-DEMO-006 Valutazione operativa nei due piloti
+Raccogliere esiti di validazione e misure operative dai due piloti per valutare utilità e riuso.
+Accettazione Su casi concordati, il professionista e i referenti amministrativi/operativi del centro registrano esito, tempo, passaggi manuali e problemi; il confronto con la procedura attuale usa valori iniziali e soglie dichiarati.
+Stato Derivato. Ambito Prove nei due piloti. Fonte S1 (fattibilità e riuso); S2; v0.6 CS02–CS03, metodo proposto. Decisioni DEC-022.
+AF DEC Registro delle decisioni
+Il registro distingue le decisioni confermate dai dettagli ancora da concordare. S7 chiude DEC-008 e DEC-012; DEC-011 conserva la definizione dei termini di risposta. Le altre voci riportano conferma e quesiti residui dove pertinenti. Una decisione confermata resta tracciata, ma non è più una condizione aperta nella matrice.
+DEC-001 Ruoli, autorizzazioni e deroghe
+Quali operazioni può compiere ciascun ruolo, incluse correzioni, deroghe, dati economici e pubblicazione delle regole?
+Proposta Proposta da validare: matrice per ruolo e operazione con identità individuali; l’amministratore non è terapista salvo attribuzione esplicita. Le deroghe non superano i vincoli di capacità e disponibilità.
+Effetto Determina autorizzazioni, viste, gestione assistita e attribuzione delle responsabilità nei due piloti.
+Requisiti interessati RF-ORG-003, RF-ORG-004, RF-REC-015, RF-COM-003, RF-PAG-004, RF-CFG-005
+DEC-002 Prestazioni, risorse e intervalli di impiego
+Quali sono durata, risorse, competenze richieste e intervalli di preparazione, uso e ripristino delle prestazioni individuali?
+Proposta Proposta da validare: descrivere due o tre prestazioni campione per pilota. Occupazione integrale come ipotesi esplicita solo dove non sono disponibili dettagli, senza dedurre che il terapista sia libero durante un macchinario.
+Effetto Determina le disponibilità e i conflitti; non modifica il vincolo confermato di un terapista e una stanza per tutta la posturale.
+Requisiti interessati RF-PRE-002, RF-RIS-001, RF-RIS-002, RF-RIS-004
+DEC-003 Trasferimenti e margini nel domicilio
+Come si determinano tempi di viaggio, margini, luogo di partenza/rientro e pause per il professionista domiciliare?
+Proposta Proposta da validare: tempi dichiarati o matrice di zone, controllando entrambi gli appuntamenti adiacenti; nessuna dipendenza iniziale presunta da un servizio cartografico.
+Effetto Determina se una sequenza domiciliare è praticabile e quali intervalli risultano prenotabili.
+Requisiti interessati RF-AGE-006
+DEC-004 Calendario, chiusure e conteggi annuali
+Quali periodi, chiusure, regole di modifica dei gruppi e conteggi annuali servono oggi, compresa l’eventuale soglia storica delle 72 sedute?
+Proposta Proposta da validare: calendario reale con occorrenze e chiusure esplicite; separare programmato e svolto. Non attivare automaticamente settembre/ottobre o la soglia 72 del materiale storico.
+Effetto Incide su partecipazioni ordinarie, report e conseguenze delle chiusure; il modello ricorrente dei gruppi è già confermato.
+Requisiti interessati RF-GRP-005, RF-GRP-007, RF-REP-003
+DEC-005 Eccezioni al mese solare e rinnovi
+Come funzionano gli eventuali mesi non solari, l’iscrizione nei casi eccezionali e il rinnovo manuale o automatico?
+Proposta Proposta da validare: mantenere date effettive e periodi distinti; per il caso ordinario iscrizione nel mese corrente al mese solare successivo. Qualsiasi eccezione richiede una regola esplicita.
+Effetto Determina le date operative dell’abbonamento e quindi la scadenza dei diritti, senza riaprire durata mensile e decadenza confermate.
+Requisiti interessati RF-ABB-001, RF-ABB-002, RF-REC-011
+DEC-006 Condizioni economiche e incassi
+Quali tariffe, scadenze, modalità di incasso, pagamenti parziali e rettifiche devono essere gestiti, e quale trattamento economico ha la seduta aggiuntiva?
+Proposta Proposta da validare: distinguere dovuto, fruito e incassato; non dedurre pagamento immediato, giorno 10, gratuità della seduta aggiuntiva, penali o blocchi per morosità.
+Effetto Completa i riepiloghi economici e i flussi amministrativi senza introdurre fatturazione fiscale o condizioni non richieste.
+Requisiti interessati RF-ANN-005, RF-PAG-001, RF-PAG-002, RF-PAG-003, RF-PAG-004
+DEC-007 FIFO: istante, granularità e spareggi
+Stato Parzialmente confermata. S7 del 23 novembre 2026. Come si ordinano concretamente i pareggi e come si trattano più diritti dello stesso paziente, usando la comunicazione dell’assenza per il primo ingresso e l’istante di rientro previsto da DEC-008?
+Confermato Per il primo ingresso, l’istante della comunicazione dell’assenza determina la priorità FIFO ed è distinto dall’istante di registrazione. Dopo il primo recupero mancato la priorità viene aggiornata all’istante di rientro, secondo DEC-008. Gli spareggi devono produrre un ordine deterministico. Un diritto non compatibile con una seduta conserva la priorità applicabile per le successive occasioni compatibili.
+Da completare La proposta non specifica la chiave concreta di spareggio. Resta da precisare la gestione di più diritti dello stesso paziente: la domanda iniziale la poneva, ma la proposta approvata non la risolveva.
+Requisiti interessati RF-REC-004, RF-REC-014. Fonte S7.
+DEC-008 FIFO: rientro dopo il primo recupero mancato
+Stato Confermata. S7 del 23 novembre 2026. Quale priorità assume il medesimo diritto quando rientra in coda dopo il primo recupero mancato?
+Confermato Dopo l’assenza personale al primo recupero, il medesimo diritto ancora valido assume una nuova priorità FIFO basata sull’istante di rientro in coda. Origine, scadenza dell’abbonamento originario e limite del secondo e ultimo recupero restano invariati.
+Attuazione Il rientro aggiorna una sola volta la priorità dello stesso diritto ancora valido; ripetizioni tecniche non producono altri spostamenti. Gli spareggi e i diritti multipli restano in DEC-007. Il rifiuto di una proposta non è questo rientro.
+Requisiti interessati RF-REC-004, RF-REC-014. Fonte S7.
+DEC-009 Idoneità delle sedute di recupero
+Stato Parzialmente confermata. S6 del 23 novembre 2026. Come si valutano una fine indisponibilità o una prima disponibilità soltanto stimate e quali ulteriori vincoli su giorni, gruppi, anticipo e posti liberi determinano l’idoneità?
+Confermato Il paziente può fornire facoltativamente un’indicazione della propria prima disponibilità utile; l’applicazione la acquisisce distinguendo se è certa o stimata. L’indisponibilità ha un inizio dichiarato; la fine può essere soltanto probabile e deve conservare questa qualificazione. L’indicazione della prima disponibilità resta distinta dalla fine dell’indisponibilità e non è un campo obbligatorio ricavato automaticamente da essa.
+Da completare La fine probabile dell’indisponibilità o una prima disponibilità soltanto stimata non determinano da sole se una seduta successiva sia candidabile, proponibile con riserva di conferma o esclusa fino a un aggiornamento. Restano da determinare i giorni e gruppi ammessi, l’eventuale recupero anticipato e l’uso di posti mai occupati da iscritti. La nuova indicazione non conferma automaticamente tutti i dettagli storici sulle fasce orarie ricorrenti o sull’esclusione dei giorni ordinari. Una ricerca cronologica della prima seduta compatibile è un eventuale dettaglio applicativo da motivare separatamente: S6 descrive un dato fornito dal paziente, non impone tale ordinamento al matcher.
+Requisiti interessati RF-PAZ-005, RF-REC-005. Fonte S6.
+DEC-010 Preavviso, rettifiche e revoche personali
+Quali preavvisi, assenze future, rettifiche di esito e revoche personali sono ammessi e con quali effetti su posti già assegnati?
+Proposta Proposta da validare: classificazione dell’evento e correzione tracciata con anteprima dei collegamenti interessati. Un errore rettificato non genera nuovi diritti; le risoluzioni dei conflitti vengono approvate caso per caso nel modello.
+Effetto Incide su disponibilità, conteggi della catena e affidabilità degli esiti già registrati.
+Requisiti interessati RF-RIS-002, RF-GRP-006, RF-GRP-008, RF-REC-002, RF-REC-005, RF-REC-015
+DEC-011 Termini di risposta e finestra serale
+Quando parte il termine di risposta e come funzionano durata, finestra serale, preavviso minimo, mancata consegna e scadenza dell’abbonamento?
+Proposta Proposta da validare: termine esplicito e limitato dalla seduta e dall’abbonamento. Evento iniziale, durata, finestra serale e trattamento della mancata consegna restano da definire. I due orari storici 19 e 10 e le due ore non sono valori approvati automaticamente. S7 conferma in DEC-012 l’effetto del termine senza risposta, non il suo calcolo; la fine dell’abbonamento resta una causa di decadenza distinta.
+Effetto Determina quando si libera la riserva e si applica la decadenza per mancata risposta confermata da DEC-012, oltre al trattamento delle risposte tardive. Non cambia la catena S5 né proroga l’abbonamento originario.
+Requisiti interessati RF-REC-006, RF-REC-007, RF-REC-013, RF-COM-004, RF-COM-005
+DEC-012 Effetti di rifiuti e mancate risposte
+Stato Confermata. S7 del 23 novembre 2026. Quali effetti hanno il rifiuto esplicito e la mancata risposta rispetto alla proposta e al diritto?
+Confermato Il rifiuto esplicito produce una nuova proposta compatibile sullo stesso diritto, senza cambiare la priorità FIFO né consumare la catena S5; se non esiste un posto compatibile il diritto resta in attesa. In assenza di risposta la proposta originaria rimane invariata fino al termine: al suo decorso senza risposta decadono sia la proposta sia il diritto. Questa decadenza è distinta dalla fine dell’abbonamento e dalle assenze ai recuperi prenotati.
+Attuazione Evento iniziale, durata e condizioni del termine restano in DEC-011. Si interpreta il decorso dei termini come scadenza del termine di risposta validamente applicabile alla proposta. La fine dell’abbonamento resta un limite distinto e non viene prorogata. Un errore di comunicazione non equivale da solo a mancata risposta.
+Requisiti interessati RF-REC-007, RF-REC-013, RF-COM-004, RF-COM-005. Fonte S7.
+DEC-013 Canale, destinatari e autorizzazione al contatto
+Quale canale reale, numero/account, formato di risposta e procedura di autorizzazione o revoca del contatto saranno usati?
+Proposta Proposta da validare: risposte riferite alla proposta, destinatario separato dal paziente e assistenza umana per ambiguità. Verificare le condizioni correnti del canale; l’abilitazione al contatto non equivale alla base giuridica dei dati sanitari.
+Effetto Condiziona invii reali, gestione dei contatti condivisi, errori e costi del servizio; la demo rimane simulata.
+Requisiti interessati RF-PAZ-002, RF-COM-001, RF-COM-002, RF-COM-003, RF-COM-005, RF-COM-006
+DEC-014 Beneficiari della seduta aggiuntiva
+Stato Parzialmente confermata. S6 del 23 novembre 2026. Quale beneficio riceve ciascuna categoria — ordinario atteso, ordinario già assente, ospite in recupero — e quale stato conserva il diritto dell’ospite?
+Confermato La valutazione usa la situazione delle partecipazioni al momento dell’annullamento. La decisione deve essere distinta per categoria di partecipante. Nuovo diritto personale e seduta aggiuntiva non sono assegnati come doppio beneficio implicito per lo stesso evento.
+Da completare Non sono ancora specificati gli esiti per ordinario atteso, ordinario già assente e ospite in recupero. Per l’ospite non è ancora stabilito il trattamento del diritto già impegnato e della partecipazione sostitutiva. Le conseguenze economiche restano soggette a DEC-006.
+Requisiti interessati RF-ANN-004, RF-ANN-005. Fonte S6.
+DEC-015 Pianificazione e ulteriori annullamenti del centro
+Stato Parzialmente confermata. S6 del 23 novembre 2026. Chi pianifica e autorizza la seduta aggiuntiva, quale eventuale termine autonomo si applica e come si gestiscono revoca o un suo ulteriore annullamento?
+Confermato La seduta aggiuntiva è creata immediatamente come da pianificare. Data, orario e risorse sono assegnati successivamente dopo verifica. La scadenza dei diritti personali alla fine degli abbonamenti non è applicata automaticamente alla seduta aggiuntiva. Non viene dedotta una catena automatica illimitata di ulteriori sedute aggiuntive.
+Da completare Non è individuato chi sceglie e autorizza la pianificazione o le sue modifiche. Non è definita la politica completa per revoca o ulteriore annullamento della seduta aggiuntiva. L’assenza di una scadenza dedotta dall’abbonamento non stabilisce un eventuale termine massimo autonomo o tutte le condizioni di fruizione successive.
+Requisiti interessati RF-GRP-007, RF-ANN-003, RF-ANN-005. Fonte S6.
+DEC-016 Pubblicazione e decorrenza delle regole
+Chi pubblica le configurazioni, quale decorrenza si applica e come si gestiscono pratiche pendenti e migrazioni?
+Proposta Proposta da validare: versioni immutabili con decorrenza esplicita; anteprima delle pratiche interessate per una migrazione. Le modifiche non riattivano diritti scaduti né azzerano la catena originaria.
+Effetto Determina responsabilità e comportamento uniforme nel passaggio fra versioni e programmi.
+Requisiti interessati RF-ABB-004, RF-REC-012, RF-CFG-001, RF-CFG-002, RF-CFG-003
+DEC-017 Installazione e operatività senza connessione
+Quali modalità di installazione e quali attività devono essere disponibili durante un’interruzione di connessione?
+Proposta Nessuna scelta di hosting assunta: raccogliere necessità dei due piloti e responsabilità operative. Distinguere consultazione locale, registrazione differita e conferma delle prenotazioni; non dedurre offline dalla parola stand alone.
+Effetto Condiziona disponibilità del servizio, uso remoto e riconciliazione delle operazioni; non sceglie uno stack.
+Requisiti interessati RF-OPS-002, RF-OPS-004
+DEC-018 Continuità, carico, RPO e RTO
+Quali sono finestre di servizio, volumi, tempi di risposta, perdita massima di dati e tempo massimo di ripristino accettabili?
+Proposta Proposta da validare: misurare una giornata campione e concordare RPO/RTO e soglie; provare un ripristino completo e assegnare un responsabile degli allarmi. Nessun valore numerico è già approvato.
+Effetto Rende verificabili continuità, prestazioni e recupero operativo senza inventare livelli di servizio.
+Requisiti interessati RF-OPS-001, RF-OPS-002
+DEC-019 Conservazione e protezione dei dati personali
+Quali dati sono necessari, per quali finalità, in quale contesto normativo e con quali tempi e procedure di conservazione?
+Proposta Proposta da validare con i responsabili competenti: minimizzazione per agenda e recuperi, categorie di conservazione distinte e procedure autorizzate. Non inventare termini legali né equiparare scadenza dell’abbonamento a cancellazione dei dati.
+Effetto Condiziona anagrafiche, storico, registri, esportazioni e richieste sui dati; non costituisce una valutazione legale conclusa.
+Requisiti interessati RF-PAZ-001, RF-PAZ-002, RF-PAZ-004, RF-COM-006, RF-REP-001, RF-REP-004, RF-CFG-005, RF-OPS-005
+DEC-020 Report, esportazioni e dati iniziali
+Quali report, stampe, formati di esportazione e dati iniziali devono essere disponibili nei piloti?
+Proposta Proposta da validare: campioni di report e formati tabellari con riferimenti stabili; separare il dato esportato dal backup. Fonti e qualità dell’eventuale importazione iniziale richiedono una ricognizione prima di aggiungere una procedura.
+Effetto Completa uscite e criteri di riconciliazione senza assumere disponibili il file stampa_gruppi.xls o sistemi esterni non esaminati.
+Requisiti interessati RF-REP-003, RF-REP-004
+DEC-021 Materiale pubblico e condizioni della demo
+Quale materiale può essere pubblico e quali condizioni disciplinano repository, licenza e un’eventuale demo online?
+Proposta Proposta da validare: codice e casi sintetici con istruzioni riproducibili; fonti riservate e credenziali escluse. Separare pubblicazione del repository dalla gestione di un servizio dimostrativo su Internet.
+Effetto Definisce il perimetro pubblicabile e i prerequisiti del portfolio, senza attribuire autorizzazioni a divulgare dati reali.
+Requisiti interessati RF-DEMO-001, RF-DEMO-002, RF-DEMO-005
+DEC-022 Misure di successo delle prove nei piloti
+Quali casi, misure iniziali e soglie consentono ai due piloti di dichiarare utile il primo incremento?
+Proposta Proposta da validare: confrontare stessi casi per tempo, passaggi manuali, errori ed eccezioni, registrando la valutazione del professionista e dei referenti amministrativi/operativi del centro.
+Effetto Rende osservabili fattibilità e riuso, evitando percentuali di risparmio prive di una misura iniziale.
+Requisiti interessati RF-DEMO-006
+AF LIM Perimetro successivo
+Esclusione confermata S3: gruppi e recuperi per il professionista singolo; recuperi per qualunque prestazione individuale.
+Regole storiche superate: capienza 8/9, tetto di due recuperi mensili e recuperabilità automatica fino al mese successivo.
+Interpretazione superata da S5: decadenza della catena per due proposte o due rifiuti; due sedute sostitutive effettivamente fruite per lo stesso diritto.
+Perimetro iniziale proposto: cartella clinica completa, diagnosi, piani clinici individuali, refertazione e integrazioni sanitarie non sono specificati dalle fonti.
+Perimetro iniziale proposto: fatturazione fiscale, invii tributari e convenzioni assicurative richiedono un’analisi distinta; la registrazione degli incassi non li comprende automaticamente.
+Perimetro iniziale proposto: portale pazienti completo e acquisizione automatica delle assenze da linguaggio libero o messaggi vocali non sono prerequisiti confermati.
+Perimetro iniziale proposto: ottimizzazione automatica dei percorsi domiciliari e scelta automatica dell’orario della seduta aggiuntiva non sono requisiti acquisiti.
+Perimetro iniziale proposto: vendita, fatturazione del servizio software e gestione commerciale completa dei clienti restano una fase da valutare mediante i piloti.
+Questo catalogo non approva soglie di servizio, tempi legali di conservazione, dettagli dei termini di risposta o beneficiari aggiuntivi ancora presenti nel registro DEC. Gli effetti del rifiuto e della mancata risposta sono confermati da S7 in DEC-012.
+La demo pubblica non richiede dati reali dei pazienti né l’invio di messaggi reali; la prova del canale operativo resta separata.
+AF GLO Glossario
+Termine
+Significato
+Organizzazione
+Ambito operativo proposto per separare dati, utenti e configurazioni; corrisponde al professionista singolo o al centro.
+Pilota
+Uno dei due contesti reali utilizzati per verificare la fattibilità; la sua rappresentazione dimostrativa usa dati sintetici.
+Prestazione individuale
+Attività riferita a un solo paziente, pagata per quanto fruito; non genera diritti di recupero.
+Posturale di gruppo
+Unica attività di gruppo prevista, soltanto nel centro; usa un terapista e una stanza per tutta la seduta.
+Gruppo ordinario
+Insieme organizzato con giorni e orari ricorrenti a cui sono collegate le iscrizioni dei pazienti.
+Seduta
+Occorrenza concreta di una prestazione in una data e un intervallo; è distinta dalla regola di ricorrenza.
+Partecipazione
+Collegamento del paziente alla seduta, con ruolo ordinario, recupero o beneficio aggiuntivo e relativo esito.
+Allocazione di risorsa
+Impegno della risorsa per un intervallo; nella posturale terapista e stanza sono allocati alla seduta una volta sola.
+Capienza
+Numero massimo di partecipanti ammesso nella seduta; valore di lavoro 20, configurabile per centro e distinto dalla frequenza settimanale.
+Abbonamento
+Periodo di un mese, normalmente solare, che collega il paziente al programma di posturale; l’iscrizione ordinaria avviene nel mese precedente.
+Frequenza ordinaria
+Numero di sedute settimanali del programma, inizialmente due; non è una quota mensile dei recuperi né un numero fisso di sedute mensili.
+Assenza personale
+Mancata partecipazione imputata al paziente secondo le modalità da concordare; è distinta dall’annullamento del centro.
+Diritto al recupero
+Unica posizione generata da una specifica assenza ordinaria coperta dall’abbonamento; consente una sola prestazione sostitutiva fruita e conserva l’origine.
+Catena del recupero
+Primo recupero e, soltanto se mancato per motivi personali, un secondo e ultimo recupero sullo stesso diritto.
+Diritto soddisfatto
+Diritto concluso perché il paziente ha frequentato una delle sedute di recupero ammesse.
+Diritto decaduto
+Diritto non più utilizzabile per fine dell’abbonamento originario, assenza anche all’ultimo recupero oppure mancata risposta entro il termine qualificato della proposta; le tre cause restano distinguibili.
+FIFO
+Criterio di assegnazione per priorità dei diritti ammissibili: primo ingresso dall’istante della comunicazione dell’assenza; rientro dopo il primo recupero mancato dall’istante di rientro in coda. Gli spareggi e la granularità restano in DEC-007; il rientro è confermato in DEC-008.
+Proposta
+Offerta di una seduta al paziente con termine di risposta; non equivale a una prenotazione accettata né a una seduta frequentata.
+Riserva
+Impegno temporaneo del posto e del diritto per la proposta; la conferma lo converte senza duplicare l’occupazione.
+Seduta aggiuntiva
+Nuova seduta di gruppo generata automaticamente dall’annullamento del centro, esterna agli abbonamenti esistenti; beneficiari e condizioni sono da dettagliare.
+Riprogrammazione
+Spostamento di un appuntamento; per le prestazioni individuali non è un recupero e non genera diritti.
+Incasso
+Pagamento effettivamente ricevuto e registrato; distinto da prestazione erogata, importo dovuto e periodo di abbonamento.
+Regola confermata
+Regola direttamente acquisita dalle precisazioni dell’utente S1–S7; gli aspetti attuativi aggiunti non ereditano automaticamente questa qualifica.
+Requisito derivato
+Responsabilità proposta e necessaria per attuare i bisogni acquisiti, distinta da una decisione già espressa dall’utente.
+Decisione aperta
+Aspetto che richiede scelta o dati ulteriori prima di fissare un comportamento definitivo; il registro DEC conserva proposta e impatto.
+RPO e RTO
+Obiettivi, ancora da concordare, rispettivamente della perdita massima di dati e del tempo massimo di ripristino operativo.
+
+AF FONTI Fonti di progetto
+F1 Analisi iniziale APP Recuperi e schermate del committente
+Fonte storica del 2025. Le decisioni S1–S7 prevalgono dove modificano il modello; F3 riassume lo stesso incontro di F2 e non è una conferma indipendente.
+F2 Trascrizione del confronto CFMC del 7 giugno 2025
+Fonte storica del 2025. Le decisioni S1–S7 prevalgono dove modificano il modello; F3 riassume lo stesso incontro di F2 e non è una conferma indipendente.
+F3 Note del medesimo confronto CFMC del 7 giugno 2025
+Fonte storica del 2025. Le decisioni S1–S7 prevalgono dove modificano il modello; F3 riassume lo stesso incontro di F2 e non è una conferma indipendente.
+S1 Obiettivi di portfolio professionale, utilità nei piloti e riuso fra centri
+S2 Due piloti, risorse condivise e regole applicate da configurazione
+S3 Posturale di gruppo esclusiva del centro, abbonamento e assenze personali
+S4 Mensilità, iscrizioni per il mese successivo, FIFO, scadenza e sedute aggiuntive
+S5 Un solo recupero successivo alla seduta di recupero mancata
+S1–S5 sono le precisazioni dell’utente registrate nell’analisi preliminare v0.6. S6 identifica i chiarimenti del 23 novembre 2026 su DEC-007, DEC-008, DEC-009, DEC-012, DEC-014 e DEC-015. S7, dello stesso giorno, definisce nuova priorità al rientro ed effetti di rifiuto e mancata risposta, chiudendo DEC-008 e DEC-012 nella revisione 1.2. I collegamenti della matrice usano gli ID formali; i vecchi RF01–RF26 restano nella ricostruzione preliminare.

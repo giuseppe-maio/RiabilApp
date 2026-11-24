@@ -1,0 +1,12 @@
+**/target/
+**/node_modules/
+**/dist/
+**/coverage/
+.idea/
+.vs/
+*.log
+.env
+.env.*
+!.env.example
+!.env.sample
+infra/local-data/

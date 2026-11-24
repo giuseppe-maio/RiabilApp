@@ -1,0 +1,170 @@
+{
+  "package": "RiabilApp_avvio_Windows_v1.2",
+  "created_on": "2026-11-23",
+  "document_baseline": "1.2",
+  "state": "Context and folder scaffold; application implementation pending",
+  "source_documents": {
+    "AF": {
+      "id": "1wZYut4fOhWUVSJ4KaeI7mb7PUg8mkE0KjH7tzGRzgEg",
+      "title": "RiabilApp – 01 Analisi funzionale – v1.2",
+      "url": "https://docs.google.com/document/d/1wZYut4fOhWUVSJ4KaeI7mb7PUg8mkE0KjH7tzGRzgEg/edit?usp=drivesdk"
+    },
+    "AT": {
+      "id": "1Pj0D8TcYwLN2cqS_pL5xa9cFNirF0HsENVWJ-aYUTJU",
+      "title": "RiabilApp – 02 Analisi tecnica – v1.2",
+      "url": "https://docs.google.com/document/d/1Pj0D8TcYwLN2cqS_pL5xa9cFNirF0HsENVWJ-aYUTJU/edit?usp=drivesdk"
+    },
+    "MR": {
+      "id": "1WfQ1VA0pF-1DFdRyhO6EGFXSjlm-DNJbuxB9gqDeRLI",
+      "title": "RiabilApp – 03 Matrice dei requisiti – v1.2",
+      "url": "https://docs.google.com/document/d/1WfQ1VA0pF-1DFdRyhO6EGFXSjlm-DNJbuxB9gqDeRLI/edit?usp=drivesdk"
+    }
+  },
+  "stats": {
+    "functional_count": 85,
+    "technical_count": 68,
+    "links_count": 235,
+    "functional_statuses": {
+      "Confermato": 24,
+      "Derivato": 51,
+      "Da definire": 10
+    },
+    "decision_count": 22,
+    "open_decision_count": 20,
+    "conditional_functionals": 72,
+    "no_direct_coverage": [],
+    "unmapped_technical": [],
+    "role_counts": {
+      "S": 121,
+      "D": 90,
+      "V": 24
+    }
+  },
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 260,
+      "sha256": "a4a7bef9cce3678118d8b22783662466a492f638cd2e74020e1e122a3cfc6e0c"
+    },
+    {
+      "path": ".github/workflows/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 125,
+      "sha256": "18246574920afdb2fa69c76dc458b24ff303ba62239576d61cc4dc69a5c9f101"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 2669,
+      "sha256": "3b9da58c8ec5df8d2008589f0a754746edf705e4cb18542abeb76b8e8180ba72"
+    },
+    {
+      "path": "AVVIO_WINDOWS.md",
+      "bytes": 2546,
+      "sha256": "3a33dddf15a703d95ec7b8542ae74767e152514d4b139aa49117e453dd662f51"
+    },
+    {
+      "path": "PRIMO_MESSAGGIO.txt",
+      "bytes": 1639,
+      "sha256": "b73212074ed839e03e9913146fe7159e3109ac5a29123e9e4aa75f57d519bf4a"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3382,
+      "sha256": "e89fbaa7753c7113aa55bc47dd5f640abdb6134df3c4afa464bfe4ffd86f1a3a"
+    },
+    {
+      "path": "backend/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "contracts/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/CONTESTO.md",
+      "bytes": 4228,
+      "sha256": "8e28a63ab282a9586e0e1eeac97ebf8de900d246e6f724ab7ea060c551c6962e"
+    },
+    {
+      "path": "docs/PROVENIENZA.md",
+      "bytes": 1918,
+      "sha256": "4826645dd117ba52e32a19ac95b51e384993ac7744d69df06f51d05b939c91d3"
+    },
+    {
+      "path": "docs/adr/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/analisi/01_Analisi_funzionale_v1.2.pdf",
+      "bytes": 635688,
+      "sha256": "ebffb8477fbf8880c7d19af5740b6189438626c4b942eda7fdd17dcfab53cef9"
+    },
+    {
+      "path": "docs/analisi/01_Analisi_funzionale_v1.2.txt",
+      "bytes": 75648,
+      "sha256": "efa78fe6b03bd1b852fcc3fd1b12a084decf4c4076e83e39eb394b6212dc624b"
+    },
+    {
+      "path": "docs/analisi/02_Analisi_tecnica_v1.2.pdf",
+      "bytes": 2821282,
+      "sha256": "1d06a7ad96b0c382128895e6b78f17f0e4c2c0df352c7b6321adf8bef54f8bbe"
+    },
+    {
+      "path": "docs/analisi/02_Analisi_tecnica_v1.2.txt",
+      "bytes": 122343,
+      "sha256": "0606503a50e79900db4890bd9c7034576ad6619ea2571dc80353d050efe228d3"
+    },
+    {
+      "path": "docs/analisi/03_Matrice_requisiti_v1.2.pdf",
+      "bytes": 1257992,
+      "sha256": "8494215216d2fddc012db2ef9aee2c2bce3f9de1a70580025415073c48c4ccf4"
+    },
+    {
+      "path": "docs/analisi/03_Matrice_requisiti_v1.2.txt",
+      "bytes": 47447,
+      "sha256": "d22e9bb0eb60254424e85283a24cc7fbe0c2d10ae548cfae9944a10626e1113d"
+    },
+    {
+      "path": "docs/cataloghi/copertura.json",
+      "bytes": 58975,
+      "sha256": "5be980a19a845174ce509e439a02eed2b074d099ce228c69e23902a4e9434dc1"
+    },
+    {
+      "path": "docs/cataloghi/diagrammi.json",
+      "bytes": 7233,
+      "sha256": "b6f9e436eccf0bae11c5e455c875485b84a4aa1192f0fee087939e86cfe02e2f"
+    },
+    {
+      "path": "docs/cataloghi/funzionale.json",
+      "bytes": 100206,
+      "sha256": "0710ec4b5d29002f7b772a5a14881545009541d8fbaf56f9f5e2c0b608def410"
+    },
+    {
+      "path": "docs/cataloghi/tecnico.json",
+      "bytes": 239147,
+      "sha256": "d487f573afc29e81ce1730517a09100c94080e6c5ad8f174fbaf32b3a0755887"
+    },
+    {
+      "path": "frontend/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "infra/compose/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "scripts/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

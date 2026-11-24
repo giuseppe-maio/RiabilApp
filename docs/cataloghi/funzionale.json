@@ -1,0 +1,1595 @@
+{
+  "sections": [
+    {
+      "id": "ORG",
+      "title": "Organizzazioni, accessi e ruoli",
+      "requirements": [
+        {
+          "id": "RF-ORG-001",
+          "title": "Profili dei due piloti",
+          "statement": "Consentire l’operatività del professionista singolo e del centro come due profili distinti dello stesso prodotto.",
+          "acceptance": "Sono predisposti un profilo singolo e uno centro. Il primo offre attività individuali; il secondo offre anche posturale di gruppo. I quattro terapisti del centro e l’amministratore sono identificabili come attori diversi.",
+          "scope": "Entrambi i piloti",
+          "status": "Confermato",
+          "source": "S1 (riuso); S2 (due piloti); S3 (ambiti).",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-ORG-002",
+          "title": "Isolamento dei dati per organizzazione",
+          "statement": "Limitare la consultazione e la modifica dei dati all’organizzazione per cui l’operatore è autorizzato.",
+          "acceptance": "Un operatore del centro A non legge né modifica un paziente, appuntamento, recupero o esportazione del centro B, anche usando un identificativo valido di B; un errore di accesso non rivela il contenuto richiesto.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "S1–S2; v0.6 §1 Organizzazioni, proposta necessaria al riuso.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-ORG-003",
+          "title": "Autorizzazioni degli operatori",
+          "statement": "Autorizzare ciascuna operazione nominativa mediante l’identità e i permessi dell’operatore.",
+          "acceptance": "Una volta approvata la matrice dei ruoli, il terapista privo del permesso di pubblicazione non pubblica regole. Il ruolo amministratore non rende automaticamente la persona prenotabile come terapista.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "S2 (attori); v0.6 §2 e RT01, proposta.",
+          "decision_ids": [
+            "DEC-001"
+          ]
+        },
+        {
+          "id": "RF-ORG-004",
+          "title": "Viste operative e amministrative coerenti",
+          "statement": "Presentare a operatori e amministrazione viste coerenti degli stessi eventi registrati.",
+          "acceptance": "Una presenza salvata dal terapista è visibile nel riepilogo amministrativo senza un secondo inserimento; il professionista singolo può consultare entrambe le viste secondo i propri permessi.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "S1 (fattibilità amministrativa e operativa); S2; v0.6 §1, proposta.",
+          "decision_ids": [
+            "DEC-001"
+          ]
+        }
+      ],
+      "intro": "Il prodotto serve un professionista singolo e un centro con quattro terapisti e un amministratore. L’organizzazione è proposta come confine dei dati; la matrice dei permessi deve ancora essere approvata."
+    },
+    {
+      "id": "PAZ",
+      "title": "Pazienti e disponibilità personali",
+      "requirements": [
+        {
+          "id": "RF-PAZ-001",
+          "title": "Registrazione del paziente",
+          "statement": "Registrare un paziente con identità propria nell’organizzazione e recapiti separati dall’identificativo.",
+          "acceptance": "Due pazienti possono condividere il telefono di un familiare o dell’operatore senza essere unificati. Ogni paziente mantiene appuntamenti e diritti distinti.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "F1 Anagrafica, fonte storica; S2; v0.6 §3 Paziente e contatto.",
+          "decision_ids": [
+            "DEC-019"
+          ]
+        },
+        {
+          "id": "RF-PAZ-002",
+          "title": "Aggiornamento anagrafico",
+          "statement": "Aggiornare i dati anagrafici e di contatto senza creare un nuovo paziente.",
+          "acceptance": "La sostituzione del numero di telefono mantiene le prenotazioni e lo storico dello stesso paziente; non trasferisce automaticamente le autorizzazioni al contatto dal vecchio destinatario al nuovo.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "F1 Modifica paziente, da validare; v0.6 §3.",
+          "decision_ids": [
+            "DEC-019",
+            "DEC-013"
+          ]
+        },
+        {
+          "id": "RF-PAZ-003",
+          "title": "Ricerca dei pazienti",
+          "statement": "Ricercare i pazienti dell’organizzazione attraverso nome e cognome.",
+          "acceptance": "Inserendo le prime lettere del cognome si ottengono i pazienti corrispondenti dell’organizzazione; omonimi restano selezionabili come persone distinte.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "F1 Anagrafica, ricerca per cognome; funzione storica riproposta.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-PAZ-004",
+          "title": "Disattivazione con storico",
+          "statement": "Disattivare un paziente rispetto alle nuove attività preservando i collegamenti storici autorizzati.",
+          "acceptance": "Un paziente disattivato non compare nell’elenco ordinario per nuove iscrizioni; le sue sedute e registrazioni precedenti restano consultabili secondo i permessi e la conservazione concordata.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "F1 Vecchi pazienti e F2 00:24:46–00:28:03, evidenze storiche; v0.6 §3.",
+          "decision_ids": [
+            "DEC-019"
+          ]
+        },
+        {
+          "id": "RF-PAZ-005",
+          "title": "Indisponibilità personali",
+          "statement": "Registrare le indicazioni del paziente sull’indisponibilità e sull’eventuale prima disponibilità utile, distinguendo date certe e stimate.",
+          "acceptance": "Se il paziente comunica indisponibilità dal 24 novembre, fine probabile il 27 e prima disponibilità certa dal 30, l’applicazione conserva separatamente le tre indicazioni e le rispettive qualificazioni. Se la prima disponibilità non è fornita, la registrazione rimane possibile senza inventarne il valore. Una fine probabile o una prima disponibilità stimata non vengono presentate come certe; il loro effetto sulla candidatura segue la regola ancora da concordare in DEC-009.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S6: prima disponibilità utile facoltativamente indicata dal paziente con qualificazione certa/stimata, inizio dell’indisponibilità e fine soltanto probabile. F1 e F2 00:17:02–00:19:28 restano riferimenti storici per eventuali ulteriori dettagli delle disponibilità.",
+          "decision_ids": [
+            "DEC-009"
+          ]
+        }
+      ],
+      "intro": "L’anagrafica contiene i dati necessari a identificare e contattare il paziente nell’organizzazione. Le funzioni storiche di F1 sono riprese come proposte funzionali; dati obbligatori e conservazione vanno concordati."
+    },
+    {
+      "id": "PRE",
+      "title": "Prestazioni individuali e di gruppo",
+      "requirements": [
+        {
+          "id": "RF-PRE-001",
+          "title": "Classificazione e ambito delle prestazioni",
+          "statement": "Applicare la classificazione posturale di gruppo esclusivamente al centro e la classificazione individuale a ogni altra prestazione.",
+          "acceptance": "Nel profilo singolo una prestazione non può essere configurata come gruppo; nel centro una prestazione diversa dalla posturale è individuale. Nessuna classificazione alternativa abilita recuperi individuali.",
+          "scope": "Entrambi i piloti",
+          "status": "Confermato",
+          "source": "S3; S5 mantiene il perimetro.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-PRE-002",
+          "title": "Scheda della prestazione",
+          "statement": "Descrivere ogni prestazione tramite una scheda operativa con durata, luogo e fabbisogno di risorse.",
+          "acceptance": "Per due prestazioni rappresentative del centro sono consultabili durate e risorse differenti; la visita domiciliare non richiede la censitura di una stanza del centro. I valori provengono dal pilota, non da valori clinici presunti.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "S2 (attività e risorse); v0.6 RF16 e D10, proposta.",
+          "decision_ids": [
+            "DEC-002"
+          ]
+        },
+        {
+          "id": "RF-PRE-003",
+          "title": "Registrazione della prestazione erogata",
+          "statement": "Registrare l’effettiva erogazione di una prestazione individuale separatamente dalla sua prenotazione.",
+          "acceptance": "Un appuntamento annullato non risulta erogato. Confermare una prestazione svolta aggiorna l’attività fruita senza marcare automaticamente un incasso ricevuto.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "S3 (pagamento per quanto fruito); v0.6 RF25.",
+          "decision_ids": []
+        }
+      ],
+      "intro": "La posturale di gruppo esiste soltanto nel centro. Tutte le altre prestazioni sono individuali. Le caratteristiche operative delle singole prestazioni devono essere raccolte nei piloti."
+    },
+    {
+      "id": "RIS",
+      "title": "Risorse e disponibilità",
+      "requirements": [
+        {
+          "id": "RF-RIS-001",
+          "title": "Inventario delle risorse",
+          "statement": "Censire le risorse del centro con identità, categoria e capacità utilizzabile.",
+          "acceptance": "Due stanze e due esemplari dello stesso macchinario sono risorse distinguibili. L’inventario del pilota contiene quattro terapisti; l’amministratore non è aggiunto automaticamente alle risorse eroganti.",
+          "scope": "Centro",
+          "status": "Derivato",
+          "source": "S2; v0.6 RF18 e D10.",
+          "decision_ids": [
+            "DEC-002"
+          ]
+        },
+        {
+          "id": "RF-RIS-002",
+          "title": "Calendario delle disponibilità",
+          "statement": "Registrare gli intervalli di disponibilità e indisponibilità delle risorse.",
+          "acceptance": "Un terapista assente e un macchinario in manutenzione risultano indisponibili nei rispettivi intervalli; le prenotazioni già coinvolte sono riconoscibili e non vengono cancellate silenziosamente.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "S2; v0.6 RF18–RF19, proposta.",
+          "decision_ids": [
+            "DEC-002",
+            "DEC-010"
+          ]
+        },
+        {
+          "id": "RF-RIS-003",
+          "title": "Controllo della capacità delle risorse",
+          "statement": "Impedire assegnazioni che superino la capacità disponibile di una risorsa nel medesimo intervallo.",
+          "acceptance": "Due terapisti richiedono contemporaneamente lo stesso macchinario esclusivo: una sola prenotazione riesce. Due prestazioni con risorse distinte e disponibili possono invece essere confermate.",
+          "scope": "Centro e agenda del professionista singolo",
+          "status": "Derivato",
+          "source": "S2 (risorse limitate e condivise); v0.6 P02, proposta.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-RIS-004",
+          "title": "Intervalli di impiego delle risorse individuali",
+          "statement": "Applicare alla prestazione individuale gli intervalli di occupazione concordati per ciascuna risorsa.",
+          "acceptance": "Una volta rilevata una prestazione campione, il macchinario è impegnato nella fase prevista e il terapista negli intervalli dichiarati; l’app non presume il terapista libero durante l’uso del macchinario.",
+          "scope": "Prestazioni individuali del centro",
+          "status": "Da definire",
+          "source": "S2; v0.6 §3 Prestazioni e D10: dettagli da raccogliere.",
+          "decision_ids": [
+            "DEC-002"
+          ]
+        }
+      ],
+      "intro": "Il centro condivide terapisti, stanze e macchinari. La posturale occupa un terapista e una stanza per l’intera seduta; le altre durate di impiego sono una decisione del catalogo prestazioni."
+    },
+    {
+      "id": "AGE",
+      "title": "Agenda individuale e prenotazioni",
+      "requirements": [
+        {
+          "id": "RF-AGE-001",
+          "title": "Prenotazione completa della prestazione",
+          "statement": "Confermare una prenotazione individuale soltanto quando tutti i suoi impegni necessari possono essere acquisiti insieme.",
+          "acceptance": "Se la stanza è libera ma il macchinario richiesto è occupato, la prenotazione non viene confermata e non trattiene la stanza né il terapista.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "S2; v0.6 RF19 e P02, proposta.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-AGE-002",
+          "title": "Compatibilità degli impegni del paziente",
+          "statement": "Impedire la presenza dello stesso paziente in appuntamenti temporalmente incompatibili.",
+          "acceptance": "Il paziente già prenotato dalle 10 alle 11 non riceve una seconda prenotazione sovrapposta nell’organizzazione, anche quando cambiano terapista e prestazione.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "v0.6 RF19, proposta necessaria alla coerenza dell’agenda.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-AGE-003",
+          "title": "Riprogrammazione senza perdita della prenotazione",
+          "statement": "Mantenere la prenotazione originaria quando il tentativo di riprogrammazione non può essere completato.",
+          "acceptance": "Lo spostamento verso un intervallo con risorsa occupata fallisce e l’appuntamento originale conserva data e risorse; uno spostamento riuscito libera il precedente intervallo.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "v0.6 RF19 e P06, proposta.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-AGE-004",
+          "title": "Annullamento della prestazione individuale",
+          "statement": "Annullare una prestazione individuale liberandone gli impegni di agenda senza generare un recupero.",
+          "acceptance": "Dopo l’annullamento di una visita individuale, gli intervalli tornano disponibili e non compare alcun diritto di recupero. Non è registrata automaticamente una prestazione erogata.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "S3 (nessun recupero individuale); v0.6 RF25, attuazione proposta.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-AGE-005",
+          "title": "Luogo della visita domiciliare",
+          "statement": "Associare la visita domiciliare al luogo effettivo dell’appuntamento senza richiedere una stanza del centro.",
+          "acceptance": "Il professionista prenota una visita al domicilio indicato dal paziente usando sé stesso come unica risorsa erogante; il luogo è consultabile nell’agenda della giornata.",
+          "scope": "Professionista singolo: prestazioni individuali",
+          "status": "Derivato",
+          "source": "S2 (prevalente attività a domicilio); v0.6 RF17.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-AGE-006",
+          "title": "Compatibilità dei trasferimenti",
+          "statement": "Verificare la fattibilità degli spostamenti fra la visita domiciliare e gli appuntamenti adiacenti.",
+          "acceptance": "Con fine della visita precedente alle 10:00, visita seguente alle 10:20 e trasferimento dichiarato di 30 minuti, la sequenza è segnalata come incompatibile. Il controllo considera sia provenienza sia destinazione.",
+          "scope": "Professionista singolo: prestazioni individuali",
+          "status": "Da definire",
+          "source": "S2; v0.6 RF17 e P01; regole di viaggio proposte.",
+          "decision_ids": [
+            "DEC-003"
+          ]
+        },
+        {
+          "id": "RF-AGE-007",
+          "title": "Consultazione della giornata operativa",
+          "statement": "Mostrare all’operatore l’agenda della giornata con appuntamenti e impegni delle risorse pertinenti.",
+          "acceptance": "Il professionista vede visite e luoghi; il centro vede prestazioni individuali e sedute di gruppo, distinguendo prenotazioni, annullamenti e attività svolte. Un filtro per terapista non modifica gli appuntamenti.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "S1–S2; F1 Presenze/assenze, supporto storico; v0.6 §1.",
+          "decision_ids": []
+        }
+      ],
+      "intro": "Le prenotazioni individuali sono comuni ai due piloti. I controlli funzionali devono evitare impegni parziali, sovrapposizioni e, nel domicilio, sequenze incompatibili con gli spostamenti."
+    },
+    {
+      "id": "GRP",
+      "title": "Ginnastica posturale di gruppo",
+      "requirements": [
+        {
+          "id": "RF-GRP-001",
+          "title": "Calendario ordinario dei gruppi",
+          "statement": "Definire per ogni gruppo ordinario giorni settimanali e orari ricorrenti.",
+          "acceptance": "Un gruppo può avere mercoledì alle 18:30 e sabato alle 08:30; le due occorrenze mantengono l’identità del gruppo senza imporre lo stesso orario nei due giorni.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S4 (calendario ordinario confermato); F2 00:03:07–00:05:53 come descrizione richiamata.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-GRP-002",
+          "title": "Capienza configurabile della seduta",
+          "statement": "Applicare la capienza della seduta configurata per il centro, assumendo inizialmente 20 posti.",
+          "acceptance": "Con 19 posti occupati una riserva porta l’occupazione a 20; una richiesta concorrente non ottiene il ventunesimo. La vecchia eccezione 8/9 non viene applicata.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S3 (20 come assunzione configurabile); v0.6 RF08.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-GRP-003",
+          "title": "Impegno integrale del terapista",
+          "statement": "Impegnare un solo terapista per l’intera durata della seduta di posturale.",
+          "acceptance": "Una seduta dalle 09:00 alle 10:00 impedisce altre assegnazioni del terapista in quell’intervallo, indipendentemente dal numero di partecipanti presenti.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S3, requisito esplicito.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-GRP-004",
+          "title": "Impegno integrale della stanza",
+          "statement": "Impegnare una sola stanza per l’intera durata della seduta di posturale.",
+          "acceptance": "La stanza della seduta dalle 09:00 alle 10:00 non è assegnabile contemporaneamente a un’altra attività, anche se nella posturale rimangono posti liberi.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S3, requisito esplicito.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-GRP-005",
+          "title": "Partecipazioni ordinarie da iscrizione",
+          "statement": "Generare le partecipazioni ordinarie previste dall’iscrizione al gruppo nel periodo dell’abbonamento.",
+          "acceptance": "Un paziente iscritto per dicembre al gruppo lunedì/giovedì compare nelle occorrenze effettivamente previste in quel periodo; non vengono prodotte automaticamente otto partecipazioni mensili fisse.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "S3–S4; v0.6 RF24 e §3, modello attuativo.",
+          "decision_ids": [
+            "DEC-004"
+          ]
+        },
+        {
+          "id": "RF-GRP-006",
+          "title": "Assenza che libera soltanto il posto",
+          "statement": "Rendere disponibile il posto di una partecipazione ordinaria registrata come assente, mantenendo gli impegni comuni della seduta.",
+          "acceptance": "In una seduta da 20 con due assenze ordinarie risultano due posti utilizzabili; terapista e stanza restano impegnati per l’intero intervallo.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "S3; F2 00:10:13–00:11:36, supporto storico; v0.6 P03.",
+          "decision_ids": [
+            "DEC-010"
+          ]
+        },
+        {
+          "id": "RF-GRP-007",
+          "title": "Giorni di chiusura e calendario",
+          "statement": "Applicare al calendario le giornate di chiusura concordate dal centro.",
+          "acceptance": "La marcatura di una chiusura impedisce nuove sedute ordinarie nel giorno interessato. Per occorrenze già prenotate viene mostrato l’effetto da gestire, senza trasformare automaticamente tutti i pazienti in assenti personali.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Da definire",
+          "source": "F1 Calendario, fonte storica; S4 sugli annullamenti; v0.6 D01 e D07.",
+          "decision_ids": [
+            "DEC-004",
+            "DEC-015"
+          ]
+        },
+        {
+          "id": "RF-GRP-008",
+          "title": "Registrazione delle presenze di gruppo",
+          "statement": "Registrare l’esito di presenza o assenza del singolo partecipante alla seduta di gruppo.",
+          "acceptance": "Per una seduta svolta sono distinguibili presenti ordinari, assenti personali e partecipanti in recupero; ripetere il salvataggio dello stesso esito non aumenta i conteggi.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "F1 Presenze/assenze, storico; S3–S5 richiedono la distinzione degli esiti.",
+          "decision_ids": [
+            "DEC-010"
+          ]
+        }
+      ],
+      "intro": "La posturale del centro usa gruppi ordinari con calendario ricorrente. Capienza 20 e frequenza due volte alla settimana sono parametri distinti. Le chiusure e le modifiche successive richiedono regole esplicite."
+    },
+    {
+      "id": "ABB",
+      "title": "Abbonamenti mensili",
+      "requirements": [
+        {
+          "id": "RF-ABB-001",
+          "title": "Durata mensile dell’abbonamento",
+          "statement": "Gestire un periodo di abbonamento della durata di un mese, normalmente coincidente con il mese solare.",
+          "acceptance": "Un abbonamento ordinario di dicembre registra il periodo 1–31 dicembre. Un periodo non solare richiede la regola esplicitamente concordata, senza essere calcolato per supposizione.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S4 (durata mensile, normalmente solare).",
+          "decision_ids": [
+            "DEC-005"
+          ]
+        },
+        {
+          "id": "RF-ABB-002",
+          "title": "Iscrizione per il mese successivo",
+          "statement": "Registrare l’iscrizione nel mese corrente per l’abbonamento del mese successivo.",
+          "acceptance": "L’iscrizione registrata il 20 novembre riguarda normalmente il periodo 1–31 dicembre e non rende attivo un abbonamento a novembre; la data di incasso può essere distinta.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S4, requisito esplicito.",
+          "decision_ids": [
+            "DEC-005"
+          ]
+        },
+        {
+          "id": "RF-ABB-003",
+          "title": "Frequenza settimanale configurabile",
+          "statement": "Applicare la frequenza ordinaria settimanale configurata per il programma del centro, assumendo inizialmente due sedute.",
+          "acceptance": "La configurazione indica due sedute ordinarie settimanali; non viene derivato un tetto di due recuperi mensili né di due presenze complessive nella settimana comprendendo i recuperi.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S3–S4; S5 mantiene separata la catena dei recuperi.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-ABB-004",
+          "title": "Validità e origine delle partecipazioni ordinarie",
+          "statement": "Conservare il collegamento fra partecipazione ordinaria, abbonamento e programma applicabile nel periodo di origine.",
+          "acceptance": "Dopo il rinnovo di gennaio, una seduta ordinaria di dicembre continua a riferirsi all’abbonamento e alla configurazione di dicembre; una modifica del programma non la riassegna al nuovo periodo.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "S4–S5; v0.6 §3 e D12, tracciamento derivato.",
+          "decision_ids": [
+            "DEC-016"
+          ]
+        }
+      ],
+      "intro": "La mensilità e l’iscrizione anticipata sono decisioni acquisite. La validità dell’abbonamento è distinta dalla data di registrazione e dagli incassi. Restano da definire eccezioni al mese solare e modalità di rinnovo."
+    },
+    {
+      "id": "REC",
+      "title": "Diritti e recuperi personali",
+      "requirements": [
+        {
+          "id": "RF-REC-001",
+          "title": "Ambito esclusivo dei recuperi",
+          "statement": "Consentire i recuperi personali esclusivamente per la posturale di gruppo del centro.",
+          "acceptance": "Una richiesta relativa a una visita domiciliare o a una prestazione individuale del centro è rifiutata senza creare diritto, proposta o prenotazione di recupero; lo stesso controllo vale per un’operazione importata.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S3; S4–S5 confermano l’ambito.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-REC-002",
+          "title": "Diritto da assenza personale ordinaria",
+          "statement": "Generare il diritto al recupero dall’assenza personale a una partecipazione ordinaria coperta dall’abbonamento.",
+          "acceptance": "L’assenza personale di Marta a una seduta ordinaria valida genera un diritto collegato a quella seduta e a quell’abbonamento. Una cancellazione del centro segue RF-ANN-001 e non genera assenze personali.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S3 (origine del diritto); S4 (annullamento distinto); S5.",
+          "decision_ids": [
+            "DEC-010"
+          ]
+        },
+        {
+          "id": "RF-REC-003",
+          "title": "Unicità del diritto originario",
+          "statement": "Mantenere un unico diritto identificabile per la stessa assenza ordinaria.",
+          "acceptance": "Il salvataggio ripetuto dell’assenza restituisce il diritto esistente. L’assenza al primo recupero conserva quel diritto e non genera una nuova catena con limite azzerato.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "S5; v0.6 §3 e P08/P14, attuazione necessaria.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-REC-004",
+          "title": "Ordinamento FIFO",
+          "statement": "Assegnare i posti di recupero seguendo l’ordine FIFO dei diritti ammissibili, con priorità iniziale dalla comunicazione dell’assenza e nuova priorità all’eventuale rientro previsto da RF-REC-014.",
+          "acceptance": "Al primo ingresso, se A comunica l’assenza alle 09:00 e B alle 09:30, A precede B quando entrambi sono idonei, anche se A viene registrato dopo B. Dopo il primo recupero mancato si usa invece l’istante di rientro secondo RF-REC-014. Un diritto escluso per incompatibilità conserva la priorità applicabile per la successiva seduta compatibile. Gli spareggi sono deterministici; chiave concreta e gestione di più diritti dello stesso paziente restano in DEC-007.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S4: sempre FIFO. S6: priorità iniziale dalla comunicazione, spareggi deterministici e conservazione per i non compatibili. S7: nuova priorità dall’istante di rientro dopo il primo recupero mancato.",
+          "decision_ids": [
+            "DEC-007",
+            "DEC-008"
+          ]
+        },
+        {
+          "id": "RF-REC-005",
+          "title": "Idoneità della seduta ospitante",
+          "statement": "Selezionare le sedute ospitanti applicando i criteri di compatibilità approvati per il paziente e il diritto.",
+          "acceptance": "Nel set di casi convalidato, una seduta incompatibile con l’indisponibilità del paziente viene esclusa. Se il paziente indica con certezza una prima disponibilità dal 30 novembre, una seduta del 29 non è compatibile con tale indicazione. La sola fine probabile dell’indisponibilità o una prima disponibilità soltanto stimata non vengono presentate come disponibilità certe: il loro effetto sulla candidatura resta da concordare in DEC-009. I casi di giorno ordinario, recupero anticipato e posto mai occupato mantengono ciascuno un esito da concordare prima del collaudo.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Da definire",
+          "source": "S6: il paziente può indicare la prima disponibilità utile, distinguendo dati certi e stimati; la fine dell’indisponibilità può essere solo probabile. S4: FIFO. F1/F2 e v0.6 D06 restano riferimenti storici per gli ulteriori criteri di idoneità.",
+          "decision_ids": [
+            "DEC-009",
+            "DEC-010"
+          ]
+        },
+        {
+          "id": "RF-REC-006",
+          "title": "Riserva del posto per una proposta",
+          "statement": "Riservare temporaneamente un posto associandolo a una proposta e al relativo diritto.",
+          "acceptance": "Una proposta valida sull’ultimo posto lo rende indisponibile alle altre proposte; lo stesso diritto non sostiene due riserve attive concorrenti. Terapista e stanza restano quelli della seduta.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "v0.6 §3 Proposta e §5, proposta attuativa coerente con S3–S5.",
+          "decision_ids": [
+            "DEC-011"
+          ]
+        },
+        {
+          "id": "RF-REC-007",
+          "title": "Conferma della prenotazione di recupero",
+          "statement": "Convertire l’accettazione valida di una proposta in un’unica prenotazione di recupero nel periodo dell’abbonamento originario.",
+          "acceptance": "L’accettazione valida conferma la prenotazione sostituendo la riserva; una risposta duplicata non aggiunge posti. Una seduta di gennaio non è prenotata per un diritto di dicembre anche con risposta anticipata. Dopo il termine della proposta senza risposta, un’accettazione tardiva è rifiutata anche se il posto è ancora libero, perché proposta e diritto sono decaduti; non si riattiva il diritto.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "F2 00:44:23–00:48:05, obiettivo storico; S4–S5; v0.6 §5, attuazione proposta. S7: decadenza di proposta e diritto al termine senza risposta.",
+          "decision_ids": [
+            "DEC-011",
+            "DEC-012"
+          ]
+        },
+        {
+          "id": "RF-REC-008",
+          "title": "Soddisfacimento con una sola presenza",
+          "statement": "Chiudere il diritto come soddisfatto quando il paziente frequenta una seduta di recupero collegata.",
+          "acceptance": "Se Marta frequenta il primo recupero, il diritto risulta soddisfatto e non permette un altro recupero per la stessa assenza. La sola prenotazione non produce questo esito.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S5 (un’unica prestazione sostitutiva fruita).",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-REC-009",
+          "title": "Unico recupero successivo al primo mancato",
+          "statement": "Consentire un solo recupero successivo quando il paziente manca per motivi personali al primo recupero.",
+          "acceptance": "Dopo l’assenza personale al primo recupero, lo stesso diritto permette il secondo e ultimo recupero entro la scadenza originaria. Registrare di nuovo la prima assenza non consuma un altro livello.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S5; S4 mantiene la scadenza originaria.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-REC-010",
+          "title": "Decadenza dopo l’ultima assenza",
+          "statement": "Far decadere il diritto quando il paziente manca per motivi personali anche al secondo e ultimo recupero.",
+          "acceptance": "Dopo le assenze al primo e al secondo recupero, una terza prenotazione per la medesima assenza ordinaria viene rifiutata con motivo di decadenza per esaurimento della catena.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S5, regola esplicita.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-REC-011",
+          "title": "Scadenza con l’abbonamento originario",
+          "statement": "Far decadere i diritti personali residui alla fine dell’abbonamento originario.",
+          "acceptance": "Alla fine dell’abbonamento di dicembre, un diritto non soddisfatto diventa inutilizzabile anche se Marta ha mancato il primo recupero e non ha ancora svolto l’ultimo; lo storico rimane consultabile.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S4; S5 mantiene questo termine.",
+          "decision_ids": [
+            "DEC-005"
+          ]
+        },
+        {
+          "id": "RF-REC-012",
+          "title": "Rinnovo senza riattivazione dei diritti",
+          "statement": "Impedire che rinnovo o cambio di configurazione riattivino diritti conclusi o azzerino la loro catena.",
+          "acceptance": "Il rinnovo di gennaio non riattiva il diritto scaduto di dicembre. Un’assenza ordinaria distinta del nuovo periodo può avere un proprio diritto; non è un riavvio di quello precedente.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "S4–S5; v0.6 D12 e P14, attuazione derivata.",
+          "decision_ids": [
+            "DEC-016"
+          ]
+        },
+        {
+          "id": "RF-REC-013",
+          "title": "Separazione tra proposte e assenze ai recuperi",
+          "statement": "Applicare agli esiti della proposta gli effetti confermati: nuova proposta compatibile dopo un rifiuto esplicito, decadenza di proposta e diritto al termine senza risposta, senza consumare la catena S5.",
+          "acceptance": "Se Marta rifiuta P1, P1 si chiude e il sistema ricerca una nuova proposta compatibile sullo stesso diritto; in assenza di posti compatibili il diritto resta in attesa. Il rifiuto conserva la priorità FIFO e non conta come assenza a un recupero. Se Marta non risponde, prima del termine P1 rimane invariata e non viene sostituita; al termine convalidato senza risposta decadono P1 e il diritto, anche se l’abbonamento non è ancora terminato. La causa resta distinta dalla fine dell’abbonamento. Questi esiti non consumano la catena S5 e si applicano sia alla proposta del primo recupero sia a quella dell’ultimo.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S5: la catena riguarda sedute di recupero mancate. S6: esiti distinti e separati dalla catena. S7: nuova proposta dopo il rifiuto; proposta invariata fino al termine senza risposta e poi decadenza sia della proposta sia del diritto.",
+          "decision_ids": [
+            "DEC-012",
+            "DEC-011"
+          ]
+        },
+        {
+          "id": "RF-REC-014",
+          "title": "Rientro in FIFO dopo il primo recupero mancato",
+          "statement": "Reinserire il diritto ancora valido in attesa dell’ultimo recupero con una nuova priorità FIFO basata sull’istante di rientro in coda.",
+          "acceptance": "Marta aveva priorità iniziale alle 09:00 e A alle 10:00. Se Marta rientra alle 12:00 dopo l’assenza al primo recupero e A è ancora in attesa, A precede Marta; un nuovo diritto con priorità alle 13:00 la segue, a parità di idoneità. Ripetere lo stesso evento o riavviare l’applicazione non sposta di nuovo Marta. Origine, limite dell’ultimo recupero e scadenza dell’abbonamento restano invariati; gli eventuali pareggi seguono DEC-007.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S4–S5: FIFO, medesimo diritto e un solo ultimo recupero. S7: Marta assume una nuova priorità basata sull’istante di rientro in coda.",
+          "decision_ids": [
+            "DEC-008",
+            "DEC-007"
+          ]
+        },
+        {
+          "id": "RF-REC-015",
+          "title": "Rettifica di presenze e assenze di recupero",
+          "statement": "Gestire la rettifica di un esito di recupero secondo una procedura esplicita che esponga gli effetti sul diritto.",
+          "acceptance": "Prima di correggere una presenza registrata per errore, l’operatore vede le prenotazioni e gli stati interessati; l’esito convalidato non duplica il diritto né nasconde una precedente assegnazione.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Da definire",
+          "source": "v0.6 D02, D07 e §3: correzioni non ancora definite.",
+          "decision_ids": [
+            "DEC-010",
+            "DEC-001"
+          ]
+        }
+      ],
+      "intro": "Il diritto personale nasce da una sola assenza ordinaria coperta da abbonamento e una presenza di recupero lo soddisfa. Dopo il primo recupero mancato, lo stesso diritto ancora valido rientra con nuova priorità per un secondo e ultimo recupero. Il rifiuto avvia una nuova proposta senza consumare la catena; la mancata risposta al termine della proposta fa decadere il diritto. Questa causa è distinta dalla fine dell’abbonamento e dall’assenza all’ultimo recupero."
+    },
+    {
+      "id": "ANN",
+      "title": "Annullamenti del centro e sedute aggiuntive",
+      "requirements": [
+        {
+          "id": "RF-ANN-001",
+          "title": "Creazione automatica della seduta aggiuntiva",
+          "statement": "Creare automaticamente una seduta aggiuntiva fuori dagli abbonamenti esistenti quando il centro annulla una seduta di posturale.",
+          "acceptance": "L’annullamento della seduta di gruppo produce una nuova seduta aggiuntiva collegata; non produce una serie di assenze personali o di diritti FIFO per tutti i partecipanti.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S4, decisione esplicita.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-ANN-002",
+          "title": "Unicità e origine della seduta aggiuntiva",
+          "statement": "Conservare un’unica seduta aggiuntiva per lo stesso annullamento originario.",
+          "acceptance": "Due richieste ripetute o concorrenti di annullamento della stessa occorrenza identificano la medesima seduta aggiuntiva; lo storico permette di risalire alla seduta annullata.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "S4; v0.6 RF26 e P12, attuazione derivata.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-ANN-003",
+          "title": "Pianificazione della seduta aggiuntiva",
+          "statement": "Gestire la seduta aggiuntiva come da pianificare fino all’assegnazione di un intervallo e delle risorse necessarie.",
+          "acceptance": "La seduta aggiuntiva viene creata anche senza data scelta; diventa programmata soltanto dopo la verifica di un terapista, una stanza per l’intera durata e capienza compatibile. Non viene dedotto automaticamente un orario e la fine degli abbonamenti originari non fa decadere automaticamente la seduta da pianificare. Responsabilità, eventuali limiti autonomi e successivi annullamenti restano in DEC-015.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S4: seduta aggiuntiva fuori dagli abbonamenti esistenti. S3: risorse della posturale. S6: creazione immediata da pianificare e assegnazione successiva verificata, senza applicazione automatica della scadenza personale.",
+          "decision_ids": [
+            "DEC-015"
+          ]
+        },
+        {
+          "id": "RF-ANN-004",
+          "title": "Conservazione dei partecipanti originari",
+          "statement": "Conservare la situazione delle partecipazioni alla seduta nel momento del suo annullamento.",
+          "acceptance": "Se il gruppo cambia iscritti prima della seduta aggiuntiva, restano identificabili gli ordinari attesi, gli assenti già dichiarati e i recuperi ospiti della seduta annullata.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S6: uso della situazione delle partecipazioni al momento dell’annullamento e valutazione distinta per categoria. S4: separazione della seduta aggiuntiva dai recuperi personali.",
+          "decision_ids": [
+            "DEC-014"
+          ]
+        },
+        {
+          "id": "RF-ANN-005",
+          "title": "Attribuzione dei benefici della seduta aggiuntiva",
+          "statement": "Attribuire la partecipazione alla seduta aggiuntiva secondo una regola approvata che eviti benefici duplicati per lo stesso evento.",
+          "acceptance": "La decisione sui benefici usa la situazione conservata al momento dell’annullamento. Per ordinario atteso, ordinario già assente e ospite in recupero servono esiti concordati separatamente prima dell’assegnazione automatica; nessuna categoria è ammessa o esclusa per supposizione. Nessuno riceve automaticamente sia un nuovo diritto personale sia un beneficio aggiuntivo non previsto.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Da definire",
+          "source": "S4: extra distinto dagli abbonamenti. S6: snapshot, decisione per categoria e nessun doppio beneficio implicito confermati; esiti delle categorie, ciclo successivo e condizioni economiche ancora da precisare.",
+          "decision_ids": [
+            "DEC-014",
+            "DEC-015",
+            "DEC-006"
+          ]
+        }
+      ],
+      "intro": "Un annullamento del centro produce una seduta aggiuntiva distinta dai recuperi personali e dagli abbonamenti esistenti. I beneficiari, soprattutto in presenza di assenti già dichiarati o recuperi ospiti, non sono ancora definiti."
+    },
+    {
+      "id": "COM",
+      "title": "Comunicazioni e risposte",
+      "requirements": [
+        {
+          "id": "RF-COM-001",
+          "title": "Invio delle proposte di recupero",
+          "statement": "Inviare al destinatario pertinente la proposta di recupero valida generata dal sistema.",
+          "acceptance": "Una proposta pronta produce un messaggio contenente seduta e riferimento alla proposta; l’invio non viene effettuato per un diritto scaduto o per un destinatario non abilitato al canale.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "F1 Recuperi; F2 00:44:23–00:48:05, obiettivo storico; v0.6 §6.",
+          "decision_ids": [
+            "DEC-013"
+          ]
+        },
+        {
+          "id": "RF-COM-002",
+          "title": "Associazione della risposta alla proposta",
+          "statement": "Associare ogni risposta acquisita alla proposta e al paziente a cui si riferisce.",
+          "acceptance": "Una risposta relativa alla proposta P1 non modifica P2, anche se lo stesso telefono è usato per due pazienti; una risposta ambigua viene mostrata come da gestire e non interpretata come accettazione certa.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "F2 00:46:58–00:50:36; v0.6 §3 Messaggio e §6, proposta.",
+          "decision_ids": [
+            "DEC-013"
+          ]
+        },
+        {
+          "id": "RF-COM-003",
+          "title": "Gestione assistita della risposta",
+          "statement": "Consentire all’operatore autorizzato di registrare la risposta ottenuta tramite assistenza o contatto manuale.",
+          "acceptance": "Per il paziente senza WhatsApp, l’operatore registra la risposta telefonica sulla proposta corretta; sono applicati gli stessi controlli di posto, diritto e scadenza dell’accettazione automatica e l’operatore è identificato.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "F2 00:49:20–00:50:36, esigenza storica; v0.6 RF11.",
+          "decision_ids": [
+            "DEC-001",
+            "DEC-013"
+          ]
+        },
+        {
+          "id": "RF-COM-004",
+          "title": "Termine di risposta e rilascio della riserva",
+          "statement": "Determinare il termine di risposta e la liberazione della riserva secondo la finestra temporale convalidata.",
+          "acceptance": "Su una finestra temporale convalidata, prima del termine senza risposta la proposta originaria rimane invariata; al termine decadono proposta e diritto secondo RF-REC-013 e la riserva viene liberata. Il collaudo distingue questo termine dalla fine dell’abbonamento, invio da consegna e i casi 18:59, 19:00, dopo le 19 e seduta alle 08:30 del giorno successivo. Evento iniziale e durata restano DEC-011: non sono dedotti automaticamente dalla regola storica.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Da definire",
+          "source": "F1 Criteri generali (due ore e deroga 19–10); v0.6 D04: dettagli temporali ancora aperti in DEC-011. S7: effetti del termine senza risposta confermati in DEC-012.",
+          "decision_ids": [
+            "DEC-011",
+            "DEC-012"
+          ]
+        },
+        {
+          "id": "RF-COM-005",
+          "title": "Gestione degli errori di consegna",
+          "statement": "Segnalare all’operatore i messaggi non consegnati distinguendoli dai rifiuti del paziente.",
+          "acceptance": "Un invio fallito appare come errore di comunicazione; di per sé non diventa un’assenza a recupero e non soddisfa né fa decadere il diritto. Se e quando decorra il termine in caso di mancata consegna resta in DEC-011. Quando un termine validamente applicabile decorre senza risposta, si applica la decadenza di proposta e diritto prevista da RF-REC-013.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "v0.6 §6, D04 e tabella eventi, proposta. S7: decadenza per mancata risposta al termine qualificato; condizioni del termine in caso di mancata consegna ancora da definire.",
+          "decision_ids": [
+            "DEC-011",
+            "DEC-013",
+            "DEC-012"
+          ]
+        },
+        {
+          "id": "RF-COM-006",
+          "title": "Preferenze e autorizzazione al contatto",
+          "statement": "Gestire per destinatario e canale lo stato esplicito dell’autorizzazione al contatto e della sua eventuale revoca.",
+          "acceptance": "Il solo numero di telefono o l’abbonamento non rendono autorizzato un destinatario. Una revoca impedisce nuovi invii automatici sul canale; l’operatore vede il caso e usa soltanto modalità consentite.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "v0.6 §6 Integrazione WhatsApp, requisito derivato; condizioni del canale da verificare.",
+          "decision_ids": [
+            "DEC-013",
+            "DEC-019"
+          ]
+        }
+      ],
+      "intro": "L’obiettivo è proporre recuperi e acquisire risposte senza perdere il controllo delle eccezioni. Tempi di risposta, canale effettivo e condizioni per il contatto devono essere validati; la demo usa una simulazione."
+    },
+    {
+      "id": "PAG",
+      "title": "Erogazione e incassi",
+      "requirements": [
+        {
+          "id": "RF-PAG-001",
+          "title": "Corrispettivo delle prestazioni fruite",
+          "statement": "Associare il corrispettivo individuale alle prestazioni effettivamente fruite dal paziente.",
+          "acceptance": "La prestazione individuale registrata come erogata entra nel riepilogo delle prestazioni fruite; una prestazione annullata non genera automaticamente il medesimo addebito. Eventuali penali richiedono un requisito distinto.",
+          "scope": "Entrambi i piloti",
+          "status": "Confermato",
+          "source": "S3 (pagamento per quanto fruito).",
+          "decision_ids": [
+            "DEC-006"
+          ]
+        },
+        {
+          "id": "RF-PAG-002",
+          "title": "Registrazione separata dell’incasso",
+          "statement": "Registrare l’incasso come evento distinto dall’iscrizione e dall’erogazione della prestazione.",
+          "acceptance": "Un incasso registra importo, data e riferimento pertinente; erogare una prestazione non crea automaticamente quell’evento. Un pagamento per dicembre può avere una data di registrazione diversa dal periodo coperto.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "S3–S4; F1 Pagamenti, supporto storico; v0.6 RF25.",
+          "decision_ids": [
+            "DEC-006"
+          ]
+        },
+        {
+          "id": "RF-PAG-003",
+          "title": "Obbligazioni economiche dell’abbonamento",
+          "statement": "Determinare le somme dovute per l’abbonamento secondo le condizioni economiche approvate.",
+          "acceptance": "Dopo la definizione di tariffa e scadenza, il riepilogo separa dovuto e incassato. Non viene applicato automaticamente il giorno 10 storico né un blocco per morosità non concordato.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Da definire",
+          "source": "S3–S4; F1 Pagamenti (storico); v0.6 D09.",
+          "decision_ids": [
+            "DEC-006"
+          ]
+        },
+        {
+          "id": "RF-PAG-004",
+          "title": "Rettifica dei movimenti economici",
+          "statement": "Consentire la rettifica autorizzata di un movimento economico conservandone la ricostruibilità.",
+          "acceptance": "La correzione di un importo inserito per errore mostra il valore precedente, quello corretto e l’autore; il riepilogo riflette una sola volta l’effetto convalidato.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "F1 Inserimento e modifica pagamenti, funzione storica; v0.6 RT04, proposta.",
+          "decision_ids": [
+            "DEC-001",
+            "DEC-006"
+          ]
+        }
+      ],
+      "intro": "Le prestazioni individuali sono pagate per quanto fruito; la posturale usa un abbonamento mensile. Importo dovuto, erogazione e incasso sono fatti separati. Tariffe, scadenze e trattamento delle sedute aggiuntive rimangono da definire."
+    },
+    {
+      "id": "REP",
+      "title": "Consultazione, report ed esportazione",
+      "requirements": [
+        {
+          "id": "RF-REP-001",
+          "title": "Consultazione dei periodi storici",
+          "statement": "Consultare gli eventi storici filtrandoli per periodo senza ripristinare un archivio al posto dei dati correnti.",
+          "acceptance": "Selezionare dicembre dell’anno precedente mostra gli eventi di quel periodo senza cancellare né sostituire quelli dell’anno corrente.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "F2 00:24:46–00:28:03, orientamento storico; v0.6 RF15.",
+          "decision_ids": [
+            "DEC-019"
+          ]
+        },
+        {
+          "id": "RF-REP-002",
+          "title": "Situazione dei recuperi del paziente",
+          "statement": "Mostrare per il paziente la situazione di ciascun diritto e delle sedute di recupero collegate.",
+          "acceptance": "La scheda distingue assenza originaria, primo recupero, eventuale ultimo, proposte, prenotazioni, presenza e motivo di conclusione. Un diritto scaduto non è mostrato come ancora disponibile.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "F1 Situazione recuperi; S3–S5; v0.6 §3 e §5.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-REP-003",
+          "title": "Conteggi delle attività",
+          "statement": "Produrre conteggi delle attività distinguendo sedute pianificate, sedute svolte, presenze e tempo del terapista.",
+          "acceptance": "Su due sedute previste di cui una svolta con 20 presenti, il report mostra una seduta svolta e 20 presenze, senza confonderle. Un secondo salvataggio non raddoppia l’attività del terapista.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "F1 Calendario e Utilità, storico; v0.6 D01 e RT04.",
+          "decision_ids": [
+            "DEC-004",
+            "DEC-020"
+          ]
+        },
+        {
+          "id": "RF-REP-004",
+          "title": "Esportazione e stampa dei dati",
+          "statement": "Produrre copie esportabili o stampabili delle viste autorizzate mantenendo i riferimenti necessari a interpretarle.",
+          "acceptance": "Nel formato concordato, la situazione del paziente esportata conserva legame fra assenza, diritto e recuperi e concorda con la vista corrente; non include dati di un’altra organizzazione.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "F1 stampe; F2 00:28:03, esportazione; v0.6 RT10.",
+          "decision_ids": [
+            "DEC-020",
+            "DEC-019"
+          ]
+        }
+      ],
+      "intro": "Consultazione e report devono usare gli stessi eventi dell’operatività. I conteggi distinguono pianificato, svolto, presenza del paziente, ore del professionista e stato del diritto. Formati e indicatori finali richiedono accordo."
+    },
+    {
+      "id": "CFG",
+      "title": "Configurazione delle regole",
+      "requirements": [
+        {
+          "id": "RF-CFG-001",
+          "title": "Applicazione dei parametri configurati",
+          "statement": "Applicare alle operazioni i parametri configurati per il centro entro i vincoli di dominio confermati.",
+          "acceptance": "Una modifica autorizzata della capienza per nuove sedute cambia il controllo dei posti del centro interessato senza cambiare frequenza ordinaria, catena dei recuperi o configurazione di un altro centro.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Confermato",
+          "source": "S2 (regole configurabili applicate); S3–S5 (parametri e invarianti).",
+          "decision_ids": [
+            "DEC-016"
+          ]
+        },
+        {
+          "id": "RF-CFG-002",
+          "title": "Validazione prima della pubblicazione",
+          "statement": "Impedire la pubblicazione di una configurazione incompleta, incoerente o incompatibile con il profilo operativo.",
+          "acceptance": "Una bozza che abilita recuperi per prestazioni individuali, usa capacità non ammissibile o omette una regola necessaria viene respinta con motivo leggibile; la configurazione valida precedente resta applicabile.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "S2–S5; v0.6 RF21–RF22 e §6, proposta attuativa.",
+          "decision_ids": [
+            "DEC-016"
+          ]
+        },
+        {
+          "id": "RF-CFG-003",
+          "title": "Versione e decorrenza delle regole",
+          "statement": "Associare ogni decisione operativa alla versione delle regole applicabile e alla sua decorrenza.",
+          "acceptance": "Una nuova versione non riscrive automaticamente l’esito di una proposta precedente; l’operatore può identificare la versione usata. Le eventuali migrazioni seguono la decisione esplicita DEC-016.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "S2; v0.6 D12 e §6, proposta.",
+          "decision_ids": [
+            "DEC-016"
+          ]
+        },
+        {
+          "id": "RF-CFG-004",
+          "title": "Simulazione senza effetti operativi",
+          "statement": "Simulare una configurazione su casi di prova senza produrre prenotazioni o comunicazioni operative.",
+          "acceptance": "La simulazione dello stesso caso e della stessa versione restituisce lo stesso esito del valutatore operativo, ma non occupa posti e non invia messaggi reali.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "S1 (dimostrazione); S2 (regole applicate); v0.6 RF22, proposta.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-CFG-005",
+          "title": "Spiegazione e tracciamento delle decisioni",
+          "statement": "Rendere ricostruibili le motivazioni delle decisioni automatiche e delle modifiche autorizzate.",
+          "acceptance": "Per un recupero l’operatore vede origine, versione, motivo di compatibilità o esclusione e relativo esito; per una deroga o correzione vede chi l’ha eseguita, quando e con quale motivazione.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "S1 (evidenze); v0.6 CS04 e RT04, proposta.",
+          "decision_ids": [
+            "DEC-001",
+            "DEC-019"
+          ]
+        }
+      ],
+      "intro": "Il centro configura le regole e l’applicazione le esegue. I parametri supportati sono distinti dai confini di dominio già acquisiti: una configurazione non abilita recuperi individuali né trasforma la catena in due sedute fruite."
+    },
+    {
+      "id": "OPS",
+      "title": "Esigenze di esercizio",
+      "requirements": [
+        {
+          "id": "RF-OPS-001",
+          "title": "Ripristino del servizio e dei dati",
+          "statement": "Rendere ripristinabili i dati operativi necessari a riprendere il lavoro dei piloti.",
+          "acceptance": "Una prova di ripristino ricostruisce appuntamenti, abbonamenti, diritti, proposte e configurazioni coerenti; perdita massima di dati e tempo di ripresa sono confrontati con gli obiettivi approvati in DEC-018.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "v0.6 RT06 e §8, esigenza proposta di continuità.",
+          "decision_ids": [
+            "DEC-018"
+          ]
+        },
+        {
+          "id": "RF-OPS-002",
+          "title": "Automazioni senza schermata aperta",
+          "statement": "Eseguire le automazioni previste nelle finestre di servizio anche quando nessuna schermata è aperta.",
+          "acceptance": "Con tutte le schermate chiuse, una proposta raggiunge il proprio termine ed è gestita secondo la regola approvata; alla riapertura l’operatore vede l’esito senza dover avviare manualmente il processo.",
+          "scope": "Centro: ginnastica posturale di gruppo",
+          "status": "Derivato",
+          "source": "S2 (regole applicate); v0.6 §8, esigenza derivata.",
+          "decision_ids": [
+            "DEC-017",
+            "DEC-018"
+          ]
+        },
+        {
+          "id": "RF-OPS-003",
+          "title": "Uso da postazione fissa e telefono",
+          "statement": "Consentire lo svolgimento dei flussi principali da postazione fissa e telefono con stati comprensibili.",
+          "acceptance": "Sui dispositivi concordati un operatore registra un’assenza e consulta il relativo esito; presenza, assenza e recupero restano distinguibili anche senza affidarsi soltanto ai colori.",
+          "scope": "Entrambi i piloti",
+          "status": "Derivato",
+          "source": "F1 Regole generali, fonte storica; v0.6 RT07, proposta da verificare nei piloti.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-OPS-004",
+          "title": "Continuità durante interruzioni",
+          "statement": "Gestire le interruzioni di connessione secondo un profilo operativo concordato per ciascun pilota.",
+          "acceptance": "Per l’interruzione di prova è esplicito quali attività sono disponibili, differite o impedite e come riprendono; nessuna interfaccia mostra come definitivamente confermata una prenotazione non acquisita.",
+          "scope": "Entrambi i piloti",
+          "status": "Da definire",
+          "source": "F1 stand alone, ambiguo e storico; S2; v0.6 D08.",
+          "decision_ids": [
+            "DEC-017"
+          ]
+        },
+        {
+          "id": "RF-OPS-005",
+          "title": "Conservazione e gestione dei dati personali",
+          "statement": "Applicare una politica approvata di conservazione e gestione dei dati personali per le diverse categorie di registrazioni.",
+          "acceptance": "Su dati di prova con termini concordati, l’operatore autorizzato distingue dati conservati, limitati o eliminabili; nessuna scadenza dell’abbonamento cancella automaticamente lo storico. Le richieste sui dati seguono una procedura identificata.",
+          "scope": "Entrambi i piloti",
+          "status": "Da definire",
+          "source": "v0.6 §7; finalità e termini specifici non confermati dalle fonti di progetto.",
+          "decision_ids": [
+            "DEC-019"
+          ]
+        }
+      ],
+      "intro": "Questa sezione esprime esigenze osservabili di esercizio, senza scegliere tecnologia o hosting. I livelli di servizio e la conservazione sono decisioni ancora aperte; il ripristino è distinto dall’esportazione per l’utente."
+    },
+    {
+      "id": "DEMO",
+      "title": "Dimostrazione pubblica e verifica nei piloti",
+      "requirements": [
+        {
+          "id": "RF-DEMO-001",
+          "title": "Avvio riproducibile della dimostrazione",
+          "statement": "Consentire a un valutatore di avviare e usare la dimostrazione seguendo istruzioni riproducibili.",
+          "acceptance": "Da una copia pulita del progetto, con i prerequisiti documentati, il valutatore avvia la demo e completa lo scenario guidato senza account WhatsApp reali.",
+          "scope": "Portfolio pubblico e demo",
+          "status": "Derivato",
+          "source": "S1 (portfolio pubblico); v0.6 CS01, criterio derivato.",
+          "decision_ids": [
+            "DEC-021"
+          ]
+        },
+        {
+          "id": "RF-DEMO-002",
+          "title": "Due organizzazioni dimostrative sintetiche",
+          "statement": "Fornire due organizzazioni dimostrative con persone, recapiti e attività sintetici coerenti con i piloti.",
+          "acceptance": "La demo comprende un professionista singolo e un centro con quattro terapisti e un amministratore; i dati non sono copiati dalle anagrafiche reali e permettono di verificare la separazione delle organizzazioni.",
+          "scope": "Portfolio pubblico e demo",
+          "status": "Derivato",
+          "source": "S1–S3; v0.6 §1 Prototipo pubblico, proposta.",
+          "decision_ids": [
+            "DEC-021"
+          ]
+        },
+        {
+          "id": "RF-DEMO-003",
+          "title": "Ripristino degli scenari dimostrativi",
+          "statement": "Ripristinare gli scenari dimostrativi a una situazione iniziale nota.",
+          "acceptance": "Dopo un recupero svolto e una prenotazione annullata nella demo, il ripristino ricrea la situazione dichiarata e permette di ripetere i casi; non modifica alcun dato operativo reale.",
+          "scope": "Portfolio pubblico e demo",
+          "status": "Derivato",
+          "source": "S1; v0.6 CS01 e §1, proposta.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-DEMO-004",
+          "title": "Simulazione del canale di comunicazione",
+          "statement": "Simulare il canale di comunicazione mantenendo gli stessi esiti funzionali delle proposte.",
+          "acceptance": "Lo scenario riproduce accettazione, rifiuto, mancata risposta, errore e risposta duplicata senza inviare messaggi reali; la prenotazione segue gli stessi controlli funzionali del percorso operativo.",
+          "scope": "Portfolio pubblico e demo",
+          "status": "Derivato",
+          "source": "S1; v0.6 §1 e §6, proposta.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-DEMO-005",
+          "title": "Evidenze professionali verificabili",
+          "statement": "Mettere a disposizione evidenze che colleghino obiettivi professionali, requisiti, decisioni e verifiche del prodotto.",
+          "acceptance": "Un valutatore segue dalla guida uno scenario, ne identifica il requisito e trova la decisione progettuale e la verifica corrispondenti; limiti e assunzioni della demo sono dichiarati.",
+          "scope": "Portfolio pubblico",
+          "status": "Derivato",
+          "source": "S1 (dimostrare competenze alle aziende); v0.6 CS06.",
+          "decision_ids": [
+            "DEC-021"
+          ]
+        },
+        {
+          "id": "RF-DEMO-006",
+          "title": "Valutazione operativa nei due piloti",
+          "statement": "Raccogliere esiti di validazione e misure operative dai due piloti per valutare utilità e riuso.",
+          "acceptance": "Su casi concordati, il professionista e i referenti amministrativi/operativi del centro registrano esito, tempo, passaggi manuali e problemi; il confronto con la procedura attuale usa valori iniziali e soglie dichiarati.",
+          "scope": "Prove nei due piloti",
+          "status": "Derivato",
+          "source": "S1 (fattibilità e riuso); S2; v0.6 CS02–CS03, metodo proposto.",
+          "decision_ids": [
+            "DEC-022"
+          ]
+        }
+      ],
+      "intro": "Il progetto ha tre obiettivi simultanei: evidenza professionale pubblicabile, verifica nei due piloti e riuso fra organizzazioni. La demo deve mostrare comportamenti reali del prodotto con dati sintetici; pubblicazione del codice e hosting online sono risultati distinti."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-001",
+      "title": "Ruoli, autorizzazioni e deroghe",
+      "question": "Quali operazioni può compiere ciascun ruolo, incluse correzioni, deroghe, dati economici e pubblicazione delle regole?",
+      "proposed_resolution": "Proposta da validare: matrice per ruolo e operazione con identità individuali; l’amministratore non è terapista salvo attribuzione esplicita. Le deroghe non superano i vincoli di capacità e disponibilità.",
+      "impact": "Determina autorizzazioni, viste, gestione assistita e attribuzione delle responsabilità nei due piloti.",
+      "rf_ids": [
+        "RF-ORG-003",
+        "RF-ORG-004",
+        "RF-REC-015",
+        "RF-COM-003",
+        "RF-PAG-004",
+        "RF-CFG-005"
+      ]
+    },
+    {
+      "id": "DEC-002",
+      "title": "Prestazioni, risorse e intervalli di impiego",
+      "question": "Quali sono durata, risorse, competenze richieste e intervalli di preparazione, uso e ripristino delle prestazioni individuali?",
+      "proposed_resolution": "Proposta da validare: descrivere due o tre prestazioni campione per pilota. Occupazione integrale come ipotesi esplicita solo dove non sono disponibili dettagli, senza dedurre che il terapista sia libero durante un macchinario.",
+      "impact": "Determina le disponibilità e i conflitti; non modifica il vincolo confermato di un terapista e una stanza per tutta la posturale.",
+      "rf_ids": [
+        "RF-PRE-002",
+        "RF-RIS-001",
+        "RF-RIS-002",
+        "RF-RIS-004"
+      ]
+    },
+    {
+      "id": "DEC-003",
+      "title": "Trasferimenti e margini nel domicilio",
+      "question": "Come si determinano tempi di viaggio, margini, luogo di partenza/rientro e pause per il professionista domiciliare?",
+      "proposed_resolution": "Proposta da validare: tempi dichiarati o matrice di zone, controllando entrambi gli appuntamenti adiacenti; nessuna dipendenza iniziale presunta da un servizio cartografico.",
+      "impact": "Determina se una sequenza domiciliare è praticabile e quali intervalli risultano prenotabili.",
+      "rf_ids": [
+        "RF-AGE-006"
+      ]
+    },
+    {
+      "id": "DEC-004",
+      "title": "Calendario, chiusure e conteggi annuali",
+      "question": "Quali periodi, chiusure, regole di modifica dei gruppi e conteggi annuali servono oggi, compresa l’eventuale soglia storica delle 72 sedute?",
+      "proposed_resolution": "Proposta da validare: calendario reale con occorrenze e chiusure esplicite; separare programmato e svolto. Non attivare automaticamente settembre/ottobre o la soglia 72 del materiale storico.",
+      "impact": "Incide su partecipazioni ordinarie, report e conseguenze delle chiusure; il modello ricorrente dei gruppi è già confermato.",
+      "rf_ids": [
+        "RF-GRP-005",
+        "RF-GRP-007",
+        "RF-REP-003"
+      ]
+    },
+    {
+      "id": "DEC-005",
+      "title": "Eccezioni al mese solare e rinnovi",
+      "question": "Come funzionano gli eventuali mesi non solari, l’iscrizione nei casi eccezionali e il rinnovo manuale o automatico?",
+      "proposed_resolution": "Proposta da validare: mantenere date effettive e periodi distinti; per il caso ordinario iscrizione nel mese corrente al mese solare successivo. Qualsiasi eccezione richiede una regola esplicita.",
+      "impact": "Determina le date operative dell’abbonamento e quindi la scadenza dei diritti, senza riaprire durata mensile e decadenza confermate.",
+      "rf_ids": [
+        "RF-ABB-001",
+        "RF-ABB-002",
+        "RF-REC-011"
+      ]
+    },
+    {
+      "id": "DEC-006",
+      "title": "Condizioni economiche e incassi",
+      "question": "Quali tariffe, scadenze, modalità di incasso, pagamenti parziali e rettifiche devono essere gestiti, e quale trattamento economico ha la seduta aggiuntiva?",
+      "proposed_resolution": "Proposta da validare: distinguere dovuto, fruito e incassato; non dedurre pagamento immediato, giorno 10, gratuità della seduta aggiuntiva, penali o blocchi per morosità.",
+      "impact": "Completa i riepiloghi economici e i flussi amministrativi senza introdurre fatturazione fiscale o condizioni non richieste.",
+      "rf_ids": [
+        "RF-ANN-005",
+        "RF-PAG-001",
+        "RF-PAG-002",
+        "RF-PAG-003",
+        "RF-PAG-004"
+      ]
+    },
+    {
+      "id": "DEC-007",
+      "title": "FIFO: istante, granularità e spareggi",
+      "question": "Come si ordinano concretamente i pareggi e come si trattano più diritti dello stesso paziente, usando la comunicazione dell’assenza per il primo ingresso e l’istante di rientro previsto da DEC-008?",
+      "proposed_resolution": "Da precisare: chiave stabile di spareggio e granularità in presenza di più diritti dello stesso paziente. La scelta tecnica può essere proposta separatamente; non è attribuita all’utente da S6.",
+      "impact": "Rende eseguibile l’ordine sempre FIFO già confermato e impedisce differenze casuali fra elaborazioni.",
+      "rf_ids": [
+        "RF-REC-004",
+        "RF-REC-014"
+      ],
+      "previous_proposal_v1_0": "Proposta da validare: istante della comunicazione dell’assenza come in F1, separato dalla registrazione, con ordinamento deterministico dei pareggi e conservazione della priorità dei non compatibili.",
+      "confirmed_resolution": "S6–S7 — Per il primo ingresso, l’istante della comunicazione dell’assenza determina la priorità FIFO ed è distinto dall’istante di registrazione. Dopo il primo recupero mancato la priorità viene aggiornata all’istante di rientro, secondo DEC-008. Gli spareggi devono produrre un ordine deterministico. Un diritto non compatibile con una seduta conserva la priorità applicabile per le successive occasioni compatibili.",
+      "resolution_status": "Parzialmente confermata",
+      "source_ids": [
+        "S6",
+        "S7"
+      ],
+      "remaining_undetermined": [
+        "La proposta non specifica la chiave concreta di spareggio.",
+        "Resta da precisare la gestione di più diritti dello stesso paziente: la domanda iniziale la poneva, ma la proposta approvata non la risolveva."
+      ],
+      "confirmed_aspects": [
+        "Priorità iniziale dalla comunicazione dell’assenza, distinta dalla registrazione.",
+        "Nuova priorità al rientro dopo il primo recupero mancato, come deciso in DEC-008.",
+        "Spareggi deterministici.",
+        "Conservazione della priorità applicabile quando una seduta è incompatibile."
+      ],
+      "keep_open": true
+    },
+    {
+      "id": "DEC-008",
+      "title": "FIFO: rientro dopo il primo recupero mancato",
+      "question": "Quale priorità assume il medesimo diritto quando rientra in coda dopo il primo recupero mancato?",
+      "proposed_resolution": "Risolta da S7: la priorità è determinata dall’istante di rientro in coda; non si conserva la priorità originaria per questo rientro.",
+      "impact": "Determina chi riceve un posto conteso fra diritti già in attesa e diritti ammessi all’ultimo recupero.",
+      "rf_ids": [
+        "RF-REC-004",
+        "RF-REC-014"
+      ],
+      "previous_proposal_v1_0": "Nessun default assunto: confrontare con i referenti il mantenimento della priorità originaria e l’ingresso secondo l’evento di rientro, mantenendo FIFO, origine e scadenza del diritto.",
+      "confirmed_resolution": "S7 — Dopo l’assenza personale al primo recupero, il medesimo diritto ancora valido assume una nuova priorità FIFO basata sull’istante di rientro in coda. Origine, scadenza dell’abbonamento originario e limite del secondo e ultimo recupero restano invariati.",
+      "resolution_status": "Confermata",
+      "source_ids": [
+        "S6",
+        "S7"
+      ],
+      "remaining_undetermined": [],
+      "confirmed_aspects": [
+        "Nuova priorità FIFO basata sull’istante di rientro dopo il primo recupero mancato.",
+        "Conservazione del medesimo diritto, della sua origine e della scadenza originaria.",
+        "Il rientro consente soltanto il secondo e ultimo recupero della catena S5."
+      ],
+      "keep_open": false,
+      "dependent_decision_ids": [
+        "DEC-007"
+      ],
+      "application_note": "Il rientro aggiorna una sola volta la priorità dello stesso diritto ancora valido; ripetizioni tecniche non producono altri spostamenti. Gli spareggi e i diritti multipli restano in DEC-007. Il rifiuto di una proposta non è questo rientro."
+    },
+    {
+      "id": "DEC-009",
+      "title": "Idoneità delle sedute di recupero",
+      "question": "Come si valutano una fine indisponibilità o una prima disponibilità soltanto stimate e quali ulteriori vincoli su giorni, gruppi, anticipo e posti liberi determinano l’idoneità?",
+      "proposed_resolution": "Acquisire l’eventuale prima disponibilità utile dichiarata dal paziente, mantenendola separata dall’inizio e dalla fine dell’indisponibilità e qualificando date certe e stimate. Conservare il FIFO fra diritti. Da concordare se e come i dati stimati consentano proposte condizionate o richiedano una conferma preventiva; nessuna di queste politiche è assunta come già approvata.",
+      "impact": "Completa la selezione dei candidati senza confondere capienza libera e diritto del paziente.",
+      "rf_ids": [
+        "RF-PAZ-005",
+        "RF-REC-005"
+      ],
+      "previous_proposal_v1_0": "Proposta da validare: disponibilità/indisponibilità rappresentate senza ambiguità e compatibilità verificata per l’intero intervallo. L’esclusione storica dei giorni ordinari non viene estesa a nuove eccezioni per supposizione.",
+      "confirmed_resolution": "S6 — Il paziente può fornire facoltativamente un’indicazione della propria prima disponibilità utile; l’applicazione la acquisisce distinguendo se è certa o stimata. L’indisponibilità ha un inizio dichiarato; la fine può essere soltanto probabile e deve conservare questa qualificazione. L’indicazione della prima disponibilità resta distinta dalla fine dell’indisponibilità e non è un campo obbligatorio ricavato automaticamente da essa.",
+      "resolution_status": "Parzialmente confermata",
+      "source_ids": [
+        "S6"
+      ],
+      "remaining_undetermined": [
+        "La fine probabile dell’indisponibilità o una prima disponibilità soltanto stimata non determinano da sole se una seduta successiva sia candidabile, proponibile con riserva di conferma o esclusa fino a un aggiornamento.",
+        "Restano da determinare i giorni e gruppi ammessi, l’eventuale recupero anticipato e l’uso di posti mai occupati da iscritti.",
+        "La nuova indicazione non conferma automaticamente tutti i dettagli storici sulle fasce orarie ricorrenti o sull’esclusione dei giorni ordinari.",
+        "Una ricerca cronologica della prima seduta compatibile è un eventuale dettaglio applicativo da motivare separatamente: S6 descrive un dato fornito dal paziente, non impone tale ordinamento al matcher."
+      ],
+      "confirmed_aspects": [
+        "Il paziente può fornire facoltativamente un’indicazione della propria prima disponibilità utile; l’applicazione la acquisisce distinguendo se è certa o stimata.",
+        "L’indisponibilità ha un inizio dichiarato; la fine può essere soltanto probabile e deve conservare questa qualificazione.",
+        "L’indicazione della prima disponibilità resta distinta dalla fine dell’indisponibilità e non è un campo obbligatorio ricavato automaticamente da essa."
+      ],
+      "keep_open": true
+    },
+    {
+      "id": "DEC-010",
+      "title": "Preavviso, rettifiche e revoche personali",
+      "question": "Quali preavvisi, assenze future, rettifiche di esito e revoche personali sono ammessi e con quali effetti su posti già assegnati?",
+      "proposed_resolution": "Proposta da validare: classificazione dell’evento e correzione tracciata con anteprima dei collegamenti interessati. Un errore rettificato non genera nuovi diritti; le risoluzioni dei conflitti vengono approvate caso per caso nel modello.",
+      "impact": "Incide su disponibilità, conteggi della catena e affidabilità degli esiti già registrati.",
+      "rf_ids": [
+        "RF-RIS-002",
+        "RF-GRP-006",
+        "RF-GRP-008",
+        "RF-REC-002",
+        "RF-REC-005",
+        "RF-REC-015"
+      ]
+    },
+    {
+      "id": "DEC-011",
+      "title": "Termini di risposta e finestra serale",
+      "question": "Quando parte il termine di risposta e come funzionano durata, finestra serale, preavviso minimo, mancata consegna e scadenza dell’abbonamento?",
+      "proposed_resolution": "Proposta da validare: termine esplicito e limitato dalla seduta e dall’abbonamento. Evento iniziale, durata, finestra serale e trattamento della mancata consegna restano da definire. I due orari storici 19 e 10 e le due ore non sono valori approvati automaticamente. S7 conferma in DEC-012 l’effetto del termine senza risposta, non il suo calcolo; la fine dell’abbonamento resta una causa di decadenza distinta.",
+      "impact": "Determina quando si libera la riserva e si applica la decadenza per mancata risposta confermata da DEC-012, oltre al trattamento delle risposte tardive. Non cambia la catena S5 né proroga l’abbonamento originario.",
+      "rf_ids": [
+        "RF-REC-006",
+        "RF-REC-007",
+        "RF-REC-013",
+        "RF-COM-004",
+        "RF-COM-005"
+      ]
+    },
+    {
+      "id": "DEC-012",
+      "title": "Effetti di rifiuti e mancate risposte",
+      "question": "Quali effetti hanno il rifiuto esplicito e la mancata risposta rispetto alla proposta e al diritto?",
+      "proposed_resolution": "Risolta da S7: rifiuto con nuova proposta compatibile sullo stesso diritto; mancata risposta senza sostituzione prima del termine e con decadenza di proposta e diritto al termine convalidato.",
+      "impact": "Definisce la prosecuzione dopo un rifiuto e la chiusura per mancata risposta, mantenendole separate dagli esiti della catena S5.",
+      "rf_ids": [
+        "RF-REC-007",
+        "RF-REC-013",
+        "RF-COM-004",
+        "RF-COM-005"
+      ],
+      "previous_proposal_v1_0": "Proposta da validare: distinguere la gestione delle proposte dalla catena S5 e mantenere il criterio FIFO. Non applicare implicitamente perdita del diritto dopo due proposte o due rifiuti.",
+      "confirmed_resolution": "S7 — Il rifiuto esplicito produce una nuova proposta compatibile sullo stesso diritto, senza cambiare la priorità FIFO né consumare la catena S5; se non esiste un posto compatibile il diritto resta in attesa. In assenza di risposta la proposta originaria rimane invariata fino al termine: al suo decorso senza risposta decadono sia la proposta sia il diritto. Questa decadenza è distinta dalla fine dell’abbonamento e dalle assenze ai recuperi prenotati.",
+      "resolution_status": "Confermata",
+      "source_ids": [
+        "S6",
+        "S7"
+      ],
+      "remaining_undetermined": [],
+      "confirmed_aspects": [
+        "Il rifiuto esplicito determina una nuova proposta compatibile sullo stesso diritto.",
+        "Il rifiuto non modifica FIFO e non consuma il primo o l’ultimo recupero S5.",
+        "La sola attesa di risposta non produce una nuova proposta prima del termine.",
+        "Al termine qualificato senza risposta decadono proposta e diritto, con motivo distinto dalla fine dell’abbonamento."
+      ],
+      "keep_open": false,
+      "dependent_decision_ids": [
+        "DEC-011"
+      ],
+      "application_note": "Evento iniziale, durata e condizioni del termine restano in DEC-011. Si interpreta il decorso dei termini come scadenza del termine di risposta validamente applicabile alla proposta. La fine dell’abbonamento resta un limite distinto e non viene prorogata. Un errore di comunicazione non equivale da solo a mancata risposta."
+    },
+    {
+      "id": "DEC-013",
+      "title": "Canale, destinatari e autorizzazione al contatto",
+      "question": "Quale canale reale, numero/account, formato di risposta e procedura di autorizzazione o revoca del contatto saranno usati?",
+      "proposed_resolution": "Proposta da validare: risposte riferite alla proposta, destinatario separato dal paziente e assistenza umana per ambiguità. Verificare le condizioni correnti del canale; l’abilitazione al contatto non equivale alla base giuridica dei dati sanitari.",
+      "impact": "Condiziona invii reali, gestione dei contatti condivisi, errori e costi del servizio; la demo rimane simulata.",
+      "rf_ids": [
+        "RF-PAZ-002",
+        "RF-COM-001",
+        "RF-COM-002",
+        "RF-COM-003",
+        "RF-COM-005",
+        "RF-COM-006"
+      ]
+    },
+    {
+      "id": "DEC-014",
+      "title": "Beneficiari della seduta aggiuntiva",
+      "question": "Quale beneficio riceve ciascuna categoria — ordinario atteso, ordinario già assente, ospite in recupero — e quale stato conserva il diritto dell’ospite?",
+      "proposed_resolution": "Usare lo snapshot approvato come base; completare la tabella degli esiti per categoria prima dell’assegnazione automatica. La conferma del metodo non equivale ad ammettere o escludere una categoria.",
+      "impact": "Determina destinatari, posti e trattamento dei diritti già impegnati; l’automatismo di creazione della seduta è già confermato.",
+      "rf_ids": [
+        "RF-ANN-004",
+        "RF-ANN-005"
+      ],
+      "previous_proposal_v1_0": "Proposta da validare: usare la situazione delle partecipazioni al momento dell’annullamento e una decisione per ciascuna categoria, evitando nuovo diritto personale e seduta aggiuntiva come doppio beneficio implicito.",
+      "confirmed_resolution": "S6 — La valutazione usa la situazione delle partecipazioni al momento dell’annullamento. La decisione deve essere distinta per categoria di partecipante. Nuovo diritto personale e seduta aggiuntiva non sono assegnati come doppio beneficio implicito per lo stesso evento.",
+      "resolution_status": "Parzialmente confermata",
+      "source_ids": [
+        "S6"
+      ],
+      "remaining_undetermined": [
+        "Non sono ancora specificati gli esiti per ordinario atteso, ordinario già assente e ospite in recupero.",
+        "Per l’ospite non è ancora stabilito il trattamento del diritto già impegnato e della partecipazione sostitutiva.",
+        "Le conseguenze economiche restano soggette a DEC-006."
+      ],
+      "confirmed_aspects": [
+        "La valutazione usa la situazione delle partecipazioni al momento dell’annullamento.",
+        "La decisione deve essere distinta per categoria di partecipante.",
+        "Nuovo diritto personale e seduta aggiuntiva non sono assegnati come doppio beneficio implicito per lo stesso evento."
+      ],
+      "keep_open": true
+    },
+    {
+      "id": "DEC-015",
+      "title": "Pianificazione e ulteriori annullamenti del centro",
+      "question": "Chi pianifica e autorizza la seduta aggiuntiva, quale eventuale termine autonomo si applica e come si gestiscono revoca o un suo ulteriore annullamento?",
+      "proposed_resolution": "Applicare creazione immediata da pianificare e assegnazione successiva verificata. Completare responsabilità, eventuali limiti autonomi e gestione dei successivi annullamenti senza dedurli dalla scadenza personale o da una sostituzione illimitata.",
+      "impact": "Completa il ciclo della seduta aggiuntiva e la gestione delle chiusure senza confonderlo con i recuperi personali.",
+      "rf_ids": [
+        "RF-GRP-007",
+        "RF-ANN-003",
+        "RF-ANN-005"
+      ],
+      "previous_proposal_v1_0": "Proposta da validare: creazione immediata da pianificare e assegnazione successiva verificata; non dedurre una scadenza personale dalla fine degli abbonamenti né creare automaticamente una catena illimitata di sedute aggiuntive.",
+      "confirmed_resolution": "S6 — La seduta aggiuntiva è creata immediatamente come da pianificare. Data, orario e risorse sono assegnati successivamente dopo verifica. La scadenza dei diritti personali alla fine degli abbonamenti non è applicata automaticamente alla seduta aggiuntiva. Non viene dedotta una catena automatica illimitata di ulteriori sedute aggiuntive.",
+      "resolution_status": "Parzialmente confermata",
+      "source_ids": [
+        "S6"
+      ],
+      "remaining_undetermined": [
+        "Non è individuato chi sceglie e autorizza la pianificazione o le sue modifiche.",
+        "Non è definita la politica completa per revoca o ulteriore annullamento della seduta aggiuntiva.",
+        "L’assenza di una scadenza dedotta dall’abbonamento non stabilisce un eventuale termine massimo autonomo o tutte le condizioni di fruizione successive."
+      ],
+      "confirmed_aspects": [
+        "La seduta aggiuntiva è creata immediatamente come da pianificare.",
+        "Data, orario e risorse sono assegnati successivamente dopo verifica.",
+        "La scadenza dei diritti personali alla fine degli abbonamenti non è applicata automaticamente alla seduta aggiuntiva.",
+        "Non viene dedotta una catena automatica illimitata di ulteriori sedute aggiuntive."
+      ],
+      "keep_open": true
+    },
+    {
+      "id": "DEC-016",
+      "title": "Pubblicazione e decorrenza delle regole",
+      "question": "Chi pubblica le configurazioni, quale decorrenza si applica e come si gestiscono pratiche pendenti e migrazioni?",
+      "proposed_resolution": "Proposta da validare: versioni immutabili con decorrenza esplicita; anteprima delle pratiche interessate per una migrazione. Le modifiche non riattivano diritti scaduti né azzerano la catena originaria.",
+      "impact": "Determina responsabilità e comportamento uniforme nel passaggio fra versioni e programmi.",
+      "rf_ids": [
+        "RF-ABB-004",
+        "RF-REC-012",
+        "RF-CFG-001",
+        "RF-CFG-002",
+        "RF-CFG-003"
+      ]
+    },
+    {
+      "id": "DEC-017",
+      "title": "Installazione e operatività senza connessione",
+      "question": "Quali modalità di installazione e quali attività devono essere disponibili durante un’interruzione di connessione?",
+      "proposed_resolution": "Nessuna scelta di hosting assunta: raccogliere necessità dei due piloti e responsabilità operative. Distinguere consultazione locale, registrazione differita e conferma delle prenotazioni; non dedurre offline dalla parola stand alone.",
+      "impact": "Condiziona disponibilità del servizio, uso remoto e riconciliazione delle operazioni; non sceglie uno stack.",
+      "rf_ids": [
+        "RF-OPS-002",
+        "RF-OPS-004"
+      ]
+    },
+    {
+      "id": "DEC-018",
+      "title": "Continuità, carico, RPO e RTO",
+      "question": "Quali sono finestre di servizio, volumi, tempi di risposta, perdita massima di dati e tempo massimo di ripristino accettabili?",
+      "proposed_resolution": "Proposta da validare: misurare una giornata campione e concordare RPO/RTO e soglie; provare un ripristino completo e assegnare un responsabile degli allarmi. Nessun valore numerico è già approvato.",
+      "impact": "Rende verificabili continuità, prestazioni e recupero operativo senza inventare livelli di servizio.",
+      "rf_ids": [
+        "RF-OPS-001",
+        "RF-OPS-002"
+      ]
+    },
+    {
+      "id": "DEC-019",
+      "title": "Conservazione e protezione dei dati personali",
+      "question": "Quali dati sono necessari, per quali finalità, in quale contesto normativo e con quali tempi e procedure di conservazione?",
+      "proposed_resolution": "Proposta da validare con i responsabili competenti: minimizzazione per agenda e recuperi, categorie di conservazione distinte e procedure autorizzate. Non inventare termini legali né equiparare scadenza dell’abbonamento a cancellazione dei dati.",
+      "impact": "Condiziona anagrafiche, storico, registri, esportazioni e richieste sui dati; non costituisce una valutazione legale conclusa.",
+      "rf_ids": [
+        "RF-PAZ-001",
+        "RF-PAZ-002",
+        "RF-PAZ-004",
+        "RF-COM-006",
+        "RF-REP-001",
+        "RF-REP-004",
+        "RF-CFG-005",
+        "RF-OPS-005"
+      ]
+    },
+    {
+      "id": "DEC-020",
+      "title": "Report, esportazioni e dati iniziali",
+      "question": "Quali report, stampe, formati di esportazione e dati iniziali devono essere disponibili nei piloti?",
+      "proposed_resolution": "Proposta da validare: campioni di report e formati tabellari con riferimenti stabili; separare il dato esportato dal backup. Fonti e qualità dell’eventuale importazione iniziale richiedono una ricognizione prima di aggiungere una procedura.",
+      "impact": "Completa uscite e criteri di riconciliazione senza assumere disponibili il file stampa_gruppi.xls o sistemi esterni non esaminati.",
+      "rf_ids": [
+        "RF-REP-003",
+        "RF-REP-004"
+      ]
+    },
+    {
+      "id": "DEC-021",
+      "title": "Materiale pubblico e condizioni della demo",
+      "question": "Quale materiale può essere pubblico e quali condizioni disciplinano repository, licenza e un’eventuale demo online?",
+      "proposed_resolution": "Proposta da validare: codice e casi sintetici con istruzioni riproducibili; fonti riservate e credenziali escluse. Separare pubblicazione del repository dalla gestione di un servizio dimostrativo su Internet.",
+      "impact": "Definisce il perimetro pubblicabile e i prerequisiti del portfolio, senza attribuire autorizzazioni a divulgare dati reali.",
+      "rf_ids": [
+        "RF-DEMO-001",
+        "RF-DEMO-002",
+        "RF-DEMO-005"
+      ]
+    },
+    {
+      "id": "DEC-022",
+      "title": "Misure di successo delle prove nei piloti",
+      "question": "Quali casi, misure iniziali e soglie consentono ai due piloti di dichiarare utile il primo incremento?",
+      "proposed_resolution": "Proposta da validare: confrontare stessi casi per tempo, passaggi manuali, errori ed eccezioni, registrando la valutazione del professionista e dei referenti amministrativi/operativi del centro.",
+      "impact": "Rende osservabili fattibilità e riuso, evitando percentuali di risparmio prive di una misura iniziale.",
+      "rf_ids": [
+        "RF-DEMO-006"
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Organizzazione",
+      "definition": "Ambito operativo proposto per separare dati, utenti e configurazioni; corrisponde al professionista singolo o al centro."
+    },
+    {
+      "term": "Pilota",
+      "definition": "Uno dei due contesti reali utilizzati per verificare la fattibilità; la sua rappresentazione dimostrativa usa dati sintetici."
+    },
+    {
+      "term": "Prestazione individuale",
+      "definition": "Attività riferita a un solo paziente, pagata per quanto fruito; non genera diritti di recupero."
+    },
+    {
+      "term": "Posturale di gruppo",
+      "definition": "Unica attività di gruppo prevista, soltanto nel centro; usa un terapista e una stanza per tutta la seduta."
+    },
+    {
+      "term": "Gruppo ordinario",
+      "definition": "Insieme organizzato con giorni e orari ricorrenti a cui sono collegate le iscrizioni dei pazienti."
+    },
+    {
+      "term": "Seduta",
+      "definition": "Occorrenza concreta di una prestazione in una data e un intervallo; è distinta dalla regola di ricorrenza."
+    },
+    {
+      "term": "Partecipazione",
+      "definition": "Collegamento del paziente alla seduta, con ruolo ordinario, recupero o beneficio aggiuntivo e relativo esito."
+    },
+    {
+      "term": "Allocazione di risorsa",
+      "definition": "Impegno della risorsa per un intervallo; nella posturale terapista e stanza sono allocati alla seduta una volta sola."
+    },
+    {
+      "term": "Capienza",
+      "definition": "Numero massimo di partecipanti ammesso nella seduta; valore di lavoro 20, configurabile per centro e distinto dalla frequenza settimanale."
+    },
+    {
+      "term": "Abbonamento",
+      "definition": "Periodo di un mese, normalmente solare, che collega il paziente al programma di posturale; l’iscrizione ordinaria avviene nel mese precedente."
+    },
+    {
+      "term": "Frequenza ordinaria",
+      "definition": "Numero di sedute settimanali del programma, inizialmente due; non è una quota mensile dei recuperi né un numero fisso di sedute mensili."
+    },
+    {
+      "term": "Assenza personale",
+      "definition": "Mancata partecipazione imputata al paziente secondo le modalità da concordare; è distinta dall’annullamento del centro."
+    },
+    {
+      "term": "Diritto al recupero",
+      "definition": "Unica posizione generata da una specifica assenza ordinaria coperta dall’abbonamento; consente una sola prestazione sostitutiva fruita e conserva l’origine."
+    },
+    {
+      "term": "Catena del recupero",
+      "definition": "Primo recupero e, soltanto se mancato per motivi personali, un secondo e ultimo recupero sullo stesso diritto."
+    },
+    {
+      "term": "Diritto soddisfatto",
+      "definition": "Diritto concluso perché il paziente ha frequentato una delle sedute di recupero ammesse."
+    },
+    {
+      "term": "Diritto decaduto",
+      "definition": "Diritto non più utilizzabile per fine dell’abbonamento originario, assenza anche all’ultimo recupero oppure mancata risposta entro il termine qualificato della proposta; le tre cause restano distinguibili."
+    },
+    {
+      "term": "FIFO",
+      "definition": "Criterio di assegnazione per priorità dei diritti ammissibili: primo ingresso dall’istante della comunicazione dell’assenza; rientro dopo il primo recupero mancato dall’istante di rientro in coda. Gli spareggi e la granularità restano in DEC-007; il rientro è confermato in DEC-008."
+    },
+    {
+      "term": "Proposta",
+      "definition": "Offerta di una seduta al paziente con termine di risposta; non equivale a una prenotazione accettata né a una seduta frequentata."
+    },
+    {
+      "term": "Riserva",
+      "definition": "Impegno temporaneo del posto e del diritto per la proposta; la conferma lo converte senza duplicare l’occupazione."
+    },
+    {
+      "term": "Seduta aggiuntiva",
+      "definition": "Nuova seduta di gruppo generata automaticamente dall’annullamento del centro, esterna agli abbonamenti esistenti; beneficiari e condizioni sono da dettagliare."
+    },
+    {
+      "term": "Riprogrammazione",
+      "definition": "Spostamento di un appuntamento; per le prestazioni individuali non è un recupero e non genera diritti."
+    },
+    {
+      "term": "Incasso",
+      "definition": "Pagamento effettivamente ricevuto e registrato; distinto da prestazione erogata, importo dovuto e periodo di abbonamento."
+    },
+    {
+      "term": "Regola confermata",
+      "definition": "Regola direttamente acquisita dalle precisazioni dell’utente S1–S7; gli aspetti attuativi aggiunti non ereditano automaticamente questa qualifica."
+    },
+    {
+      "term": "Requisito derivato",
+      "definition": "Responsabilità proposta e necessaria per attuare i bisogni acquisiti, distinta da una decisione già espressa dall’utente."
+    },
+    {
+      "term": "Decisione aperta",
+      "definition": "Aspetto che richiede scelta o dati ulteriori prima di fissare un comportamento definitivo; il registro DEC conserva proposta e impatto."
+    },
+    {
+      "term": "RPO e RTO",
+      "definition": "Obiettivi, ancora da concordare, rispettivamente della perdita massima di dati e del tempo massimo di ripristino operativo."
+    }
+  ],
+  "out_of_scope": [
+    "Esclusione confermata S3: gruppi e recuperi per il professionista singolo; recuperi per qualunque prestazione individuale.",
+    "Regole storiche superate: capienza 8/9, tetto di due recuperi mensili e recuperabilità automatica fino al mese successivo.",
+    "Interpretazione superata da S5: decadenza della catena per due proposte o due rifiuti; due sedute sostitutive effettivamente fruite per lo stesso diritto.",
+    "Perimetro iniziale proposto: cartella clinica completa, diagnosi, piani clinici individuali, refertazione e integrazioni sanitarie non sono specificati dalle fonti.",
+    "Perimetro iniziale proposto: fatturazione fiscale, invii tributari e convenzioni assicurative richiedono un’analisi distinta; la registrazione degli incassi non li comprende automaticamente.",
+    "Perimetro iniziale proposto: portale pazienti completo e acquisizione automatica delle assenze da linguaggio libero o messaggi vocali non sono prerequisiti confermati.",
+    "Perimetro iniziale proposto: ottimizzazione automatica dei percorsi domiciliari e scelta automatica dell’orario della seduta aggiuntiva non sono requisiti acquisiti.",
+    "Perimetro iniziale proposto: vendita, fatturazione del servizio software e gestione commerciale completa dei clienti restano una fase da valutare mediante i piloti.",
+    "Questo catalogo non approva soglie di servizio, tempi legali di conservazione, dettagli dei termini di risposta o beneficiari aggiuntivi ancora presenti nel registro DEC. Gli effetti del rifiuto e della mancata risposta sono confermati da S7 in DEC-012.",
+    "La demo pubblica non richiede dati reali dei pazienti né l’invio di messaggi reali; la prova del canale operativo resta separata."
+  ]
+}

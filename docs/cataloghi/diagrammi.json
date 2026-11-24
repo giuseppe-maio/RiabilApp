@@ -1,0 +1,74 @@
+[
+  {
+    "id": "DG-AT-01",
+    "title": "Componenti della soluzione proposta",
+    "type": "flowchart",
+    "mermaid": "flowchart TB\n  U[\"Browser desktop o telefono\"] -->|HTTPS e sessione| A[\"Monolite Spring Boot\"]\n  subgraph ADetail[\"Responsabilita del monolite\"]\n    API[\"API e autorizzazioni\"] --> DOM[\"Moduli di dominio\"]\n    DOM --> W[\"Worker persistenti\"]\n  end\n  A --> ADetail\n  DOM --> DB[(\"PostgreSQL 18\")]\n  W --> DB\n  W -->|porta di comunicazione| M[\"Simulatore o WhatsApp\"]\n  M -->|webhook autenticato| API\n  A -->|OIDC nel pilota| I[\"Identity provider\"]",
+    "rt_ids": [
+      "RT-ARC-001",
+      "RT-ARC-002",
+      "RT-ARC-003",
+      "RT-ARC-004",
+      "RT-SEC-001",
+      "RT-MSG-001",
+      "RT-MSG-002"
+    ],
+    "purpose": "Mostrare un solo backend distribuibile, database persistente e integrazioni sostituibili; il worker e un ruolo interno, non un microservizio richiesto."
+  },
+  {
+    "id": "DG-AT-02",
+    "title": "Origine del diritto e partecipazioni",
+    "type": "erDiagram",
+    "mermaid": "erDiagram\n  ABBONAMENTO ||--o{ ISCRIZIONE : periodo_mensile\n  ISCRIZIONE o|--o{ PARTECIPAZIONE : origine_ordinaria\n  SEDUTA ||--o{ PARTECIPAZIONE : ospita\n  PARTECIPAZIONE ||--o| ASSENZA_ORDINARIA : registra_se_ordinaria\n  ASSENZA_ORDINARIA ||--o| DIRITTO : puo_generare\n  DIRITTO ||--o{ PROPOSTA : riceve\n  DIRITTO ||--o{ TENTATIVO_RECUPERO : primo_o_ultimo\n  TENTATIVO_RECUPERO o|--|| PARTECIPAZIONE : prenota",
+    "rt_ids": [
+      "RT-DAT-001",
+      "RT-GRP-002",
+      "RT-GRP-003",
+      "RT-REC-001",
+      "RT-REC-004",
+      "RT-REC-006"
+    ],
+    "purpose": "Ogni iscrizione appartiene a un abbonamento mensile; solo la partecipazione ordinaria richiede tale iscrizione. La partecipazione di recupero ha invece un solo tentativo. Le due eventuali sedute di recupero conservano un solo diritto e una sola assenza ordinaria di origine. Il limite di due tentativi e i vincoli per tipo sono descritti nel testo; non tutte le assenze generano diritti."
+  },
+  {
+    "id": "DG-AT-03",
+    "title": "Riserva, invio e conferma del recupero",
+    "type": "sequenceDiagram",
+    "mermaid": "sequenceDiagram\n  participant API as API\n  participant DB as PostgreSQL\n  participant W as Worker\n  participant C as Canale\n  API->>DB: Registra assenza e unico diritto\n  W->>DB: Blocca coda, valuta priorita corrente e idoneita\n  W->>DB: Crea riserva, proposta e outbox\n  DB-->>W: Commit\n  W->>C: Invia proposta correlata\n  C->>API: Risposta autentica correlata, se presente\n  API->>DB: Deduplica e blocca diritto e proposta\n  alt Accettazione valida entro i termini\n    API->>DB: Rivaluta vincoli e converte riserva\n    DB-->>API: Unica prenotazione\n  else Rifiuto valido\n    API->>DB: DECLINED, libera riserva e registra nuova ricerca\n    DB-->>W: Stesso diritto e priorita, alternativa oppure attesa\n  else Nessuna risposta\n    W->>DB: Prima del termine, proposta invariata\n    W->>DB: Al termine qualificato, NO_RESPONSE e rilascio\n    DB-->>W: Proposta e diritto chiusi, invii pendenti invalidati\n  end",
+    "rt_ids": [
+      "RT-REC-003",
+      "RT-REC-004",
+      "RT-REC-005",
+      "RT-MSG-001",
+      "RT-MSG-002",
+      "RT-MSG-004"
+    ],
+    "purpose": "Riserva e intenzione di invio condividono il commit; la rete resta esterna. Accettazione valida prenota, rifiuto libera e avvia una nuova ricerca sullo stesso diritto/priorità, silenzio conserva la proposta fino al termine e poi chiude proposta e diritto per NO_RESPONSE. Il termine e la condizione di comunicazione dipendono da DEC-011: un guasto non prova da solo silenzio. Se manca alternativa dopo rifiuto si attende, senza loop identico. Risposte tardive e messaggi obsoleti non riaprono; stati di consegna e disponibilità stimata non confermano automaticamente un posto."
+  },
+  {
+    "id": "DG-AT-04",
+    "title": "Esiti del diritto personale secondo S5 e S7",
+    "type": "stateDiagram-v2",
+    "mermaid": "stateDiagram-v2\n  state \"Primo recupero: attesa o proposta\" as PrimoDisponibile\n  state \"Primo recupero prenotato\" as PrimoPrenotato\n  state \"Ultimo recupero: attesa o proposta\" as UltimoDisponibile\n  state \"Ultimo recupero prenotato\" as UltimoPrenotato\n  state \"SODDISFATTO: una presenza sostitutiva\" as Soddisfatto\n  state \"DECADUTO: ultima assenza\" as DecadutoAssenza\n  state \"DECADUTO: mancata risposta\" as DecadutoSilenzio\n  [*] --> PrimoDisponibile\n  PrimoDisponibile --> PrimoPrenotato: accettazione valida\n  PrimoPrenotato --> Soddisfatto: presenza\n  PrimoPrenotato --> UltimoDisponibile: prima assenza, nuova priorita al rientro\n  UltimoDisponibile --> UltimoPrenotato: accettazione valida\n  UltimoPrenotato --> Soddisfatto: presenza\n  UltimoPrenotato --> DecadutoAssenza: ultima assenza personale\n  PrimoDisponibile --> DecadutoSilenzio: proposta attiva senza risposta al termine qualificato\n  UltimoDisponibile --> DecadutoSilenzio: proposta attiva senza risposta al termine qualificato\n  note right of PrimoDisponibile\n    Fine abbonamento: chiude ogni stato ancora aperto.\n    Sola attesa senza proposta non genera NO_RESPONSE.\n    Rifiuto: nuova ricerca, stessa priorita e nessuna assenza S5.\n  end",
+    "rt_ids": [
+      "RT-REC-003",
+      "RT-REC-006",
+      "RT-REC-007",
+      "RT-REC-008",
+      "RT-MSG-004"
+    ],
+    "purpose": "Prima assenza personale al recupero prenotato: stesso diritto, unico ultimo recupero e nuova priorità dall’istante del rientro, catturato una sola volta. Origine, comunicazione iniziale e scadenza restano immutate. NO_RESPONSE riguarda soltanto una proposta attiva senza risposta al termine qualificato, non la sola attesa e non un tentativo già prenotato; è distinto dalla decadenza per ultima assenza. Rifiuto genera nuova ricerca a priorità invariata senza consumo S5. La fine abbonamento chiude ogni stato ancora aperto; riserve, rettifiche ed esiti tardivi seguono i protocolli citati."
+  },
+  {
+    "id": "DG-AT-05",
+    "title": "Annullamento del centro e seduta aggiuntiva",
+    "type": "flowchart",
+    "mermaid": "flowchart TB\n  C[\"Annullamento del centro\"] --> T[\"Transazione unica\"]\n  T --> R[\"Rilascio risorse originarie\"]\n  T --> E[\"Una seduta aggiuntiva da pianificare\"]\n  T --> S[\"Situazione originaria conservata\"]\n  E --> P{\"Piano definito?\"}\n  S --> P\n  P -->|No| V[\"Validazione operativa richiesta\"]\n  V --> P\n  P -->|Si| B[\"Verifica capienza, terapista e stanza\"]\n  B -->|Conflitto| V\n  B -->|Disponibili| A[\"Seduta aggiuntiva programmata\"]",
+    "rt_ids": [
+      "RT-ANN-001",
+      "RT-ANN-002",
+      "RT-ANN-003"
+    ],
+    "purpose": "Distinguere creazione automatica, pianificazione delle risorse e attribuzione dei benefici. La seduta può essere pianificata prima della decisione sui beneficiari; confermare le partecipazioni richiede beneficiari definiti. I dettagli non decisi non diventano diritti personali o proroghe implicite. Snapshot e decisione per categoria, creazione da pianificare e piano successivo verificato sono principi acquisiti; gli esiti delle categorie e gli ulteriori annullamenti restano da dettagliare. L’extra non eredita automaticamente la scadenza personale dell’abbonamento."
+  }
+]

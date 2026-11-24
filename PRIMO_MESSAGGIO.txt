@@ -1,0 +1,25 @@
+Stiamo iniziando lo sviluppo locale di RiabilApp su questa workstation Windows.
+Questa cartella contiene la baseline v1.2 del 23 novembre 2026 e non ancora
+un'applicazione implementata.
+
+Leggi AGENTS.md, README.md, docs/CONTESTO.md e le tre analisi in docs/analisi/.
+Usa i cataloghi JSON per RF, RT, DEC e matrice; consulta i PDF per diagrammi
+e tabelle. Mantieni gli identificativi e gli stati delle decisioni.
+
+Procedi con la prima attività concreta:
+1. Controlla cartella, eventuale repository e modifiche già presenti; rileva
+   sistema, shell, Git, Java/JDK, Node/npm, Docker e Compose. Distingui strumenti
+   installati da strumenti funzionanti. Registra il risultato in docs/AMBIENTE.md.
+2. Verifica sulle fonti ufficiali le versioni compatibili dello stack proposto
+   nell'AT. Fissa quelle effettive; documenta eventuali scostamenti necessari.
+3. Inizializza Git nella cartella se assente e disponibile. Prepara la fondazione
+   backend, frontend, configurazione locale, migrazioni iniziali e Compose demo,
+   con un percorso di avvio verificabile. Usa dati sintetici.
+4. Esegui i controlli possibili e aggiorna il README con comandi e risultati.
+   Se manca un prerequisito, indica cosa manca e continua le attività indipendenti.
+
+L'obiettivo di questo primo incremento è una fondazione eseguibile. Il primo
+percorso funzionale successivo sarà una prenotazione individuale nell'agenda
+per entrambi i profili pilota. Le regole operative ancora aperte restano tali;
+le integrazioni esterne della demo sono simulate. Lavora sul repository locale.
+Spiega le scelte significative, perché il progetto serve anche come portfolio.
