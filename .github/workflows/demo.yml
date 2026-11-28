@@ -1,0 +1,45 @@
+name: Verifica demo
+on:
+  push:
+    branches: [main, 'codex/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cerca segreti nei file del checkout
+        run: |
+          docker run --rm -v "$PWD:/src:ro" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f dir --no-banner --redact /src
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Verifica backend e dipendenze risolte
+        working-directory: backend
+        run: |
+          ./mvnw -B -ntp verify
+          ./mvnw -B -ntp dependency:tree -DoutputFile=target/dipendenze-maven.txt
+      - name: Avvia una prova e verifica entrambi i profili
+        shell: pwsh
+        run: |
+          $prova = ./scripts/avvia-prova.ps1
+          $prova.Scenari | ConvertTo-Json
+      - name: Conserva le versioni frontend del lockfile usato nella build
+        run: cp frontend/package-lock.json backend/target/dipendenze-npm-lock.json
+      - name: Conserva i risultati del commit
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verifica-${{ github.sha }}
+          path: |
+            backend/target/surefire-reports/TEST-*.xml
+            backend/target/failsafe-reports/TEST-*.xml
+            backend/target/dipendenze-*

@@ -1,6 +1,6 @@
 {
   "name": "riabilapp-web",
-  "version": "0.2.0",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "packageManager": "npm@11.20.0",

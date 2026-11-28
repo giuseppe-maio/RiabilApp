@@ -31,6 +31,25 @@ foreach ($p in $profiles) {
     Assert-Equal $result.organization.therapists $p.therapists 'Terapisti'
     Assert-Equal $result.organization.administrators $p.admins 'Amministratori'
     Assert-Equal ($result.services.mode -join ',') $p.modes 'Catalogo'
+    $groups = [uri]::new($BaseUrl, '/api/v1/groups')
+    $recoveries = [uri]::new($BaseUrl, '/api/v1/recoveries')
+    $desk = [uri]::new($BaseUrl, '/api/v1/communications')
+    if ($p.profile -eq 'CENTER') {
+        Assert-Equal (Invoke-RestMethod $desk -WebSession $client).timezone 'Europe/Rome' 'Regole e comunicazioni'
+        $board = Invoke-RestMethod $recoveries -WebSession $client
+        Assert-Equal ($null -ne $board.now) $true 'Orologio dei recuperi'
+        $calendar = Invoke-RestMethod $groups -WebSession $client
+        Assert-Equal (@($calendar.resources | Where-Object kind -eq 'ROOM').Count -ge 2) $true 'Stanze del centro presenti'
+    } else {
+        Assert-Equal (Invoke-WebRequest $desk -WebSession $client -SkipHttpErrorCheck).StatusCode 403 'Comunicazioni riservate al centro'
+        Assert-Equal (Invoke-WebRequest $recoveries -WebSession $client -SkipHttpErrorCheck).StatusCode 403 'Recuperi riservati al centro'
+        Assert-Equal (Invoke-WebRequest $groups -WebSession $client -SkipHttpErrorCheck).StatusCode 403 'Gruppi riservati al centro'
+    }
+    $directory = Invoke-RestMethod ([uri]::new($BaseUrl, '/api/v1/daily')) -WebSession $client
+    Assert-Equal ($directory.timezone -eq 'Europe/Rome') $true 'Gestione quotidiana'
+    $report = Invoke-RestMethod ([uri]::new($BaseUrl, '/api/v1/admin/report?from=2026-11-01&to=2026-11-30')) -WebSession $client
+    Assert-Equal $report.organizationId $result.organization.id 'Organizzazione del riepilogo'
+    Assert-Equal ($null -ne $report.totals.collected) $true 'Incassi del periodo'
     $logout = [uri]::new($BaseUrl, '/logout')
     Invoke-WebRequest $logout -WebSession $client -Method Post -Body @{ _csrf = $current.csrf } | Out-Null
     Assert-Equal (Invoke-WebRequest $catalog -WebSession $client -SkipHttpErrorCheck).StatusCode 401 'Sessione chiusa'

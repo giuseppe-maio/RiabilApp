@@ -1,7 +1,7 @@
 openapi: 3.1.2
 info:
   title: RiabilApp · Demo locale
-  version: 0.2.0
+  version: 0.10.0
 paths:
   /api/v1/session:
     get:
@@ -139,6 +139,963 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
         '412': { description: Versione superata }
         '428': { description: If-Match obbligatorio }
+  /api/v1/appointments/{id}/performance:
+    post:
+      operationId: recordPerformance
+      summary: Registra visita svolta e corrispettivo in euro in una transazione
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/AppointmentId' }
+        - { $ref: '#/components/parameters/IfMatch' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Performance' }
+      responses:
+        '200': { $ref: '#/components/responses/Recorded' }
+        '400': { description: Dati o intestazioni non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso o CSRF non valido }
+        '404': { description: Elemento non disponibile nell’organizzazione }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { description: Versione superata }
+        '428': { description: If-Match obbligatorio }
+  /api/v1/payments:
+    post:
+      operationId: recordPayment
+      summary: Registra un incasso e lo imputa al corrispettivo indicato
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/IfMatch' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Payment' }
+      responses:
+        '200': { $ref: '#/components/responses/Recorded' }
+        '400': { description: Dati o intestazioni non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso o CSRF non valido }
+        '404': { description: Elemento non disponibile nell’organizzazione }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { description: Versione superata }
+        '428': { description: If-Match obbligatorio }
+  /api/v1/groups:
+    get:
+      operationId: groupCalendar
+      summary: Calendario mensile, abbonamenti e registro del centro
+      security:
+      - sessionCookie: []
+      parameters:
+      - in: query
+        name: month
+        description: Mese locale, inizialmente il successivo.
+        schema:
+          type: string
+          pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+          example: 2026-11
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupMonth'
+        '400':
+          description: Dati non validi
+        '401':
+          description: Sessione richiesta
+        '403':
+          description: Permesso del centro richiesto
+  /api/v1/group-schedules:
+    post:
+      operationId: createGroupSchedule
+      summary: Crea un programma settimanale immutabile
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGroup'
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupResult'
+        '400':
+          description: Dati non validi
+        '401':
+          description: Sessione richiesta
+        '403':
+          description: Permesso del centro richiesto
+        '404':
+          description: Elemento non disponibile
+        '409':
+          description: Conflitto di risorsa, paziente, posto, esito o chiave
+  /api/v1/group-schedules/{id}/materializations:
+    post:
+      operationId: generateGroupSessions
+      summary: Genera tutte le sedute del mese in una transazione
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Csrf'
+      - in: path
+        name: id
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateGroupMonth'
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupResult'
+        '400':
+          description: Dati non validi
+        '401':
+          description: Sessione richiesta
+        '403':
+          description: Permesso del centro richiesto
+        '404':
+          description: Elemento non disponibile
+        '409':
+          description: Conflitto di risorsa, paziente, posto, esito o chiave
+  /api/v1/subscriptions:
+    post:
+      operationId: subscribeGroup
+      summary: Sottoscrivi il programma per il mese solare successivo alla registrazione
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscribeGroup'
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupResult'
+        '400':
+          description: Dati non validi
+        '401':
+          description: Sessione richiesta
+        '403':
+          description: Permesso del centro richiesto
+        '404':
+          description: Elemento non disponibile
+        '409':
+          description: Conflitto di risorsa, paziente, posto, esito o chiave
+  /api/v1/enrollments:
+    post:
+      operationId: enrollGroup
+      summary: Assegna un posto in ogni seduta prevista dall’abbonamento
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollGroup'
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupResult'
+        '400':
+          description: Dati non validi
+        '401':
+          description: Sessione richiesta
+        '403':
+          description: Permesso del centro richiesto
+        '404':
+          description: Elemento non disponibile
+        '409':
+          description: Conflitto di risorsa, paziente, posto, esito o chiave
+  /api/v1/group-sessions/{id}/cancel:
+    post:
+      operationId: cancelGroupSession
+      summary: Annulla la seduta del centro e crea una seduta aggiuntiva da pianificare
+      description: Il risultato identifica la stessa aggiuntiva anche per annullamenti concorrenti o ripetuti. La situazione dei partecipanti viene conservata prima del rilascio di posti e risorse.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: [string, 'null'], maxLength: 300 }
+      responses:
+        '200':
+          description: Identità della seduta aggiuntiva e numero di aggiuntive appena create
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso di gestione del calendario del centro richiesto }
+        '404': { description: Seduta non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/participations/{id}/attendance:
+    post:
+      operationId: recordGroupAttendance
+      summary: Registra la presenza o assenza ordinaria a seduta terminata
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Csrf'
+      - in: path
+        name: id
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkAttendance'
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupResult'
+        '400':
+          description: Dati non validi
+        '401':
+          description: Sessione richiesta
+        '403':
+          description: Permesso del centro richiesto
+        '404':
+          description: Elemento non disponibile
+        '409':
+          description: Conflitto di risorsa, paziente, posto, esito o chiave
+  /api/v1/recoveries:
+    get:
+      operationId: readRecoveryBoard
+      summary: Coda FIFO e proposte del centro nel simulatore
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Diritti ordinati per priorità e proposte con lo stato del posto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecoveryBoard' }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso del centro richiesto }
+  /api/v1/participations/{id}/personal-absence:
+    post:
+      operationId: reportPersonalAbsence
+      summary: Registra la comunicazione e libera il posto ordinario
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PersonalAbsence' }
+      responses:
+        '200': { $ref: '#/components/responses/RecoveryResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso del centro richiesto }
+        '404': { description: Elemento o token non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/recovery-match-runs:
+    post:
+      operationId: matchRecoverySeat
+      summary: Riserva il posto al primo diritto FIFO compatibile
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecoveryMatch' }
+      responses:
+        '200': { $ref: '#/components/responses/RecoveryResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso del centro richiesto }
+        '404': { description: Elemento o token non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/recovery-rights/{id}/availability:
+    post:
+      operationId: updateRecoveryAvailability
+      summary: Sostituisce le indicazioni di disponibilità del diritto
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecoveryAvailability' }
+      responses:
+        '200': { $ref: '#/components/responses/RecoveryResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso del centro richiesto }
+        '404': { description: Elemento o token non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/recovery-offers/{id}/delivery:
+    post:
+      operationId: simulateOfferDelivery
+      summary: Registra o riconcilia la consegna simulata
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SimulatedDelivery' }
+      responses:
+        '200': { $ref: '#/components/responses/RecoveryResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso del centro richiesto }
+        '404': { description: Elemento o token non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/recovery-offers/{id}/response:
+    post:
+      operationId: simulateOfferReply
+      summary: Acquisisce e correla la prima risposta con l’istante del server
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SimulatedReply' }
+      responses:
+        '200': { $ref: '#/components/responses/RecoveryResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso del centro richiesto }
+        '404': { description: Elemento o token non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/recovery-offers/{id}/attendance:
+    post:
+      operationId: recordRecoveryAttendance
+      summary: Registra l’esito del tentativo prenotato dopo la seduta
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MarkAttendance' }
+      responses:
+        '200': { $ref: '#/components/responses/RecoveryResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso del centro richiesto }
+        '404': { description: Elemento o token non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/recovery-simulator/advance:
+    post:
+      operationId: advanceRecoveryClock
+      summary: Avanza il tempo dei recuperi del centro ed elabora le scadenze
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecoveryClock' }
+      responses:
+        '200': { $ref: '#/components/responses/RecoveryResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso del centro richiesto }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/recovery-simulator/process:
+    post:
+      operationId: processRecoveryEvents
+      summary: Elabora risposte ricevute e scadenze raggiunte
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      responses:
+        '200': { $ref: '#/components/responses/RecoveryResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso del centro richiesto }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/recovery-simulator/realtime:
+    post:
+      operationId: resumeRecoveryClock
+      summary: Ripristina il tempo reale dopo la conclusione dei diritti aperti
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      responses:
+        '200': { $ref: '#/components/responses/RecoveryResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso del centro richiesto }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/daily:
+    get:
+      operationId: readDailyDirectory
+      summary: Anagrafiche, risorse e impegni futuri da verificare
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DailyDirectory' }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso richiesto }
+  /api/v1/daily/patients/{id}:
+    post:
+      operationId: saveDailyPatient
+      summary: Crea o aggiorna il paziente. Versione zero per la creazione
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DailyPatientEdit' }
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso richiesto }
+        '400': { description: Dati non validi }
+        '404': { description: Elemento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/daily/resources/{id}:
+    post:
+      operationId: saveDailyResource
+      summary: Aggiorna una risorsa o censisce una stanza o un macchinario del centro
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DailyResourceEdit' }
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso richiesto }
+        '400': { description: Dati non validi }
+        '404': { description: Elemento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/daily/resources/{id}/blocks:
+    post:
+      operationId: blockDailyResource
+      summary: Registra un intervallo di indisponibilità nel fuso dell’organizzazione
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BlockEdit' }
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso richiesto }
+        '400': { description: Dati non validi }
+        '404': { description: Elemento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/daily/blocks/{id}/revoke:
+    post:
+      operationId: revokeDailyBlock
+      summary: Revoca l’intervallo conservandone lo storico
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso richiesto }
+        '400': { description: Dati non validi }
+        '404': { description: Elemento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/attendance-corrections:
+    get:
+      operationId: readAttendanceCases
+      summary: Storico delle rettifiche e pratiche del centro
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AttendanceCase' } }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso richiesto }
+  /api/v1/participations/{id}/correction:
+    get:
+      operationId: previewAttendanceChange
+      summary: Calcola effetti, prenotazioni interessate e impronta dell’anteprima
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - { in: query, name: status, required: true, schema: { enum: [PRESENT, ABSENT, EXPECTED] } }
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CorrectionPreview' }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso richiesto }
+        '400': { description: Dati non validi }
+        '404': { description: Elemento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+    post:
+      operationId: correctAttendance
+      summary: Convalida l’anteprima corrente e applica la rettifica o apre la pratica
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AttendanceChange' }
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso richiesto }
+        '400': { description: Dati non validi }
+        '404': { description: Elemento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/attendance-corrections/{id}/keep:
+    post:
+      operationId: keepAttendance
+      summary: Chiude la pratica confermando motivatamente l’esito originario
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/KeepAttendance' }
+      responses:
+        '200':
+          description: Operazione completata
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso richiesto }
+        '400': { description: Dati non validi }
+        '404': { description: Elemento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/admin/report:
+    get:
+      operationId: financialReport
+      summary: Posizioni economiche, incassi, rettifiche e totali autorizzati per periodo e paziente
+      description: Estremi inclusivi. Le posizioni sono selezionate per data di competenza o data incasso. Importi e residui sono aggiornati alle rettifiche correnti. Il CSV v1 e la stampa usano questo stesso risultato.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+        - { name: patientId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Riepilogo in EUR nella stessa transazione di lettura
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FinancialReport' }
+        '400': { description: Intervallo non valido }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permesso richiesto }
+        '404': { description: Paziente non disponibile }
+  /api/v1/admin/obligations:
+    post:
+      operationId: priceSubscription
+      summary: Registra esplicitamente importo e condizioni dell’abbonamento nel centro
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FinancialObligation' }
+      responses:
+        '200':
+          description: Identificativo del movimento e numero di scritture logiche
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permesso o CSRF mancanti }
+        '404': { description: Posizione o incasso non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/admin/payments:
+    post:
+      operationId: collectForPosition
+      summary: Registra un incasso positivo entro il residuo della posizione
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FinancialCollection' }
+      responses:
+        '200':
+          description: Identificativo del movimento e numero di scritture logiche
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permesso o CSRF mancanti }
+        '404': { description: Posizione o incasso non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/admin/corrections:
+    post:
+      operationId: correctMovement
+      summary: Rettifica un importo con motivo e versione. Omettere paymentId per correggere il dovuto
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FinancialAdjustment' }
+      responses:
+        '200':
+          description: Identificativo del movimento e numero di scritture logiche
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permesso o CSRF mancanti }
+        '404': { description: Posizione o incasso non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/communications:
+    get:
+      operationId: readCommunicationsDesk
+      summary: Leggi permessi, versioni, comunicazioni e decisioni del centro
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Esito della richiesta nel centro autenticato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommunicationsBoard' }
+        '400': { description: Dati non validi }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permessi insufficienti }
+        '404': { description: Riferimento non disponibile }
+  /api/v1/rules/match-preview:
+    get:
+      operationId: previewMatch
+      summary: Simula la coda corrente per una seduta senza modificare posti o diritti
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: query, name: sessionId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Esito della richiesta nel centro autenticato
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/MatchCandidate' } }
+        '400': { description: Dati non validi }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permessi insufficienti }
+        '404': { description: Riferimento non disponibile }
+  /api/v1/rules/drafts:
+    post:
+      operationId: createRuleDraft
+      summary: Salva i parametri dimostrativi della posturale
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RuleDraft' }
+      responses:
+        '200':
+          description: Esito della richiesta nel centro autenticato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permessi insufficienti }
+        '404': { description: Riferimento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/rules/{id}/simulate:
+    post:
+      operationId: simulateRuleVersion
+      summary: Simula una versione sulla consegna e sul caso indicati
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RuleScenario' }
+      responses:
+        '200':
+          description: Esito della richiesta nel centro autenticato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RulePreview' }
+        '400': { description: Dati non validi }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permessi insufficienti }
+        '404': { description: Riferimento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/rules/{id}/publish:
+    post:
+      operationId: publishRuleVersion
+      summary: Pubblica una bozza per la decorrenza indicata
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      responses:
+        '200':
+          description: Esito della richiesta nel centro autenticato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permessi insufficienti }
+        '404': { description: Riferimento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/communications/permissions:
+    post:
+      operationId: setChannelPermission
+      summary: Registra autorizzazione o revoca per destinatario, paziente e canale
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContactPermission' }
+      responses:
+        '200':
+          description: Esito della richiesta nel centro autenticato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permessi insufficienti }
+        '404': { description: Riferimento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/communications/inbox:
+    post:
+      operationId: acquireSimulatedReply
+      summary: Acquisisci un evento simulato con deduplicazione e associazione per riferimento e mittente
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IncomingMessage' }
+      responses:
+        '200':
+          description: Esito della richiesta nel centro autenticato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permessi insufficienti }
+        '404': { description: Riferimento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/communications/inbox/{id}/review:
+    post:
+      operationId: reviewSimulatedReply
+      summary: Verifica la proposta o archivia una risposta incerta con motivazione
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InboxReview' }
+      responses:
+        '200':
+          description: Esito della richiesta nel centro autenticato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permessi insufficienti }
+        '404': { description: Riferimento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/communications/{id}/phone-delivery:
+    post:
+      operationId: confirmPhoneDelivery
+      summary: Conferma comunicazione assistita su canale autorizzato
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      responses:
+        '200':
+          description: Esito della richiesta nel centro autenticato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permessi insufficienti }
+        '404': { description: Riferimento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/communications/{id}/phone-response:
+    post:
+      operationId: recordPhoneResponse
+      summary: Registra la risposta telefonica con gli stessi controlli della proposta
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PhoneReply' }
+      responses:
+        '200':
+          description: Esito della richiesta nel centro autenticato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: Dati non validi }
+        '401': { description: Autenticazione richiesta }
+        '403': { description: Permessi insufficienti }
+        '404': { description: Riferimento non disponibile }
+        '409': { $ref: '#/components/responses/Conflict' }
 components:
   parameters:
     AppointmentId: { in: path, name: id, required: true, schema: { type: string, format: uuid } }
@@ -146,8 +1103,13 @@ components:
     IfMatch: { in: header, name: If-Match, required: true, schema: { type: string }, example: '"1"' }
     Csrf: { in: header, name: X-CSRF-TOKEN, required: true, schema: { type: string }, description: Token restituito dalla sessione autenticata. }
   responses:
+    RecoveryResult:
+      description: Comando del simulatore completato. Il matching restituisce affected uguale a zero se il posto non viene assegnato.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/GroupResult' }
     Recorded:
-      description: Esito del comando, riprodotto anche per un retry identico
+      description: Esito del comando riprodotto al retry. Per una visita individuale id identifica appuntamento, erogazione e corrispettivo. L’incasso restituisce anche paymentId.
       headers:
         ETag: { schema: { type: string }, description: Versione tra virgolette }
       content:
@@ -158,9 +1120,10 @@ components:
             properties:
               id: { $ref: '#/components/schemas/Id' }
               version: { type: integer, minimum: 1 }
-              status: { enum: [BOOKED, CANCELLED] }
+              status: { enum: [BOOKED, CANCELLED, PERFORMED] }
+              paymentId: { $ref: '#/components/schemas/Id' }
     Conflict:
-      description: Sovrapposizione, indisponibilità, trasferimento incompatibile o chiave già utilizzata con dati diversi
+      description: Conflitto di agenda, stato incompatibile, saldo già registrato o chiave riutilizzata con dati diversi
       content:
         application/problem+json:
           schema:
@@ -170,6 +1133,277 @@ components:
               status: { const: 409 }
               detail: { type: string }
   schemas:
+    RuleDraft:
+      type: object
+      additionalProperties: false
+      required: [effectiveFrom, capacityLimit, responseMinutes, reason]
+      properties:
+        effectiveFrom: { type: string, format: date }
+        capacityLimit: { type: integer, minimum: 1, maximum: 2147483647 }
+        responseMinutes: { type: integer, minimum: 1, maximum: 2147483647 }
+        quietFrom: { type: [string, 'null'] }
+        quietUntil: { type: [string, 'null'] }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    PublishedRule:
+      type: object
+      required: [id, version, effectiveFrom, capacityLimit, responseMinutes, quietFrom, quietUntil, reason, actor, publishedBy, publishedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
+        effectiveFrom: { type: string, format: date }
+        capacityLimit: { type: integer, minimum: 1, maximum: 2147483647 }
+        responseMinutes: { type: integer, minimum: 1, maximum: 2147483647 }
+        quietFrom: { type: [string, 'null'] }
+        quietUntil: { type: [string, 'null'] }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+        actor: { type: string }
+        publishedBy: { type: [string, 'null'] }
+        publishedAt: { type: [string, 'null'], format: date-time }
+    RuleScenario:
+      type: object
+      required: [deliveredAt, startsAt, expiresAt, groupCapacity]
+      properties:
+        deliveredAt: { type: string, format: date-time }
+        startsAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        groupCapacity: { type: integer, minimum: 1, maximum: 2147483647 }
+    RuleTiming:
+      type: object
+      required: [clockStartsAt, deadline, limit]
+      properties:
+        clockStartsAt: { type: string, format: date-time }
+        deadline: { type: string, format: date-time }
+        limit: { type: string }
+    RulePreview:
+      type: object
+      required: [version, capacity, timing]
+      properties:
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
+        capacity: { type: integer, minimum: 1, maximum: 2147483647 }
+        timing: { $ref: '#/components/schemas/RuleTiming' }
+    MatchCandidate:
+      type: object
+      required: [rightId, patientId, subscriptionId, patient, priorityAt, seatNo, policyId, version, responseMinutes, reason]
+      properties:
+        rightId: { $ref: '#/components/schemas/Id' }
+        patientId: { $ref: '#/components/schemas/Id' }
+        subscriptionId: { $ref: '#/components/schemas/Id' }
+        patient: { type: string }
+        priorityAt: { type: string, format: date-time }
+        seatNo: { type: [integer, 'null'] }
+        policyId: { $ref: '#/components/schemas/OptionalId' }
+        version: { type: [integer, 'null'] }
+        responseMinutes: { type: [integer, 'null'] }
+        reason: { type: string }
+    ContactPermission:
+      type: object
+      required: [patientId, channel, version, recipient, allowed, evidence]
+      properties:
+        patientId: { $ref: '#/components/schemas/Id' }
+        channel: { enum: [SIMULATOR, PHONE] }
+        version: { type: integer }
+        recipient: { type: string, minLength: 1, maxLength: 100 }
+        allowed: { type: boolean }
+        evidence: { type: string, minLength: 1, maxLength: 300 }
+    PermissionRecord:
+      type: object
+      required: [patientId, channel, version, recipient, allowed, evidence, actor, recordedAt]
+      properties:
+        patientId: { $ref: '#/components/schemas/Id' }
+        channel: { enum: [SIMULATOR, PHONE] }
+        version: { type: integer }
+        recipient: { type: string, minLength: 1, maxLength: 100 }
+        allowed: { type: boolean }
+        evidence: { type: string, minLength: 1, maxLength: 300 }
+        actor: { type: string }
+        recordedAt: { type: string, format: date-time }
+    IncomingMessage:
+      type: object
+      required: [eventId, recipient, decision]
+      properties:
+        eventId: { $ref: '#/components/schemas/Id' }
+        recipient: { type: string, minLength: 1, maxLength: 100 }
+        token: { type: [string, 'null'], maxLength: 160 }
+        decision: { enum: [ACCEPT, DECLINE] }
+    InboxReview:
+      type: object
+      required: [reason]
+      properties:
+        offerId: { $ref: '#/components/schemas/OptionalId' }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    PhoneReply:
+      type: object
+      required: [decision]
+      properties:
+        decision: { enum: [ACCEPT, DECLINE] }
+    InboxItem:
+      type: object
+      required: [id, recipient, token, decision, receivedAt, state, offerId, reason, handledBy, handledAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        recipient: { type: string, minLength: 1, maxLength: 100 }
+        token: { type: [string, 'null'], maxLength: 160 }
+        decision: { enum: [ACCEPT, DECLINE] }
+        receivedAt: { type: string, format: date-time }
+        state: { type: string }
+        offerId: { $ref: '#/components/schemas/OptionalId' }
+        reason: { type: [string, 'null'] }
+        handledBy: { type: [string, 'null'] }
+        handledAt: { type: [string, 'null'], format: date-time }
+    ContactEvent:
+      type: object
+      required: [id, offerId, channel, recipient, event, occurredAt, actor]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        offerId: { $ref: '#/components/schemas/Id' }
+        channel: { enum: [SIMULATOR, PHONE] }
+        recipient: { type: string, minLength: 1, maxLength: 100 }
+        event: { enum: [DELIVERED, FAILED, UNKNOWN, ACCEPT, DECLINE] }
+        occurredAt: { type: string, format: date-time }
+        actor: { type: string }
+    OutboundProposal:
+      type: object
+      required: [id, rightId, patientId, patient, groupName, startsAt, state, delivery, reply, token, version, responseMinutes, deadline]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        rightId: { $ref: '#/components/schemas/Id' }
+        patientId: { $ref: '#/components/schemas/Id' }
+        patient: { type: string }
+        groupName: { type: string }
+        startsAt: { type: string, format: date-time }
+        state: { type: string }
+        delivery: { type: string }
+        reply: { type: [string, 'null'] }
+        token: { $ref: '#/components/schemas/Id' }
+        version: { type: [integer, 'null'] }
+        responseMinutes: { type: integer, minimum: 1, maximum: 2147483647 }
+        deadline: { type: [string, 'null'], format: date-time }
+    MatchDecision:
+      type: object
+      required: [runId, rightId, originId, sessionId, offerId, patient, groupName, startsAt, priorityAt, evaluatedAt, version, reason]
+      properties:
+        runId: { $ref: '#/components/schemas/Id' }
+        rightId: { $ref: '#/components/schemas/Id' }
+        originId: { $ref: '#/components/schemas/Id' }
+        sessionId: { $ref: '#/components/schemas/Id' }
+        offerId: { $ref: '#/components/schemas/OptionalId' }
+        patient: { type: string }
+        groupName: { type: string }
+        startsAt: { type: string, format: date-time }
+        priorityAt: { type: string, format: date-time }
+        evaluatedAt: { type: string, format: date-time }
+        version: { type: [integer, 'null'] }
+        reason: { type: string }
+    CommunicationsBoard:
+      type: object
+      required: [now, timezone, policies, patients, permissions, messages, events, inbox, decisions]
+      properties:
+        now: { type: string, format: date-time }
+        timezone: { type: string }
+        policies: { type: array, items: { $ref: '#/components/schemas/PublishedRule' } }
+        patients: { type: array, items: { $ref: '#/components/schemas/FinancialPatient' } }
+        permissions: { type: array, items: { $ref: '#/components/schemas/PermissionRecord' } }
+        messages: { type: array, items: { $ref: '#/components/schemas/OutboundProposal' } }
+        events: { type: array, items: { $ref: '#/components/schemas/ContactEvent' } }
+        inbox: { type: array, items: { $ref: '#/components/schemas/InboxItem' } }
+        decisions: { type: array, items: { $ref: '#/components/schemas/MatchDecision' } }
+    FinancialObligation:
+      type: object
+      required: [subscriptionId, amount, terms]
+      properties:
+        subscriptionId: { $ref: '#/components/schemas/Id' }
+        amount: { $ref: '#/components/schemas/EuroAmount' }
+        terms: { type: string, minLength: 1, maxLength: 300 }
+        dueOn: { type: [string, 'null'], format: date }
+    FinancialCollection:
+      type: object
+      required: [kind, id, version, amount, paidOn, method]
+      properties:
+        kind: { enum: [VISIT, SUBSCRIPTION] }
+        id: { $ref: '#/components/schemas/Id' }
+        version: { type: integer, minimum: 0 }
+        amount: { $ref: '#/components/schemas/EuroAmount' }
+        paidOn: { type: string, format: date }
+        method: { type: string, minLength: 1, maxLength: 80 }
+    FinancialAdjustment:
+      type: object
+      required: [kind, id, version, amount, reason]
+      properties:
+        kind: { enum: [VISIT, SUBSCRIPTION] }
+        id: { $ref: '#/components/schemas/Id' }
+        version: { type: integer, minimum: 0 }
+        paymentId: { $ref: '#/components/schemas/OptionalId' }
+        amount: { $ref: '#/components/schemas/EuroAmount' }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    FinancialPatient:
+      type: object
+      required: [id, name]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+    FinancialPosition:
+      type: object
+      required: [id, kind, patientId, patient, label, periodOn, originalDue, amountDue, paid, remaining, terms, dueOn, version]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        kind: { enum: [VISIT, SUBSCRIPTION] }
+        patientId: { $ref: '#/components/schemas/Id' }
+        patient: { type: string }
+        label: { type: string }
+        periodOn: { type: string, format: date }
+        originalDue: { type: [string, 'null'] }
+        amountDue: { type: [string, 'null'] }
+        paid: { type: string }
+        remaining: { type: [string, 'null'] }
+        terms: { type: [string, 'null'] }
+        dueOn: { type: [string, 'null'], format: date }
+        version: { type: integer, minimum: 0 }
+    FinancialReceipt:
+      type: object
+      required: [id, kind, positionId, originalAmount, amount, paidOn, method]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        kind: { enum: [VISIT, SUBSCRIPTION] }
+        positionId: { $ref: '#/components/schemas/Id' }
+        originalAmount: { type: string }
+        amount: { type: string }
+        paidOn: { type: string, format: date }
+        method: { type: string }
+    FinancialCorrection:
+      type: object
+      required: [id, kind, positionId, paymentId, previousAmount, newAmount, actor, reason, recordedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        kind: { enum: [VISIT, SUBSCRIPTION] }
+        positionId: { $ref: '#/components/schemas/Id' }
+        paymentId: { $ref: '#/components/schemas/OptionalId' }
+        previousAmount: { type: string }
+        newAmount: { type: string }
+        actor: { type: string }
+        reason: { type: string }
+        recordedAt: { type: string, format: date-time }
+    FinancialTotals:
+      type: object
+      required: [due, collected, outstanding]
+      properties:
+        due: { type: string }
+        collected: { type: string }
+        outstanding: { type: string }
+    FinancialReport:
+      type: object
+      required: [organizationId, organization, timezone, from, to, patientId, patients, positions, payments, corrections, totals]
+      properties:
+        organizationId: { $ref: '#/components/schemas/Id' }
+        organization: { type: string }
+        timezone: { type: string }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        patientId: { $ref: '#/components/schemas/OptionalId' }
+        patients: { type: array, items: { $ref: '#/components/schemas/FinancialPatient' } }
+        positions: { type: array, items: { $ref: '#/components/schemas/FinancialPosition' } }
+        payments: { type: array, items: { $ref: '#/components/schemas/FinancialReceipt' } }
+        corrections: { type: array, items: { $ref: '#/components/schemas/FinancialCorrection' } }
+        totals: { $ref: '#/components/schemas/FinancialTotals' }
     Id: { type: string, format: uuid }
     OptionalId: { type: [string, 'null'], format: uuid }
     Booking:
@@ -192,9 +1426,32 @@ components:
       allOf:
         - { $ref: '#/components/schemas/Booking' }
         - { $ref: '#/components/schemas/Cancellation' }
+    EuroAmount:
+      type: string
+      pattern: '^[0-9]{1,9}(\.[0-9]{1,2})?$'
+      example: '65.50'
+    Performance:
+      type: object
+      required: [performedAt, therapistId, actualMinutes, amountDue]
+      properties:
+        performedAt: { type: string, example: '2026-09-29T09:05', description: Inizio effettivo al minuto nel fuso dell’organizzazione. La visita deve essere terminata. }
+        therapistId: { $ref: '#/components/schemas/Id' }
+        actualMinutes: { type: integer, minimum: 1, maximum: 1440 }
+        amountDue: { $ref: '#/components/schemas/EuroAmount' }
+    Payment:
+      type: object
+      required: [chargeId, amount, currency, paidOn, method]
+      properties:
+        chargeId: { type: string, format: uuid, description: Corrisponde all’id della visita svolta. If-Match contiene la sua versione corrente. }
+        amount:
+          allOf: [{ $ref: '#/components/schemas/EuroAmount' }]
+          description: Importo positivo uguale al residuo corrente della visita.
+        currency: { const: EUR }
+        paidOn: { type: string, format: date, description: Data effettiva dell’incasso fino al giorno corrente nel fuso dell’organizzazione. }
+        method: { type: string, minLength: 1, maxLength: 80 }
     Entry:
       type: object
-      required: [id, patientId, serviceId, therapistId, roomId, machineId, startsAt, endsAt, place, status, version]
+      required: [id, patientId, serviceId, therapistId, roomId, machineId, startsAt, endsAt, place, status, version, performedAt, performedTherapistId, actualMinutes, amountDue, paymentId, amountPaid, paidOn, paymentMethod, remaining]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         patientId: { $ref: '#/components/schemas/Id' }
@@ -205,11 +1462,640 @@ components:
         startsAt: { type: string, format: date-time }
         endsAt: { type: string, format: date-time }
         place: { type: string }
-        status: { enum: [BOOKED, CANCELLED] }
+        status: { enum: [BOOKED, CANCELLED, PERFORMED] }
         version: { type: integer, minimum: 1 }
+        performedAt: { type: [string, 'null'], format: date-time }
+        performedTherapistId: { $ref: '#/components/schemas/OptionalId' }
+        actualMinutes: { type: [integer, 'null'], minimum: 1, maximum: 1440 }
+        amountDue: { type: [string, 'null'], description: Corrispettivo in euro con due decimali. Nullo prima dell’erogazione. }
+        paymentId: { $ref: '#/components/schemas/OptionalId' }
+        amountPaid: { type: [string, 'null'], description: Importo in euro con due decimali. Nullo fino alla registrazione dell’incasso. }
+        paidOn: { type: [string, 'null'], format: date }
+        paymentMethod: { type: [string, 'null'] }
+        remaining: { type: [string, 'null'], description: Residuo in euro dopo incassi e rettifiche. }
+    RecoveryAvailability:
+      type: object
+      description: Gli estremi sono inclusivi. Le date di prima disponibilità e fine indisponibilità richiedono la rispettiva qualifica. I campi omessi nel comando di aggiornamento vengono azzerati.
+      properties:
+        availableFrom: { type: [string, 'null'], format: date }
+        quality: { enum: [CERTAIN, ESTIMATED, null] }
+        unavailableFrom: { type: [string, 'null'], format: date }
+        unavailableThrough: { type: [string, 'null'], format: date }
+        endQuality: { enum: [CERTAIN, ESTIMATED, null] }
+    PersonalAbsence:
+      allOf:
+        - { $ref: '#/components/schemas/RecoveryAvailability' }
+        - type: object
+          required: [communicatedAt]
+          properties:
+            communicatedAt: { type: string, format: date-time }
+    RecoveryMatch:
+      type: object
+      description: La versione fissata sul diritto determina i minuti. Solo i diritti precedenti richiedono un valore esplicito per la prova.
+      required: [sessionId]
+      properties:
+        sessionId: { $ref: '#/components/schemas/Id' }
+        responseMinutes: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
+    SimulatedDelivery:
+      type: object
+      required: [outcome]
+      properties:
+        outcome: { enum: [DELIVERED, FAILED, UNKNOWN] }
+    SimulatedReply:
+      type: object
+      description: Con defer il simulatore acquisisce subito la risposta e ne rinvia l’elaborazione.
+      required: [token, decision]
+      properties:
+        token: { $ref: '#/components/schemas/Id' }
+        decision: { enum: [ACCEPT, DECLINE] }
+        defer: { type: boolean }
+    RecoveryClock:
+      type: object
+      required: [to]
+      properties:
+        to: { type: string, format: date-time }
+    RecoveryRight:
+      type: object
+      required: [id, originId, subscriptionId, patient, groupName, sessionDate, communicatedAt, recordedAt, priorityAt, expiresAt, reentryAt, availableFrom, availabilityQuality, unavailableFrom, unavailableThrough, endQuality, state, reason, policyVersion]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        originId: { $ref: '#/components/schemas/Id' }
+        subscriptionId: { $ref: '#/components/schemas/Id' }
+        patient: { type: string }
+        groupName: { type: string }
+        sessionDate: { type: string, format: date }
+        communicatedAt: { type: string, format: date-time }
+        recordedAt: { type: string, format: date-time }
+        priorityAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        reentryAt: { type: [string, 'null'], format: date-time }
+        availableFrom: { type: [string, 'null'], format: date }
+        availabilityQuality: { enum: [CERTAIN, ESTIMATED, null] }
+        unavailableFrom: { type: [string, 'null'], format: date }
+        unavailableThrough: { type: [string, 'null'], format: date }
+        endQuality: { enum: [CERTAIN, ESTIMATED, null] }
+        state: { enum: [WAITING, OFFERED, BOOKED, TO_RECONCILE, SATISFIED, FORFEITED, WITHDRAWN] }
+        reason: { enum: [NO_RESPONSE, SUBSCRIPTION_END, LAST_RECOVERY_MISSED, null] }
+        policyVersion: { type: [integer, 'null'] }
+    RecoveryOffer:
+      type: object
+      required: [id, rightId, sessionId, previousId, sequenceNo, groupName, startsAt, endsAt, responseMinutes, state, delivery, deliveredAt, deadline, replyToken, reply, receivedAt, attempt, participationStatus, policyVersion, deliveryChannel]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        rightId: { $ref: '#/components/schemas/Id' }
+        sessionId: { $ref: '#/components/schemas/Id' }
+        previousId: { $ref: '#/components/schemas/OptionalId' }
+        sequenceNo: { type: integer, minimum: 1 }
+        groupName: { type: string }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        responseMinutes: { type: integer, minimum: 1 }
+        state: { enum: [OPEN, ACCEPTED, DECLINED, NO_RESPONSE_TIMEOUT, SESSION_STARTED, SUBSCRIPTION_END, INCOMPATIBLE, CENTER_CANCELLED] }
+        delivery: { enum: [PENDING, DELIVERED, UNKNOWN, FAILED] }
+        deliveredAt: { type: [string, 'null'], format: date-time }
+        deadline: { type: [string, 'null'], format: date-time }
+        replyToken: { $ref: '#/components/schemas/Id' }
+        reply: { enum: [ACCEPT, DECLINE, null] }
+        receivedAt: { type: [string, 'null'], format: date-time }
+        attempt: { enum: [1, 2, null] }
+        participationStatus: { enum: [HELD, EXPECTED, PRESENT, ABSENT, RELEASED] }
+        policyVersion: { type: [integer, 'null'] }
+        deliveryChannel: { enum: [SIMULATOR, PHONE, null] }
+    RecoveryBoard:
+      type: object
+      required: [now, simulated, rights, offers]
+      properties:
+        now: { type: string, format: date-time }
+        simulated: { type: boolean }
+        rights: { type: array, items: { $ref: '#/components/schemas/RecoveryRight' } }
+        offers: { type: array, items: { $ref: '#/components/schemas/RecoveryOffer' } }
+    GroupResult:
+      type: object
+      required:
+      - id
+      - affected
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        affected:
+          type: integer
+          minimum: 0
+          description: Numero di righe interessate. Un retry con la stessa chiave riproduce il primo esito.
+    WeeklySlot:
+      type: object
+      required:
+      - weekday
+      - starts
+      properties:
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: Giorno ISO da lunedì a domenica.
+        starts:
+          type: string
+          example: '17:00'
+    CreateGroup:
+      type: object
+      required:
+      - name
+      - therapistId
+      - roomId
+      - durationMinutes
+      - capacity
+      - slots
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        therapistId:
+          $ref: '#/components/schemas/Id'
+        roomId:
+          $ref: '#/components/schemas/Id'
+        durationMinutes:
+          type: integer
+          minimum: 1
+        capacity:
+          type: integer
+          minimum: 1
+        slots:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/WeeklySlot'
+    GenerateGroupMonth:
+      type: object
+      required:
+      - month
+      properties:
+        month:
+          type: string
+          pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+          example: 2026-11
+    SubscribeGroup:
+      type: object
+      required:
+      - scheduleId
+      - patientId
+      - registeredOn
+      properties:
+        scheduleId:
+          $ref: '#/components/schemas/Id'
+        patientId:
+          $ref: '#/components/schemas/Id'
+        registeredOn:
+          type: string
+          format: date
+    EnrollGroup:
+      type: object
+      required:
+      - subscriptionId
+      properties:
+        subscriptionId:
+          $ref: '#/components/schemas/Id'
+    MarkAttendance:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          enum:
+          - PRESENT
+          - ABSENT
+    DailyPatientEdit:
+      type: object
+      required: [version, name, active]
+      properties:
+        version: { type: integer, minimum: 0 }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        phone: { type: [string, 'null'] }
+        homeLocation: { type: [string, 'null'] }
+        active: { type: boolean }
+        availableFrom: { type: [string, 'null'], format: date }
+        availabilityQuality: { enum: [CERTAIN, ESTIMATED, null] }
+        unavailableFrom: { type: [string, 'null'], format: date }
+        unavailableThrough: { type: [string, 'null'], format: date }
+        endQuality: { enum: [CERTAIN, ESTIMATED, null] }
+    DailyPatient:
+      type: object
+      required: [id, version, name, phone, homeLocation, active, availableFrom, availabilityQuality, unavailableFrom, unavailableThrough, endQuality]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        version: { type: integer, minimum: 0 }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        phone: { type: [string, 'null'] }
+        homeLocation: { type: [string, 'null'] }
+        active: { type: boolean }
+        availableFrom: { type: [string, 'null'], format: date }
+        availabilityQuality: { enum: [CERTAIN, ESTIMATED, null] }
+        unavailableFrom: { type: [string, 'null'], format: date }
+        unavailableThrough: { type: [string, 'null'], format: date }
+        endQuality: { enum: [CERTAIN, ESTIMATED, null] }
+    DailyResourceEdit:
+      type: object
+      required: [version, name, kind, opensAt, closesAt, active]
+      properties:
+        version: { type: integer, minimum: 0 }
+        name: { type: string }
+        kind: { enum: [THERAPIST, ROOM, MACHINE] }
+        opensAt: { type: string, example: '09:00' }
+        closesAt: { type: string, example: '09:00' }
+        capacity: { type: [integer, 'null'], minimum: 1 }
+        active: { type: boolean }
+    DailyResource:
+      type: object
+      required: [id, version, name, kind, opensAt, closesAt, capacity, active]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        version: { type: integer, minimum: 0 }
+        name: { type: string }
+        kind: { enum: [THERAPIST, ROOM, MACHINE] }
+        opensAt: { type: string, example: '09:00' }
+        closesAt: { type: string, example: '09:00' }
+        capacity: { type: [integer, 'null'], minimum: 1 }
+        active: { type: boolean }
+    BlockEdit:
+      type: object
+      required: [version, start, end, reason]
+      properties:
+        version: { type: integer, minimum: 0 }
+        start: { type: string, example: '2027-02-10T13:30' }
+        end: { type: string, example: '2027-02-10T13:30' }
+        reason: { type: string, minLength: 1, maxLength: 250 }
+    ResourceBlock:
+      type: object
+      required: [id, resourceId, startsAt, endsAt, reason]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        resourceId: { $ref: '#/components/schemas/Id' }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        reason: { type: string, minLength: 1, maxLength: 250 }
+    DailyImpact:
+      type: object
+      required: [subjectId, eventId, label, startsAt, kind]
+      properties:
+        subjectId: { $ref: '#/components/schemas/Id' }
+        eventId: { $ref: '#/components/schemas/Id' }
+        label: { type: string }
+        startsAt: { type: string, format: date-time }
+        kind: { type: string }
+    DailyDirectory:
+      type: object
+      required: [timezone, patients, resources, blocks, impacts]
+      properties:
+        timezone: { type: string }
+        patients: { type: array, items: { $ref: '#/components/schemas/DailyPatient' } }
+        resources: { type: array, items: { $ref: '#/components/schemas/DailyResource' } }
+        blocks: { type: array, items: { $ref: '#/components/schemas/ResourceBlock' } }
+        impacts: { type: array, items: { $ref: '#/components/schemas/DailyImpact' } }
+    AttendanceCase:
+      type: object
+      required: [id, participationId, patient, groupName, sessionDate, beforeStatus, requestedStatus, state, actor, reason, createdAt, closedBy, resolution, effect]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        participationId: { $ref: '#/components/schemas/Id' }
+        patient: { type: string }
+        groupName: { type: string }
+        sessionDate: { type: string, format: date }
+        beforeStatus: { enum: [PRESENT, ABSENT, EXPECTED] }
+        requestedStatus: { enum: [PRESENT, ABSENT, EXPECTED] }
+        state: { enum: [APPLIED, REVIEW, KEPT] }
+        actor: { type: string }
+        reason: { type: string, minLength: 1, maxLength: 250 }
+        createdAt: { type: string, format: date-time }
+        closedBy: { type: [string, 'null'] }
+        resolution: { type: [string, 'null'] }
+        effect: { type: string }
+    CorrectionImpactOffer:
+      type: object
+      required: [id, sequenceNo, groupName, startsAt, state, participationStatus]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        sequenceNo: { type: integer, minimum: 0 }
+        groupName: { type: string }
+        startsAt: { type: string, format: date-time }
+        state: { type: string }
+        participationStatus: { type: string }
+    CorrectionConflict:
+      type: object
+      required: [eventId, label, startsAt]
+      properties:
+        eventId: { $ref: '#/components/schemas/Id' }
+        label: { type: string }
+        startsAt: { type: string, format: date-time }
+    CorrectionPreview:
+      type: object
+      required: [token, caseId, beforeStatus, requestedStatus, rightId, rightState, offers, conflicts, action, effect]
+      properties:
+        token: { $ref: '#/components/schemas/Id' }
+        caseId: { $ref: '#/components/schemas/OptionalId' }
+        beforeStatus: { enum: [PRESENT, ABSENT, EXPECTED] }
+        requestedStatus: { enum: [PRESENT, ABSENT, EXPECTED] }
+        rightId: { $ref: '#/components/schemas/OptionalId' }
+        rightState: { type: [string, 'null'] }
+        offers: { type: array, items: { $ref: '#/components/schemas/CorrectionImpactOffer' } }
+        conflicts: { type: array, items: { $ref: '#/components/schemas/CorrectionConflict' } }
+        action: { enum: [APPLY, REVIEW] }
+        effect: { type: string }
+    AttendanceChange:
+      type: object
+      required: [status, reason, preview]
+      properties:
+        status: { enum: [PRESENT, ABSENT, EXPECTED] }
+        reason: { type: string, minLength: 1, maxLength: 250 }
+        preview: { $ref: '#/components/schemas/Id' }
+    KeepAttendance:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 250 }
+    GroupPatient:
+      type: object
+      required:
+      - id
+      - name
+      - active
+      properties:
+        active: { type: boolean }
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+    GroupResource:
+      type: object
+      required:
+      - id
+      - name
+      - kind
+      - capacity
+      - active
+      properties:
+        active: { type: boolean }
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        kind:
+          enum:
+          - THERAPIST
+          - ROOM
+        capacity:
+          type:
+          - integer
+          - 'null'
+    GroupSchedule:
+      type: object
+      required:
+      - id
+      - name
+      - therapistId
+      - roomId
+      - durationMinutes
+      - capacity
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        therapistId:
+          $ref: '#/components/schemas/Id'
+        roomId:
+          $ref: '#/components/schemas/Id'
+        durationMinutes:
+          type: integer
+        capacity:
+          type: integer
+    GroupSlot:
+      type: object
+      required:
+      - scheduleId
+      - weekday
+      - starts
+      properties:
+        scheduleId:
+          $ref: '#/components/schemas/Id'
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: Giorno ISO da lunedì a domenica.
+        starts:
+          type: string
+          example: '17:00'
+    GroupSession:
+      type: object
+      required:
+      - id
+      - scheduleId
+      - sessionDate
+      - starts
+      - startsAt
+      - endsAt
+      - capacity
+      - occupied
+      - present
+      - absent
+      - cancelled
+      - policyVersion
+      properties:
+        cancelled: { type: boolean }
+        policyVersion: { type: [integer, 'null'] }
+        id:
+          $ref: '#/components/schemas/Id'
+        scheduleId:
+          $ref: '#/components/schemas/Id'
+        sessionDate:
+          type: string
+          format: date
+        starts:
+          type: string
+        startsAt: { type: string, format: date-time }
+        endsAt:
+          type: string
+          format: date-time
+        capacity:
+          type: integer
+        occupied:
+          type: integer
+        present:
+          type: integer
+        absent:
+          type: integer
+    GroupSubscription:
+      type: object
+      required:
+      - id
+      - scheduleId
+      - patientId
+      - registeredOn
+      - monthStart
+      - monthEnd
+      - enrolled
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        scheduleId:
+          $ref: '#/components/schemas/Id'
+        patientId:
+          $ref: '#/components/schemas/Id'
+        registeredOn:
+          type: string
+          format: date
+        monthStart:
+          type: string
+          format: date
+        monthEnd:
+          type: string
+          format: date
+        enrolled:
+          type: boolean
+    GroupParticipant:
+      type: object
+      required:
+      - id
+      - sessionId
+      - patientId
+      - subscriptionId
+      - recoveryOfferId
+      - personalAbsence
+      - status
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        sessionId:
+          $ref: '#/components/schemas/Id'
+        patientId:
+          $ref: '#/components/schemas/Id'
+        subscriptionId:
+          $ref: '#/components/schemas/Id'
+        recoveryOfferId: { $ref: '#/components/schemas/OptionalId' }
+        personalAbsence: { type: boolean }
+        status:
+          enum:
+          - HELD
+          - EXPECTED
+          - PRESENT
+          - ABSENT
+    AdditionalSession:
+      type: object
+      required: [id, originSessionId, state, cancelledAt, cancelledBy, reason]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        originSessionId: { $ref: '#/components/schemas/Id' }
+        state: { const: UNPLANNED }
+        cancelledAt: { type: string, format: date-time }
+        cancelledBy: { type: string }
+        reason: { type: [string, 'null'] }
+    CancellationParticipant:
+      type: object
+      required: [additionalId, participationId, patientId, patientName, subscriptionId, category, participationStatus, seatNo, rightId, rightState, offerId, offerState, delivery, attempt]
+      properties:
+        additionalId: { $ref: '#/components/schemas/Id' }
+        participationId: { $ref: '#/components/schemas/Id' }
+        patientId: { $ref: '#/components/schemas/Id' }
+        patientName: { type: string }
+        subscriptionId: { $ref: '#/components/schemas/Id' }
+        category: { enum: [ORDINARY_EXPECTED, ORDINARY_ABSENT, RECOVERY_GUEST] }
+        participationStatus: { enum: [EXPECTED, ABSENT, HELD] }
+        seatNo: { type: integer, minimum: 1 }
+        rightId: { $ref: '#/components/schemas/OptionalId' }
+        rightState: { type: [string, 'null'] }
+        offerId: { $ref: '#/components/schemas/OptionalId' }
+        offerState: { type: [string, 'null'] }
+        delivery: { type: [string, 'null'] }
+        attempt: { enum: [1, 2, null] }
+    GroupMonth:
+      type: object
+      required:
+      - month
+      - today
+      - timezone
+      - patients
+      - resources
+      - schedules
+      - slots
+      - sessions
+      - subscriptions
+      - participants
+      - additionalSessions
+      - cancellationParticipants
+      properties:
+        additionalSessions:
+          type: array
+          description: Aggiuntive riferite a sedute originarie del mese richiesto
+          items: { $ref: '#/components/schemas/AdditionalSession' }
+        cancellationParticipants:
+          type: array
+          items: { $ref: '#/components/schemas/CancellationParticipant' }
+        month:
+          type: string
+          pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+          example: 2026-11
+        today:
+          type: string
+          format: date
+        timezone:
+          type: string
+        patients:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupPatient'
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupResource'
+        schedules:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupSchedule'
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupSlot'
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupSession'
+        subscriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupSubscription'
+        participants:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupParticipant'
+    AgendaGroupEntry:
+      type: object
+      required:
+      - id
+      - name
+      - therapist
+      - room
+      - startsAt
+      - endsAt
+      - cancelled
+      properties:
+        cancelled: { type: boolean }
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        therapist:
+          type: string
+        room:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
     Day:
       type: object
-      required: [date, timezone, patients, resources, services, appointments]
+      required: [date, timezone, patients, resources, services, appointments, groupSessions]
       properties:
         date: { type: string, format: date }
         timezone: { type: string }
@@ -217,20 +2103,22 @@ components:
           type: array
           items:
             type: object
-            required: [id, name, homeLocation]
+            required: [id, name, homeLocation, active]
             properties:
               id: { $ref: '#/components/schemas/Id' }
               name: { type: string }
+              active: { type: boolean }
               homeLocation: { type: [string, 'null'] }
         resources:
           type: array
           items:
             type: object
-            required: [id, name, kind, opensAt, closesAt]
+            required: [id, name, kind, opensAt, closesAt, active]
             properties:
               id: { $ref: '#/components/schemas/Id' }
               name: { type: string }
               kind: { enum: [THERAPIST, ROOM, MACHINE] }
+              active: { type: boolean }
               opensAt: { type: string }
               closesAt: { type: string }
         services:
@@ -245,6 +2133,9 @@ components:
               durationMinutes: { type: integer, minimum: 1 }
               needsRoom: { type: boolean }
               needsMachine: { type: boolean }
+        groupSessions:
+          type: array
+          items: { $ref: '#/components/schemas/AgendaGroupEntry' }
         appointments:
           type: array
           items: { $ref: '#/components/schemas/Entry' }

@@ -1,6 +1,8 @@
 package it.riabilapp.identity.internal;
 
 import it.riabilapp.identity.IdentityPort;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.context.annotation.Bean;
@@ -21,8 +23,15 @@ class DemoAccess implements IdentityPort {
     @Bean
     UserDetailsService demoUsers() {
         return new InMemoryUserDetailsManager(memberships.keySet().stream()
-                .map(subject -> User.withUsername(subject).password("{noop}demo")
-                        .authorities("ROLE_DEMO", "schedule.read", "schedule.book", "schedule.reschedule", "schedule.cancel").build())
+                .map(subject -> {
+                    var permissions = new ArrayList<>(List.of("ROLE_DEMO", "schedule.read", "schedule.book",
+                            "schedule.reschedule", "schedule.cancel", "performance.record", "billing.record", "billing.report", "billing.correct", "daily.manage"));
+                    if (subject.equals("centro.demo"))
+                        permissions.addAll(List.of("groups.read", "groups.schedule", "subscriptions.manage", "attendance.record",
+                                "recovery.match", "recovery.respond", "recovery.simulate", "rules.manage", "communications.manage"));
+                    return User.withUsername(subject).password("{noop}demo")
+                            .authorities(permissions.toArray(String[]::new)).build();
+                })
                 .toList());
     }
 

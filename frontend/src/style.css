@@ -54,3 +54,45 @@ footer { color: #536861; padding-block: 18px; border-top: 1px solid #cdd7cd; fon
   section { padding: 16px; }
   th, td { font-size: .88rem; padding-right: 6px; overflow-wrap: anywhere; }
 }
+
+.workspace-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.workspace-nav button[aria-pressed=false] { color: #195850; background: white; border: 1px solid #91a9a1; }
+.group-controls { border: 0; margin: 0; padding: 0; min-width: 0; }
+.groups h3, .groups h4 { margin: 12px 0 6px; }
+.group-block { margin-top: 22px; padding-top: 12px; border-top: 1px solid #d1ddd4; }
+.group-block .agenda-head { margin-bottom: 10px; }
+.slot-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 10px; }
+.session-select { width: fit-content; max-width: 100%; margin-bottom: 8px; }
+
+.recovery-panel h3 { margin-top: 24px; }
+.recovery-queue { padding-left: 1.7rem; }
+.recovery-queue li, .recovery-card { padding: 8px 0; overflow-wrap: anywhere; }
+.recovery-card { max-width: 100%; }
+.recovery-card .actions, .recovery-card > button { margin: 8px 0; }
+.agenda .inline-check { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+
+.report-caption { margin: 16px 0; font-weight: 600; }
+.money-totals { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 12px; margin: 20px 0 12px; }
+.money-totals div { background: #f1f5f1; padding: 14px; border-radius: 6px; }
+.money-totals dt { font-weight: 600; }
+.money-totals dd { font-size: 1.5rem; font-variant-numeric: tabular-nums; margin: 4px 0 0; }
+.report-actions { margin: 16px 0 24px; }
+.money-position { padding: 16px 0; border-top: 1px solid #dae3dc; overflow-wrap: anywhere; }
+.money-position h4, .money-position h5 { margin: 6px 0; }
+.money-position h4 { font-size: 1.07rem; }
+.money-position ul { margin-block: 6px; padding-left: 1.4em; }
+.money-position .actions, .money-entry { margin-top: 10px; }
+.money-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media print {
+  body:has(.administration) { color: black; background: white; }
+  body:has(.administration) :is(header, footer, main > :not(.administration), .no-print) { display: none !important; }
+  main:has(.administration) { width: 100%; padding: 0; }
+  .administration { margin: 0; padding: 0; border: 0; }
+  .money-totals { grid-template-columns: repeat(3,1fr); }
+  .money-position { break-inside: avoid; }
+}
+
+.rules-desk .session-select, .rules-desk details, .rules-desk .actions { margin-block: 12px; }
+.rules-desk .reference, .rules-desk .money-position { overflow-wrap: anywhere; }
+.rules-desk .reference code { font-size: .88em; }
+.rules-desk .group-block select { width: 100%; }

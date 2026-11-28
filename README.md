@@ -1,14 +1,48 @@
 # RiabilApp
 
-Demo locale 0.2.0 per Windows. Baseline delle analisi **v1.2** del 23 novembre 2026.
+Demo locale 0.10.0 per Windows. Baseline delle analisi **v1.2** del 23 novembre 2026.
 
 ## Stato effettivo
 
 La demo consente di prenotare, spostare e annullare prestazioni individuali
-nello studio domiciliare e nel centro, consultando l'agenda giornaliera e il catalogo.
+nello studio domiciliare e nel centro. Dall’agenda si registrano anche la visita svolta,
+la durata effettiva e il corrispettivo. Un secondo comando registra l’incasso.
+Nel centro si pianificano anche le sedute ricorrenti di posturale, si sottoscrivono
+gli abbonamenti mensili, si assegnano i posti e si registrano le presenze.
+Dal registro si comunica un’assenza personale. La coda FIFO assegna i posti di
+recupero disponibili e il simulatore gestisce consegna, risposte e scadenze.
+Quando il centro annulla una seduta, libera stanza, terapista e posti, conserva
+il registro originario e crea una seduta aggiuntiva da pianificare.
+In **Gestione quotidiana** entrambi i profili gestiscono pazienti, recapiti,
+disponibilità e risorse. Il centro può rettificare il registro dopo aver visto
+gli effetti su posti, proposte e diritti di recupero.
+In **Amministrazione** si consultano dovuto, incassi e residui per paziente e periodo,
+si registrano le quote mensili del centro e si esporta o stampa il riepilogo.
+In **Regole e comunicazioni** il centro prepara e simula le versioni della posturale,
+registra i permessi per canale e gestisce consegne, risposte incerte e contatti assistiti.
 Il server assegna l'organizzazione alla sessione e
 PostgreSQL applica Row Level Security. Nel centro sono presenti quattro terapisti
 e un amministratore distinto. Identità e prestazioni sono sintetiche.
+
+## Provare la versione 0.10.0
+
+Con Git, PowerShell 7.3 o successivo e Docker con container Linux, esegui:
+
+```powershell
+git clone --branch v0.10.0 https://github.com/giuseppe-maio/RiabilApp.git
+Set-Location RiabilApp
+$prova = ./scripts/avvia-prova.ps1
+$prova.URL
+$prova.Scenari
+```
+
+Se hai già la cartella con questa versione, parti da `$prova = ./scripts/avvia-prova.ps1`.
+Apri l’URL stampato. Per lo **studio**, segui Alba dalla visita all’incasso. Per il
+**centro**, prova il conflitto sul macchinario, l’ultimo posto, il recupero e la quota.
+Ogni avvio prepara un volume indipendente con dati sintetici e restituisce le date
+da selezionare. La prima compilazione richiede una connessione Internet.
+
+[Prova dello studio](docs/piloti/STUDIO.md) · [Prova del centro](docs/piloti/CENTRO.md) · [Guida al collaudo, alle copie e alla pubblicazione](docs/PILOTI_E_PUBBLICAZIONE.md)
 
 ## Avviare la demo
 
@@ -40,8 +74,137 @@ sulla rete privata di Compose. Per scegliere un'altra porta impostare ad esempio
    45 minuti alle 09:15 termina alle 10:00. Per l'altro domicilio provare le
    10:20 e poi le 10:30. La fixture demo prevede 30 minuti tra indirizzi diversi.
 
-Il comando di avvio applica automaticamente le migrazioni V3 e V4 anche su
-un volume già inizializzato dalla versione 0.1.0.
+### Dalla visita svolta all’incasso
+
+1. Entra in uno dei due profili e prenota una visita per **ieri alle 09:00**.
+2. Nell’agenda di ieri scegli **Registra visita svolta**. Indica l’inizio effettivo,
+   il terapista, **50 minuti** e un importo dimostrativo di **65,50 €**. Conferma.
+   La visita compare come **Svolta**, con **65,50 € dovuti** e **0,00 € incassati**.
+3. Quando ricevi il saldo, scegli **Registra incasso**, indica la data di oggi
+   e la modalità (per esempio «Bonifico»). Conferma e riapri la stessa giornata.
+   L’agenda conserva la durata effettiva e mostra **65,50 € incassati** con la data del saldo.
+
+Dall’agenda si salda il residuo in euro della visita. In **Amministrazione** si possono
+registrare anche acconti e rettifiche. L’operatore inserisce
+l’importo e la modalità. Le condizioni economiche dei piloti restano aperte in DEC-006.
+
+### Provare la posturale di gruppo
+
+1. Scegli **Entra nel centro → Posturale di gruppo**. Come **Mese di attività**
+   seleziona **giugno 2026** per provare anche le presenze di sedute già concluse.
+2. Scegli **Nuovo gruppo**, assegna un nome e una stanza, imposta **2 posti** per
+   questa prova e salva il programma con martedì alle 17:00 e giovedì alle 18:00.
+   **Genera sedute del mese** crea le nove sedute di giugno. Ripetere il comando
+   conserva le stesse sedute. Ogni seduta compare anche nell’agenda del giorno.
+3. Scegli **Nuovo abbonamento**, seleziona un paziente e indica **20 maggio 2026**
+   come data di sottoscrizione. Conferma, poi premi **Iscrivi al gruppo**.
+   Il paziente ora compare nel registro di tutte e nove le sedute.
+4. Ripeti per un secondo paziente. Puoi sottoscrivere un terzo abbonamento,
+   ma l’iscrizione segnala i posti esauriti e lascia il paziente da iscrivere.
+5. Seleziona una seduta conclusa e registra un presente e un assente. Il registro
+   mostra un posto libero in quella seduta. Le altre conservano entrambi i posti occupati.
+
+La [verifica dei gruppi](docs/GRUPPI.md) descrive concorrenza, isolamento e
+ipotesi del centro. Le migrazioni V6 e V7 si applicano al volume esistente all’avvio.
+
+### Provare i recuperi nel centro
+
+1. Entra nel centro e apri **Posturale di gruppo**. Scegli un mese futuro con due
+   gruppi dello stesso servizio, almeno un paziente iscritto al primo e un posto
+   libero nel secondo. Genera le sedute di entrambi.
+2. In **Programmi e presenze** scegli una seduta del primo gruppo. Nel registro,
+   premi **Comunica assenza** e conferma l’ora effettiva della comunicazione.
+   Per provare la FIFO, registra anche una seconda assenza con un orario diverso.
+3. Apri **Recuperi e simulatore**. Scegli una seduta successiva compatibile nel
+   mese dell’abbonamento. Per un diritto precedente alla pubblicazione indica i minuti
+   di questa prova. **Simula abbinamento FIFO** mostra i candidati. Premi **Cerca il
+   primo diritto idoneo**. Il simulatore mostra a chi è stato riservato il posto.
+4. In **Regole e comunicazioni → Permessi** registra per il paziente il destinatario
+   sintetico, il permesso per **Messaggio simulato** e la sua evidenza. Torna alla
+   proposta e premi **Simula consegna** e poi **Simula rifiuto**. Se esiste un altro posto
+   compatibile, compare una nuova proposta per lo stesso diritto. Consegnala e
+   accettala. Con **Avanza a fine seduta** puoi poi registrare l’esito.
+5. Per provare il silenzio, consegna un’altra proposta e premi **Avanza al termine
+   della proposta**. Il diritto riporta *Mancata risposta* e il posto torna libero.
+   L’avanzamento interessa tutti i recuperi del centro. Dopo averli conclusi, da
+   **Orologio del simulatore** puoi scegliere **Riprendi tempo reale**.
+
+Durata e decorrenza del termine sono parametri di collaudo. DEC-011 resta aperta
+per i piloti. Scenari verificati e condizioni di ammissibilità sono descritti
+nella [verifica dei recuperi](docs/RECUPERI.md).
+
+### Annullare una seduta del centro
+
+In **Posturale di gruppo → Programmi e presenze** seleziona mese, gruppo e seduta.
+Scegli **Annulla seduta del centro**, inserisci un motivo facoltativo e conferma.
+Il registro mostra chi era atteso, chi aveva già comunicato l’assenza e chi era
+ospite in recupero. **Sedute aggiuntive da pianificare** elenca le aggiuntive del
+gruppo per mese della seduta originaria. L’agenda conserva l’occorrenza annullata
+e permette di riutilizzarne le risorse.
+
+Nella demo locale collaudata, seleziona **dicembre 2026**, gruppo **Posturale
+pomeriggio · annullamento centro**, seduta del **1 dicembre alle 15:00**. L’agenda
+dello stesso giorno contiene anche la visita prenotata dopo il rilascio di stanza
+e terapista. Per ripetere la prova su un volume nuovo basta generare un gruppo
+e annullare una sua occorrenza. [Esiti del collaudo](docs/ANNULLAMENTI.md).
+
+### Gestione quotidiana
+
+- In **Pazienti** cerca un nominativo, oppure scegli **Nuovo paziente**. Puoi
+  aggiornare recapito, domicilio, stato e indicazioni di disponibilità. La
+  scheda elenca gli impegni futuri che richiedono verifica.
+- In **Risorse** seleziona un terapista oppure, nel centro, una stanza o un
+  macchinario. Modifica gli orari o scegli **Aggiungi indisponibilità**. Il
+  centro può anche censire stanze e macchinari. Nella demo collaudata, **Sala
+  quotidiana demo** mostra la visita coinvolta dalla manutenzione del 10 febbraio 2027.
+- Per correggere il registro apri **Posturale di gruppo → Programmi e presenze**,
+  scegli la seduta e premi **Rettifica esito** sul partecipante. Controlla
+  l’anteprima e indica il motivo. **Gestione quotidiana → Rettifiche** raccoglie
+  gli esiti applicati e le pratiche da riesaminare. Nella demo locale il gruppo
+  **Posturale · registro quotidiano** di ottobre 2026 mostra entrambi i casi.
+
+Regole dimostrative, concorrenza e risultati sono nella [verifica della gestione quotidiana](docs/GESTIONE_QUOTIDIANA.md).
+
+### Amministrazione
+
+1. Entra nel centro, apri **Amministrazione** e seleziona **novembre 2026** con i
+   campi **Dal** e **Al**. Filtra per **Elia Serra demo**. Nella demo collaudata
+   trovi la quota di **90 €**, l’acconto di **50 €** del 28 ottobre e il saldo
+   di **40 €** del 10 novembre. Il residuo è **0 €**. Selezionando ottobre,
+   l’acconto compare nel totale incassato di quel mese.
+2. Su un nuovo abbonamento scegli il mese di competenza e premi **Registra dovuto**.
+   Indica importo, condizioni e l’eventuale scadenza. Con **Registra incasso** puoi
+   imputare un acconto o il saldo con data e modalità. Per correggere un importo
+   scegli **Rettifica dovuto** o **Rettifica incasso** e indica il motivo.
+3. Nello studio, per lo stesso novembre, **Viola Neri demo** mostra la visita
+   svolta, la rettifica e il saldo ricevuto dall’agenda. **Esporta CSV** e
+   **Stampa riepilogo** usano i dati e i filtri visualizzati.
+
+Gli esempi nominativi sono sul volume locale collaudato. Su un volume nuovo
+crea una visita svolta o un abbonamento per provare il percorso.
+[Regole di calcolo e collaudo](docs/AMMINISTRAZIONE.md).
+
+### Regole e comunicazioni
+
+1. Nel **Centro → Regole e comunicazioni → Regole** scegli la versione da provare,
+   oppure **Nuova bozza**. Indica decorrenza, limite posti, minuti dalla consegna,
+   eventuale fascia serale e motivo. **Simula regole** mostra posti e termine del
+   caso inserito. **Pubblica versione demo** rende la versione applicabile dalla
+   decorrenza ai nuovi diritti e alle sedute ancora da generare.
+2. In **Permessi** scegli il paziente e il canale. Registra il destinatario sintetico
+   e l’evidenza per autorizzare o revocare il contatto. Il telefono assistito ha un
+   permesso proprio. In **Proposte e risposte** scegli la proposta per simulare la
+   consegna, registrare un esito tecnico o confermare il contatto telefonico.
+3. Per simulare una risposta inserisci mittente e riferimento della proposta. Senza
+   riferimento la risposta va in verifica. L’operatore può associarla a una proposta
+   compatibile con il mittente, indicando il motivo, oppure archiviarla.
+4. Sul volume locale trovi la **bozza v1** e le proposte del **4 dicembre 2026 alle
+   13:00**. **Alba Fonti demo** mostra un invio fallito, uno incerto, la consegna e
+   una risposta associata dall’operatore. **Bruno Fonti demo** mostra revoca del
+   canale messaggi e accettazione telefonica. La pubblicazione è stata provata su
+   una seconda istanza isolata.
+
+[Comportamenti verificati e decisioni dei piloti](docs/REGOLE_COMUNICAZIONI.md).
 
 ### Verificare e arrestare
 
@@ -79,7 +242,7 @@ npm.cmd run dev
 
 La suite Maven verifica i confini dei moduli, l'isolamento e i comandi HTTP su
 PostgreSQL 18.7. Chrome ha completato il percorso di agenda nei due profili a
-1280 e 360 pixel. Gli esiti e le ipotesi demo sono nel [rapporto dell'agenda](docs/AGENDA.md).
+1280 e 360 pixel, dalla prenotazione al saldo. Gli esiti e le ipotesi demo sono nel [rapporto dell'agenda](docs/AGENDA.md).
 Per la fondazione 0.1.0 consultare il [rapporto ambiente](docs/AMBIENTE.md) e
 l'[ADR sulla build e sull'identità](docs/adr/0001-build-e-identita-demo.md).
 
@@ -111,9 +274,8 @@ Per provenienza, collegamenti Drive e integrità dei file, leggi
 
 ## Perimetro dello sviluppo
 
-I moduli attuali sono identity, catalog e scheduling. Il contratto HTTP è in
-[contracts/openapi.yaml](contracts/openapi.yaml). Erogazione e incasso individuale,
-gruppi, recuperi, OIDC e messaggistica restano da sviluppare. I parametri operativi
+I moduli attuali sono identity, catalog, scheduling, billing, groups, recovery e daily. Il contratto HTTP è in
+[contracts/openapi.yaml](contracts/openapi.yaml). OIDC e collegamento a un canale di messaggistica reale restano da sviluppare. I parametri operativi
 dei due piloti richiedono ancora il confronto con i referenti.
 
 ## Lavoro e tracciabilità

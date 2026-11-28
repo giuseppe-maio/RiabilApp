@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Groups } from "./Groups";
+import { Daily } from "./Daily";
+import { RulesDesk } from "./RulesDesk";
+import { Administration } from "./Administration";
 import { Agenda } from "./Agenda";
 import "./style.css";
 
@@ -44,13 +48,21 @@ function ProfileSelection({ csrf }: { csrf: string }) {
 }
 
 function Workspace({ catalog, csrf }: { catalog: Catalog; csrf: string }) {
+  const [view,setView] = useState<"agenda" | "groups" | "daily" | "admin" | "rules">("agenda");
   const { organization: org, services } = catalog;
   const team = [org.therapists === 1 ? "1 terapista" : org.therapists + " terapisti"];
   if (org.administrators > 0) team.push(org.administrators === 1 ? "1 amministratore" : org.administrators + " amministratori");
   return <>
     <p className="eyebrow">{org.profile === "CENTER" ? "Profilo centro" : "Profilo domiciliare"}</p>
     <h1>{org.name}</h1><p className="intro">Organico demo · {team.join(" e ")}</p>
-    <Agenda csrf={csrf}/>
+    <nav className="workspace-nav" aria-label="Area di lavoro">
+      <button aria-pressed={view === "agenda"} onClick={() => setView("agenda")}>Agenda</button>
+      {org.profile === "CENTER" && <button aria-pressed={view === "groups"} onClick={() => setView("groups")}>Posturale di gruppo</button>}
+      <button aria-pressed={view==="daily"} onClick={()=>setView("daily")}>Gestione quotidiana</button>
+      <button aria-pressed={view==="admin"} onClick={()=>setView("admin")}>Amministrazione</button>
+      {org.profile==="CENTER" && <button aria-pressed={view==="rules"} onClick={()=>setView("rules")}>Regole e comunicazioni</button>}
+    </nav>
+    {view === "rules" ? <RulesDesk csrf={csrf}/> : view === "admin" ? <Administration csrf={csrf}/> : view === "daily" ? <Daily csrf={csrf} center={org.profile==="CENTER"}/> : view === "groups" ? <Groups csrf={csrf}/> : <Agenda csrf={csrf}/>}
     <section aria-labelledby="catalog-title">
       <h2 id="catalog-title">Catalogo prestazioni</h2>
       <table>

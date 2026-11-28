@@ -1,0 +1,29 @@
+# Gestione quotidiana · demo 0.7.0
+
+## Pazienti e risorse
+
+**Gestione quotidiana** è disponibile nello studio e nel centro. L’operatore cerca un paziente per nome o cognome, registra o aggiorna la scheda, il recapito, il domicilio, le indicazioni di disponibilità e lo stato attivo. Il recapito può essere condiviso. In caso di omonimia il selettore mostra anche una parte dell’identificativo. Gli incarichi e lo storico continuano a riferirsi alla stessa identità. Le liste per una nuova attività propongono i pazienti attivi. Il filtro **Includi inattivi** permette di riaprire una vecchia scheda.
+
+La scheda risorsa contiene nome, stato, orario giornaliero e, per una stanza di gruppo, capienza. Nel centro si possono aggiungere stanze e macchinari. I terapisti provengono dall’organico esistente. Entrambi i profili registrano o revocano un’indisponibilità indicando l’intervallo nel fuso dell’organizzazione e la motivazione. Nella scheda, **Impegni da verificare** elenca data, ora e visita o seduta interessata. Per un domicilio cambiato si vede la visita futura che conserva ancora il luogo precedente.
+
+Le nuove prenotazioni e gli spostamenti verificano il paziente e ciascuna risorsa. La generazione di un mese verifica le singole occorrenze, l’iscrizione verifica l’intero mese e i recuperi verificano disponibilità sia alla proposta sia alla conferma. Una seduta esistente la cui capienza programmata supera la capienza aggiornata della stanza viene segnalata all’operatore. Gli eventi già prenotati rimangono consultabili. Nella demo, un’indicazione stimata che incide sulla data candidata richiede una verifica. Le indicazioni sulla scheda paziente si sommano a quelle sull’eventuale diritto specifico. Le regole operative definitive sulle stime restano in DEC-009.
+
+## Rettifiche nel centro
+
+Nel **Registro presenze** il comando **Rettifica esito** mostra il passaggio proposto, lo stato del diritto, le proposte collegate e gli eventuali impegni concorrenti. Il server rilegge la situazione prima del salvataggio. Una modifica intervenuta dopo l’anteprima obbliga a rileggerla. L’operatore indica il motivo. In **Gestione quotidiana → Rettifiche** può consultare esiti e pratiche, con paziente, seduta, autore e motivazione.
+
+| Situazione provata | Esito nella demo |
+| --- | --- |
+| Presenza ordinaria errata | La rettifica in assenza libera il posto e conserva la correzione. La comunicazione personale che dà diritto al recupero ha un comando distinto. |
+| Assenza personale errata, diritto ancora in attesa, senza proposte, posto libero | L’operatore può ripristinare l’atteso prima della seduta oppure la presenza a seduta conclusa. Il diritto viene ritirato dalla coda. Una nuova comunicazione valida sulla stessa origine riutilizza l’identificativo, conserva la scadenza e registra il nuovo ingresso. |
+| Esito di recupero errato con diritto valido e senza proposte successive | La correzione applicabile aggiorna esito e diritto nella stessa transazione. Una presenza soddisfa il diritto. La prima assenza consente il rientro previsto da DEC-008. L’ultimo tentativo mancato chiude il diritto. Una catena già proseguita richiede una verifica. |
+| Posto riassegnato, intervallo del paziente occupato o diritto con dipendenze da valutare | Il comando apre una pratica e conserva l’anteprima con le assegnazioni originarie. Finché la pratica è aperta il matcher esclude il diritto dalle nuove assegnazioni. L’operatore può riesaminare la pratica quando il conflitto è risolto oppure confermare l’esito originario con una motivazione. |
+
+La procedura della demo copre RF-PAZ-001–005, gli aspetti di RF-RIS-001–003 relativi a inventario, disponibilità e capienza, RF-GRP-008 e i casi descritti di RF-REC-015. I riferimenti tecnici sono RT-DAT-003–005, RT-SCH-001/003 e RT-REC-008. Le autorizzazioni qui assegnate agli operatori demo e le rettifiche che richiedono una decisione sui benefici rimangono da validare con i piloti in DEC-001 e DEC-010. La gestione dei consensi al contatto esterno resta in DEC-013/019.
+
+## Verifiche del 28 novembre 2026
+
+- Maven ha superato 34 test, uno sui moduli e 33 di integrazione su PostgreSQL. Due modifiche concorrenti della stessa versione di una scheda hanno prodotto un solo aggiornamento. I test hanno coperto identità distinte con lo stesso telefono, disattivazione con storico, isolamento tra organizzazioni, intervalli di manutenzione e confini di orario.
+- Le prove sui gruppi hanno verificato la fine d’indisponibilità stimata e poi confermata, il blocco della generazione mensile, la rivalutazione di una proposta alla risposta e il rifiuto di un’anteprima superata. Una pratica aperta per un posto riassegnato è stata applicata sullo stesso identificativo dopo la liberazione del posto. Un altro scenario ha verificato la correzione dell’esito di un ospite sullo stesso diritto.
+- In Chrome a 1280 e 360 pixel è stato modificato il recapito di un paziente dello studio. Nel centro è stata censita una stanza, poi resa indisponibile durante una visita già prenotata. La visita compariva fra gli impegni da verificare e una nuova prenotazione sovrapposta veniva rifiutata. Il registro ha applicato una rettifica ordinaria e ha aperto una pratica per un posto già riassegnato. Su mobile sono state anche salvate e rilette una fine stimata e una prima disponibilità certa. Nell’istanza di prova sono state verificate la revoca della manutenzione e la chiusura motivata di una pratica.
+- La migrazione V10 ha aggiornato il volume della demo. Sono state rilette le sedute, le partecipazioni, i diritti e le proposte della 0.5.0, oltre alla seduta annullata e all’aggiuntiva della 0.6.0. Su un volume di prova separato sono stati ricreati entrambi i contenitori. Schede, blocco di disponibilità, visita interessata e pratiche sono stati ritrovati dopo un nuovo accesso. Build TypeScript/Vite, avvio Compose e smoke test dei due profili completati.

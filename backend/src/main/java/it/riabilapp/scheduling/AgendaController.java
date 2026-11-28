@@ -9,7 +9,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -31,38 +30,28 @@ class AgendaController {
     }
 
     @PostMapping("/appointments")
-    ResponseEntity<AppointmentScheduler.Receipt> create(Principal actor, @RequestHeader("Idempotency-Key") UUID key,
+    ResponseEntity<AppointmentCommands.Receipt> create(Principal actor, @RequestHeader("Idempotency-Key") UUID key,
                                                         @RequestBody AppointmentScheduler.Booking booking) {
         var result = scheduler.execute(actor.getName(), key, new AppointmentScheduler.Command("book", null, null, booking, null));
         return ResponseEntity.status(HttpStatus.CREATED).eTag(String.valueOf(result.version())).body(result);
     }
 
     @PostMapping("/appointments/{id}/reschedule")
-    ResponseEntity<AppointmentScheduler.Receipt> reschedule(Principal actor, @PathVariable UUID id,
+    ResponseEntity<AppointmentCommands.Receipt> reschedule(Principal actor, @PathVariable UUID id,
             @RequestHeader("Idempotency-Key") UUID key, @RequestHeader(value = "If-Match", required = false) String etag,
             @RequestBody AppointmentScheduler.Booking booking) {
         var result = scheduler.execute(actor.getName(), key,
-                new AppointmentScheduler.Command("reschedule", id, version(etag), booking, booking.reason()));
+                new AppointmentScheduler.Command("reschedule", id, AppointmentCommands.version(etag), booking, booking.reason()));
         return ResponseEntity.ok().eTag(String.valueOf(result.version())).body(result);
     }
 
     @PostMapping("/appointments/{id}/cancel")
-    ResponseEntity<AppointmentScheduler.Receipt> cancel(Principal actor, @PathVariable UUID id,
+    ResponseEntity<AppointmentCommands.Receipt> cancel(Principal actor, @PathVariable UUID id,
             @RequestHeader("Idempotency-Key") UUID key, @RequestHeader(value = "If-Match", required = false) String etag,
             @RequestBody Cancellation cancellation) {
         var result = scheduler.execute(actor.getName(), key,
-                new AppointmentScheduler.Command("cancel", id, version(etag), null, cancellation.reason()));
+                new AppointmentScheduler.Command("cancel", id, AppointmentCommands.version(etag), null, cancellation.reason()));
         return ResponseEntity.ok().eTag(String.valueOf(result.version())).body(result);
-    }
-
-    private static int version(String etag) {
-        if (etag == null) throw new ResponseStatusException(HttpStatus.PRECONDITION_REQUIRED, "Invia la versione dell’appuntamento.");
-        if (!etag.matches("\"[1-9][0-9]*\"")) throw AppointmentScheduler.invalid("Versione non valida.");
-        try {
-            return Integer.parseInt(etag.substring(1, etag.length() - 1));
-        } catch (NumberFormatException ex) {
-            throw AppointmentScheduler.invalid("Versione fuori intervallo.");
-        }
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

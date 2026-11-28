@@ -13,13 +13,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class AgendaReader {
-    record Patient(UUID id, String name, String homeLocation) {}
-    record Resource(UUID id, String name, String kind, LocalTime opensAt, LocalTime closesAt) {}
+    record Patient(UUID id, String name, String homeLocation, boolean active) {}
+    record Resource(UUID id, String name, String kind, LocalTime opensAt, LocalTime closesAt, boolean active) {}
     record ServicePlan(UUID id, String name, String locationKind, int durationMinutes, boolean needsRoom, boolean needsMachine) {}
     record Entry(UUID id, UUID patientId, UUID serviceId, UUID therapistId, UUID roomId, UUID machineId,
-                 OffsetDateTime startsAt, OffsetDateTime endsAt, String place, String status, int version) {}
+                 OffsetDateTime startsAt, OffsetDateTime endsAt, String place, String status, int version,
+                 OffsetDateTime performedAt, UUID performedTherapistId, Integer actualMinutes, String amountDue,
+                 UUID paymentId, String amountPaid, LocalDate paidOn, String paymentMethod, String remaining) {}
+    record GroupEntry(UUID id, String name, String therapist, String room, OffsetDateTime startsAt, OffsetDateTime endsAt, boolean cancelled) {}
     record Day(LocalDate date, String timezone, List<Patient> patients, List<Resource> resources,
-               List<ServicePlan> services, List<Entry> appointments) {}
+               List<ServicePlan> services, List<Entry> appointments, List<GroupEntry> groupSessions) {}
 
     static final String PLANS = """
             SELECT s.id, s.name, s.location_kind, p.duration_minutes, p.needs_room, p.needs_machine
@@ -41,21 +44,34 @@ class AgendaReader {
         var day = date == null ? LocalDate.now(zone) : date;
         var events = jdbc.sql("""
                 SELECT a.id, a.patient_id, a.service_id, a.starts_at, a.ends_at, a.place, a.status, a.version,
+                       v.performed_at, v.therapist_id AS performed_therapist_id, v.actual_minutes,
+                       b.amount_due::text AS amount_due, b.last_id AS payment_id, b.amount_paid::text AS amount_paid,
+                       b.last_date AS paid_on, b.last_method AS payment_method, b.remaining::text AS remaining,
                        (array_agg(r.id) FILTER (WHERE r.kind='THERAPIST'))[1] AS therapist_id,
                        (array_agg(r.id) FILTER (WHERE r.kind='ROOM'))[1] AS room_id,
                        (array_agg(r.id) FILTER (WHERE r.kind='MACHINE'))[1] AS machine_id
                 FROM appointment a JOIN resource_allocation x ON x.org_id=a.org_id AND x.appointment_id=a.id
                 JOIN schedule_resource r ON r.org_id=x.org_id AND r.id=x.resource_id
+                LEFT JOIN performed_service v ON (v.org_id,v.appointment_id)=(a.org_id,a.id)
+                LEFT JOIN billing_position b ON (b.org_id,b.id)=(a.org_id,a.id) AND b.kind='VISIT'
                 WHERE a.org_id=current_org() AND a.starts_at < :until AND a.ends_at > :since
-                GROUP BY a.org_id, a.id
+                GROUP BY a.org_id, a.id, v.org_id, v.appointment_id, b.amount_due,b.last_id,b.amount_paid,b.last_date,b.last_method,b.remaining
                 HAVING CAST(:therapist AS uuid) IS NULL OR bool_or(r.kind='THERAPIST' AND r.id=:therapist)
                 ORDER BY a.starts_at, a.id
                 """).param("since", day.atStartOfDay(zone).toOffsetDateTime())
                 .param("until", day.plusDays(1).atStartOfDay(zone).toOffsetDateTime())
                 .param("therapist", therapist).query(Entry.class).list();
+        var groups = jdbc.sql("""
+                SELECT s.id,g.name,t.name AS therapist,r.name AS room,s.starts_at,s.ends_at,s.cancelled FROM group_session s
+                JOIN group_schedule g ON (g.org_id,g.id)=(s.org_id,s.schedule_id)
+                JOIN schedule_resource t ON (t.org_id,t.id)=(g.org_id,g.therapist_id)
+                JOIN schedule_resource r ON (r.org_id,r.id)=(g.org_id,g.room_id)
+                WHERE s.org_id=current_org() AND s.session_date=:day AND (CAST(:therapist AS uuid) IS NULL OR t.id=:therapist)
+                ORDER BY s.starts_at,g.name
+                """).param("day",day).param("therapist",therapist).query(GroupEntry.class).list();
         return new Day(day, zone.getId(),
-                jdbc.sql("SELECT id,name,home_location FROM patient WHERE org_id=current_org() ORDER BY name,id").query(Patient.class).list(),
-                jdbc.sql("SELECT id,name,kind,opens_at,closes_at FROM schedule_resource WHERE org_id=current_org() ORDER BY name,id").query(Resource.class).list(),
-                jdbc.sql(PLANS + " ORDER BY s.name,s.id").query(ServicePlan.class).list(), events);
+                jdbc.sql("SELECT id,name,home_location,active FROM patient WHERE org_id=current_org() ORDER BY name,id").query(Patient.class).list(),
+                jdbc.sql("SELECT id,name,kind,opens_at,closes_at,active FROM schedule_resource WHERE org_id=current_org() ORDER BY name,id").query(Resource.class).list(),
+                jdbc.sql(PLANS + " ORDER BY s.name,s.id").query(ServicePlan.class).list(), events, groups);
     }
 }

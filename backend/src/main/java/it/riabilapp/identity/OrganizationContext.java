@@ -19,6 +19,14 @@ public class OrganizationContext {
         this.jdbc = jdbc;
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Organization openForAgendaWrite(String subject) {
+        var org = open(subject);
+        jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(CAST(? AS text),0))")
+                .param(org.id()).query((rs, row) -> true).single();
+        return org;
+    }
+
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
     public Organization open(String subject) {
         var orgId = identities.organizationFor(subject);

@@ -1,0 +1,73 @@
+import {useState} from "react";
+import type {FormEvent} from "react";
+import type {Submit} from "./useCommand";
+
+export type Policy={id:string;version:number;effectiveFrom:string;capacityLimit:number;responseMinutes:number;quietFrom:string|null;
+  quietUntil:string|null;reason:string;actor:string;publishedAt:string|null;publishedBy:string|null};
+type Preview={version:number;capacity:number;timing:{clockStartsAt:string;deadline:string;limit:string}};
+export function stamp(value:string){return new Date(value).toLocaleString("it-IT",{timeZone:"Europe/Rome",dateStyle:"short",timeStyle:"short"});}
+const field=(f:FormData,n:string)=>String(f.get(n)??"").trim();
+function scenarioTime(iso:string) {
+  const d=new Date(iso);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+}
+function Simulation({policy,csrf,now}:{policy:Policy;csrf:string;now:string}) {
+  const [preview,setPreview]=useState<Preview|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false);
+  async function simulate(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();const f=new FormData(e.currentTarget);
+    const iso=(n:string)=>new Date(field(f,n)).toISOString();
+    setBusy(true);setPreview(null);setError("");
+    try {
+      const r=await fetch("/api/v1/rules/"+policy.id+"/simulate",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-TOKEN":csrf},
+        body:JSON.stringify({deliveredAt:iso("delivered"),startsAt:iso("start"),expiresAt:iso("end"),groupCapacity:Number(f.get("capacity"))})});
+      if(!r.ok) throw new Error((await r.json()).detail||"Simulazione non riuscita.");
+      setPreview(await r.json());
+    } catch(ex){setError(ex instanceof Error?ex.message:"Simulazione non riuscita.");} finally{setBusy(false);}
+  }
+  return <form className="booking-form" onSubmit={simulate} onChange={()=>setPreview(null)}>
+    <h4>Prova la versione {policy.version}</h4><fieldset disabled={busy}>
+      <label>Consegna di prova (ora del dispositivo)<input type="datetime-local" name="delivered" defaultValue={scenarioTime(now)} required/></label>
+      <label>Inizio seduta di prova<input type="datetime-local" name="start" required/></label>
+      <label>Fine abbonamento di prova<input type="datetime-local" name="end" required/></label>
+      <label>Posti previsti dal gruppo<input type="number" min="1" step="1" name="capacity" required/></label>
+      <div className="actions full"><button>Simula regole</button></div>
+    </fieldset>
+    {error && <p role="alert">{error}</p>}
+    {preview && <p role="status">Posti applicabili {preview.capacity} · Decorrenza del conteggio {stamp(preview.timing.clockStartsAt)} ·
+      Termine {stamp(preview.timing.deadline)} · {{SUBSCRIPTION_END:"Fine abbonamento",SESSION_START:"Inizio seduta",RESPONSE_WINDOW:"Finestra di risposta"}[preview.timing.limit]}</p>}
+  </form>;
+}
+
+export function PolicyPane({policies,submit,csrf,now}:{policies:Policy[];submit:Submit;csrf:string;now:string}){
+  const [seed,setSeed]=useState<Policy|null>(null);
+  const [editing,setEditing]=useState(false),[selected,setSelected]=useState("");
+  const policy=policies.find(p=>p.id===selected)??policies[0];
+  function draft(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();const f=new FormData(e.currentTarget);
+    void submit("/rules/drafts",{effectiveFrom:field(f,"day"),capacityLimit:Number(f.get("capacity")),responseMinutes:Number(f.get("minutes")),
+      quietFrom:field(f,"quietFrom")||null,quietUntil:field(f,"quietUntil")||null,reason:field(f,"reason")},r=>{
+      setEditing(false);setSelected(r.id);return "Bozza salvata.";
+    });
+  }
+  return <div className="group-block">
+    <div className="agenda-head"><h3>Regole della posturale</h3><button onClick={()=>{setSeed(null);setEditing(!editing);}}>{editing?"Chiudi bozza":"Nuova bozza"}</button></div>
+    <p>La capienza limita le sedute ancora da generare. Ogni nuovo diritto conserva la versione in vigore alla registrazione dell’assenza.</p>
+    {editing && <form className="booking-form" onSubmit={draft}><fieldset>
+      <label>Decorrenza<input type="date" name="day" required/></label>
+      <label>Limite di posti per seduta<input name="capacity" type="number" min="1" step="1" defaultValue={seed?.capacityLimit} required/></label>
+      <label>Minuti dalla consegna confermata<input name="minutes" type="number" defaultValue={seed?.responseMinutes} min="1" max="2147483647" step="1" required/></label>
+      <label>Inizio fascia serale (facoltativo)<input name="quietFrom" type="time" defaultValue={seed?.quietFrom?.slice(0,5)??""}/></label>
+      <label>Riapertura mattutina<input name="quietUntil" type="time" defaultValue={seed?.quietUntil?.slice(0,5)??""}/></label>
+      <p className="full">Se indichi la fascia, una consegna al suo interno fa partire il conteggio alla riapertura. Seduta e fine abbonamento limitano sempre il termine.</p>
+      <label className="full">Motivo della versione<input name="reason" maxLength={300} required/></label>
+      <div className="full"><button>Salva bozza</button></div></fieldset></form>}
+    {policy?<><label className="session-select">Versione<select value={policy.id} onChange={e=>setSelected(e.target.value)}>
+      {policies.map(p=><option value={p.id} key={p.id}>v{p.version} · {p.publishedAt?"Pubblicata":"Bozza"} · {p.effectiveFrom}</option>)}</select></label>
+      <p><strong>{policy.capacityLimit} posti al massimo · {policy.responseMinutes} minuti dalla consegna</strong></p>
+      <p>{policy.quietFrom?"Fascia serale "+policy.quietFrom.slice(0,5)+"–"+policy.quietUntil?.slice(0,5):"Conteggio continuo"} · {policy.reason} · {policy.actor}</p>
+      {policy.publishedAt?<p>Pubblicata da {policy.publishedBy} il {stamp(policy.publishedAt)} · Decorrenza {policy.effectiveFrom}</p>:
+        <button className="secondary" onClick={()=>void submit("/rules/"+policy.id+"/publish",{},()=>"Versione pubblicata per la demo.")}>Pubblica versione demo</button>}
+      {!editing && <button className="secondary" onClick={()=>{setSeed(policy);setEditing(true);}}>Copia in una nuova bozza</button>}
+      <Simulation key={policy.id} policy={policy} csrf={csrf} now={now}/>
+    </>:<p className="empty">Nessuna versione configurata. I diritti precedenti usano il termine indicato per la singola prova.</p>}
+  </div>;
+}

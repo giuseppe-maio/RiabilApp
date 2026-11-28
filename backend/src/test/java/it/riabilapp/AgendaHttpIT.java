@@ -1,121 +1,18 @@
 package it.riabilapp;
 
-import java.net.CookieManager;
 import java.net.URI;
-import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import org.flywaydb.core.Flyway;
-import org.junit.jupiter.api.*;
-import org.springframework.boot.builder.SpringApplicationBuilder;
-import org.springframework.context.ConfigurableApplicationContext;
-import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import static org.junit.jupiter.api.Assertions.*;
 
-class AgendaHttpIT {
-    private static final PostgreSQLContainer db = TestDatabase.create();
-    private static final ObjectMapper json = new ObjectMapper();
-    private static ConfigurableApplicationContext app;
-    private static String origin;
-    private static Client center, solo;
-
-    @BeforeAll
-    static void start() throws Exception {
-        db.start();
-        var migrations = RiabilApp.demoMigrations(db.getJdbcUrl(), "riabil_migrator", "migrator-demo");
-        // Aggiornamento su una v2 già popolata, come il volume dell'incremento precedente.
-        assertEquals(2, Flyway.configure().configuration(migrations.getConfiguration()).target("2").load().migrate().migrationsExecuted);
-        assertEquals(2, migrations.migrate().migrationsExecuted);
-        app = new SpringApplicationBuilder(RiabilApp.class).profiles("demo").run("--server.port=0",
-                "--spring.datasource.url=" + db.getJdbcUrl(), "--spring.datasource.username=riabil_runtime",
-                "--spring.datasource.password=runtime-demo");
-        origin = "http://127.0.0.1:" + app.getEnvironment().getProperty("local.server.port");
-        center = new Client("centro.demo");
-        solo = new Client("domicilio.demo");
-    }
-
-    @AfterAll
-    static void stop() {
-        if (app != null) app.close();
-        db.stop();
-    }
-
-    record Result(int code, JsonNode body) {
-        JsonNode expect(int status) {
-            assertEquals(status, code, () -> String.valueOf(body));
-            return body;
-        }
-    }
-
-    static class Client {
-        final HttpClient http = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
-        final JsonNode options;
-        String csrf;
-        Client(String user) throws Exception {
-            var token = get("/session").get("csrf").asString();
-            var login = HttpRequest.newBuilder(URI.create(origin + "/login")).header("Content-Type","application/x-www-form-urlencoded")
-                    .POST(HttpRequest.BodyPublishers.ofString("username=" + user + "&password=demo&_csrf=" +
-                            URLEncoder.encode(token, StandardCharsets.UTF_8))).build();
-            assertEquals(302, http.send(login,HttpResponse.BodyHandlers.discarding()).statusCode());
-            var session = get("/session");
-            assertEquals(user,session.get("subject").asString());
-            csrf = session.get("csrf").asString();
-            options = get("/agenda");
-        }
-        JsonNode get(String path) throws Exception {
-            return send(HttpRequest.newBuilder(URI.create(origin + "/api/v1" + path)).GET()).expect(200);
-        }
-        Result post(String path, UUID key, Integer version, Object body) throws Exception {
-            var request = HttpRequest.newBuilder(URI.create(origin + "/api/v1/appointments" + path))
-                    .header("Content-Type","application/json").header("X-CSRF-TOKEN",csrf)
-                    .header("Idempotency-Key",key.toString());
-            if (version != null) request.header("If-Match","\"" + version + "\"");
-            return send(request.POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))));
-        }
-        Result send(HttpRequest.Builder builder) throws Exception {
-            var response = http.send(builder.timeout(Duration.ofSeconds(15)).build(),HttpResponse.BodyHandlers.ofString());
-            return new Result(response.statusCode(),json.readTree(response.body()));
-        }
-        Map<String,Object> booking(String start, int patient, int therapist, int room, int machine) {
-            var fields = new HashMap<String,Object>();
-            fields.put("patientId",options.get("patients").get(patient).get("id").asString());
-            fields.put("serviceId",options.get("services").get(0).get("id").asString());
-            fields.put("therapistId",resource("THERAPIST",therapist));
-            if (room >= 0) fields.put("roomId",resource("ROOM",room));
-            if (machine >= 0) fields.put("machineId",resource("MACHINE",machine));
-            fields.put("start",start);
-            return fields;
-        }
-        String resource(String kind, int index) {
-            return options.get("resources").valueStream().filter(r -> r.get("kind").asString().equals(kind))
-                    .skip(index).findFirst().orElseThrow().get("id").asString();
-        }
-        JsonNode day(String date) throws Exception { return get("/agenda?date=" + date).get("appointments"); }
-        Result book(Map<String,Object> booking) throws Exception { return post("",UUID.randomUUID(),null,booking); }
-    }
-
-    private static List<Result> compete(Callable<Result> first, Callable<Result> second) throws Exception {
-        var start = new CyclicBarrier(2);
-        try (var threads = Executors.newFixedThreadPool(2)) {
-            var a = threads.submit(() -> { start.await(10,TimeUnit.SECONDS); return first.call(); });
-            var b = threads.submit(() -> { start.await(10,TimeUnit.SECONDS); return second.call(); });
-            return List.of(a.get(30,TimeUnit.SECONDS),b.get(30,TimeUnit.SECONDS));
-        }
-    }
-
+class AgendaHttpIT extends DemoHttpSupport {
     @Test
     void lastMachineHasOneWinnerAndLoserKeepsNoResource() throws Exception {
         var a = center.booking("2027-02-01T09:00",0,0,0,0);
@@ -206,6 +103,138 @@ class AgendaHttpIT {
         booking.put("serviceId",group.get("id").asString());
         center.book(booking).expect(404);
         assertEquals(0,center.day("2027-02-07").size());
+    }
+
+    private static Map<String,Object> performance(Client client, String date) {
+        return Map.of("performedAt",date + "T09:05", "actualMinutes",53, "amountDue","78.90",
+                "therapistId",client.resource("THERAPIST",0));
+    }
+
+    private static Map<String,Object> payment(String id) {
+        return Map.of("chargeId",id, "amount","78.90", "currency","EUR", "paidOn","2025-02-03", "method","Bonifico");
+    }
+
+    @Test
+    void performedVisitAndLaterPaymentRemainSeparateInBothProfiles() throws Exception {
+        var date = "2025-01-29";
+        for (var client : List.of(solo,center)) {
+            int resource = client == solo ? -1 : 0;
+            var booking = client.booking(date + "T09:00",0,0,resource,resource);
+            var id = client.book(booking).expect(201).get("id").asString();
+            var path = "/" + id + "/performance";
+            var visit = performance(client,date);
+            var key = UUID.randomUUID();
+            assertTrue(client.day(date).get(0).get("amountDue").isNull());
+            client.command("/payments",UUID.randomUUID(),1,payment(id)).expect(409);
+            var concurrent = compete(() -> client.post(path,key,1,visit), () -> client.post(path,key,1,visit));
+            var receipt = concurrent.getFirst().expect(200);
+            assertEquals(receipt,concurrent.getLast().expect(200));
+            var row = client.day(date).get(0);
+            assertEquals("PERFORMED", row.get("status").asString());
+            assertEquals(53,row.get("actualMinutes").asInt());
+            assertEquals("78.90",row.get("amountDue").asString());
+            assertTrue(row.get("amountPaid").isNull());
+            assertTrue(row.get("paymentId").isNull());
+            client.post(path,UUID.randomUUID(),2,visit).expect(409);
+            client.post("/"+id+"/cancel",UUID.randomUUID(),2,Map.of("reason","Prova")).expect(409);
+            booking.put("reason","Prova");
+            client.post("/"+id+"/reschedule",UUID.randomUUID(),2,booking).expect(409);
+            var paymentKey = UUID.randomUUID();
+            var paid = client.command("/payments",paymentKey,2,payment(id)).expect(200);
+            assertEquals(paid,client.command("/payments",paymentKey,2,payment(id)).expect(200));
+            assertEquals(receipt,client.post(path,key,1,visit).expect(200));
+            client.command("/payments",UUID.randomUUID(),3,payment(id)).expect(409);
+            var settled = client.day(date).get(0);
+            assertEquals(paid.get("paymentId"),settled.get("paymentId"));
+            assertEquals("78.90",settled.get("amountPaid").asString());
+            assertEquals("Bonifico",settled.get("paymentMethod").asString());
+            assertEquals("2025-02-03",settled.get("paidOn").asString());
+            assertEquals(row.get("performedAt"),settled.get("performedAt"));
+            assertEquals(row.get("startsAt"),settled.get("startsAt"));
+        }
+    }
+
+    @Test
+    void failuresAreAtomicAndBillingUsesTheAuthenticatedOrganization() throws Exception {
+        var date = "2025-01-30";
+        var id = center.book(center.booking(date+"T09:00",0,0,0,0)).expect(201).get("id").asString();
+        var path = "/" + id + "/performance";
+        var visit = new HashMap<>(performance(center,date));
+        solo.post(path,UUID.randomUUID(),1,visit).expect(404);
+        center.post(path,UUID.randomUUID(),null,visit).expect(428);
+        visit.put("therapistId",solo.resource("THERAPIST",0));
+        center.post(path,UUID.randomUUID(),1,visit).expect(404);
+        visit.put("therapistId",center.resource("THERAPIST",1));
+        for (Object minutes : List.of(0,-1,1.5,1441)) {
+            visit.put("actualMinutes",minutes);
+            center.post(path,UUID.randomUUID(),1,visit).expect(400);
+        }
+        visit.put("actualMinutes",55);
+        visit.put("performedAt","2099-01-30T09:00");
+        center.post(path,UUID.randomUUID(),1,visit).expect(400);
+        visit.put("performedAt",date+"T09:00");
+        for (var bad : List.of("-1","5.123","1000000000.00")) {
+            visit.put("amountDue",bad);
+            center.post(path,UUID.randomUUID(),1,visit).expect(400);
+        }
+        assertTrue(center.day(date).get(0).get("amountDue").isNull());
+        visit.put("amountDue","78.90");
+        var key = UUID.randomUUID();
+        center.post(path,key,1,visit).expect(200);
+        assertEquals(center.resource("THERAPIST",1),center.day(date).get(0).get("performedTherapistId").asString());
+        center.book(center.booking(date+"T09:00",0,1,1,1)).expect(409);
+        visit.put("actualMinutes",56);
+        center.post(path,key,1,visit).expect(409);
+        var pay = new HashMap<>(payment(id));
+        solo.command("/payments",UUID.randomUUID(),2,pay).expect(404);
+        assertEquals(0,solo.day(date).size());
+        pay.put("amount","79.90");
+        center.command("/payments",UUID.randomUUID(),2,pay).expect(400);
+        pay.put("amount","78.90");
+        pay.put("paidOn","2099-02-03");
+        center.command("/payments",UUID.randomUUID(),2,pay).expect(400);
+        pay.put("paidOn","2025-02-03");
+        pay.put("currency","USD");
+        center.command("/payments",UUID.randomUUID(),2,pay).expect(400);
+        assertTrue(center.day(date).get(0).get("paidOn").isNull());
+        var competing = compete(() -> center.command("/payments",UUID.randomUUID(),2,payment(id)),
+                () -> center.command("/payments",UUID.randomUUID(),2,payment(id)));
+        assertEquals(List.of(200,412),competing.stream().map(Result::code).sorted().toList());
+
+        // La query omette il filtro organizzativo per verificare le policy del ruolo runtime.
+        try (var connection = java.sql.DriverManager.getConnection(db.getJdbcUrl(), "riabil_runtime", "runtime-demo");
+             var scope = connection.prepareStatement("SELECT set_config('riabil.org_id', ?, true)");
+             var counts = connection.prepareStatement("""
+                     SELECT (SELECT count(*) FROM performed_service WHERE appointment_id=?) AS visits,
+                            (SELECT count(*) FROM individual_charge WHERE appointment_id=?) AS charges,
+                            (SELECT count(*) FROM individual_payment WHERE appointment_id=?) AS payments
+                     """)) {
+            connection.setAutoCommit(false);
+            for (int index = 1; index <= 3; index++) counts.setObject(index, UUID.fromString(id));
+            for (var client : List.of(center,solo)) {
+                scope.setString(1,client.get("/catalog").get("organization").get("id").asString());
+                scope.execute();
+                try (var rows = counts.executeQuery()) {
+                    assertTrue(rows.next());
+                    for (var name : List.of("visits","charges","payments"))
+                        assertEquals(client == center ? 1 : 0, rows.getInt(name),name);
+                }
+                connection.commit();
+            }
+        }
+    }
+
+    @Test
+    void cancelledAppointmentsCannotGeneratePerformanceOrMoney() throws Exception {
+        var date = "2025-01-31";
+        var id = solo.book(solo.booking(date+"T09:00",0,0,-1,-1)).expect(201).get("id").asString();
+        solo.post("/"+id+"/cancel",UUID.randomUUID(),1,Map.of("reason","Prova")).expect(200);
+        solo.post("/"+id+"/performance",UUID.randomUUID(),2,performance(solo,date)).expect(409);
+        solo.command("/payments",UUID.randomUUID(),2,payment(id)).expect(409);
+        var row = solo.day(date).get(0);
+        for (var field : List.of("performedAt","actualMinutes","amountDue","paymentId","amountPaid")) {
+            assertTrue(row.get(field).isNull(),field);
+        }
     }
 
     @Test

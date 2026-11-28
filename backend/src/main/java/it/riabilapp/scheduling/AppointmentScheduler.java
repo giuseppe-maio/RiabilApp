@@ -1,6 +1,6 @@
 package it.riabilapp.scheduling;
 
-import it.riabilapp.identity.OrganizationContext;
+import it.riabilapp.scheduling.AppointmentCommands.Receipt;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -9,50 +9,32 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import tools.jackson.databind.ObjectMapper;
 
 @Service
 class AppointmentScheduler {
     record Booking(UUID patientId, UUID serviceId, UUID therapistId, UUID roomId, UUID machineId,
                    LocalDateTime start, String reason) {}
-    record Receipt(UUID id, int version, String status) {}
     record Existing(UUID patientId, UUID serviceId, int version, String status) {}
     record Command(String operation, UUID target, Integer expectedVersion, Booking booking, String reason) {}
     record Visit(OffsetDateTime startsAt, OffsetDateTime endsAt, String place) {}
-    record SavedCommand(String hash, UUID id, int version, String status) {}
 
     private final JdbcClient jdbc;
-    private final OrganizationContext organizations;
-    private final ObjectMapper json;
+    private final AppointmentCommands commands;
     private final TravelTimePort travel;
 
-    AppointmentScheduler(JdbcClient jdbc, OrganizationContext organizations, ObjectMapper json, TravelTimePort travel) {
+    AppointmentScheduler(JdbcClient jdbc, AppointmentCommands commands, TravelTimePort travel) {
         this.jdbc = jdbc;
-        this.organizations = organizations;
-        this.json = json;
+        this.commands = commands;
         this.travel = travel;
     }
 
-    @Transactional
     public Receipt execute(String actor, UUID key, Command command) {
-        var org = organizations.open(actor);
-        // Serializza i comandi di agenda per organizzazione fino al commit, anche se il giorno è vuoto.
-        jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(CAST(? AS text),0))")
-                .param(org.id()).query((rs, row) -> true).single();
-        var hash = jdbc.sql("SELECT encode(sha256(convert_to(?, 'UTF8')), 'hex')")
-                .param(json.writeValueAsString(command)).query(String.class).single();
-        var saved = jdbc.sql("""
-                SELECT encode(payload_hash,'hex') AS hash, appointment_id AS id, version, status FROM agenda_command
-                WHERE org_id=current_org() AND actor=? AND operation=? AND request_key=?
-                """).params(actor, command.operation(), key).query(SavedCommand.class).optional();
-        if (saved.isPresent()) {
-            var old = saved.get();
-            if (!old.hash().equals(hash)) throw conflict("Chiave di ripetizione già usata per un altro comando.");
-            return new Receipt(old.id(), old.version(), old.status());
-        }
+        return commands.execute(actor, key, command.operation(), command, command.reason(),
+                org -> apply(command, ZoneId.of(org.timezone())));
+    }
 
+    private Receipt apply(Command command, ZoneId zone) {
         var id = command.target() == null ? UUID.randomUUID() : command.target();
         int version = command.target() == null ? 1 : nextVersion(command);
         boolean cancel = command.operation().equals("cancel");
@@ -60,16 +42,9 @@ class AppointmentScheduler {
             jdbc.sql("UPDATE appointment SET status='CANCELLED', version=? WHERE org_id=current_org() AND id=?").params(version,id).update();
             jdbc.sql("UPDATE resource_allocation SET active=false WHERE org_id=current_org() AND appointment_id=?").param(id).update();
         } else {
-            book(id, version, command.booking(), ZoneId.of(org.timezone()));
+            book(id, version, command.booking(), zone);
         }
-        var result = new Receipt(id, version, cancel ? "CANCELLED" : "BOOKED");
-        jdbc.sql("""
-                INSERT INTO agenda_command(org_id,actor,operation,request_key,payload_hash,appointment_id,version,status,reason)
-                VALUES (current_org(),:actor,:operation,:key,decode(:hash,'hex'),:id,:version,:status,:reason)
-                """).param("actor", actor).param("operation", command.operation()).param("key", key)
-                .param("hash",hash).param("id",id).param("version",version).param("status",result.status())
-                .param("reason",command.reason()).update();
-        return result;
+        return new Receipt(id, version, cancel ? "CANCELLED" : "BOOKED", null);
     }
 
     private int nextVersion(Command command) {
@@ -78,7 +53,7 @@ class AppointmentScheduler {
         if (command.expectedVersion() != old.version()) {
             throw new ResponseStatusException(HttpStatus.PRECONDITION_FAILED, "Appuntamento aggiornato. Ricarica l’agenda.");
         }
-        if (!old.status().equals("BOOKED")) throw conflict("Appuntamento già annullato.");
+        if (!old.status().equals("BOOKED")) throw conflict("Si può modificare solo un appuntamento prenotato.");
         if (command.reason() == null || command.reason().isBlank() || command.reason().length() > 250) {
             throw invalid("Inserisci una motivazione da 1 a 250 caratteri.");
         }
@@ -97,8 +72,11 @@ class AppointmentScheduler {
             throw invalid("Indica un orario locale valido con precisione al minuto.");
         var plan = jdbc.sql(AgendaReader.PLANS + " AND s.id=?").param(b.serviceId())
                 .query(AgendaReader.ServicePlan.class).optional().orElseThrow(AppointmentScheduler::unavailable);
-        var patient = jdbc.sql("SELECT id,name,home_location FROM patient WHERE org_id=current_org() AND id=?")
+        var patient = jdbc.sql("SELECT id,name,home_location,active FROM patient WHERE org_id=current_org() AND id=?")
                 .param(b.patientId()).query(AgendaReader.Patient.class).optional().orElseThrow(AppointmentScheduler::unavailable);
+        if (!jdbc.sql("SELECT patient_available(p,?) FROM patient p WHERE org_id=current_org() AND id=?")
+                .params(b.start().toLocalDate(),b.patientId()).query(Boolean.class).single())
+            throw conflict("Paziente inattivo o disponibilità da verificare per questa data.");
         if (plan.needsRoom() != (b.roomId() != null) || plan.needsMachine() != (b.machineId() != null))
             throw invalid("Le risorse selezionate devono corrispondere alla prestazione.");
         var start = b.start().atOffset(offsets.getFirst());
@@ -106,6 +84,9 @@ class AppointmentScheduler {
         var resources = new ArrayList<AgendaReader.Resource>();
         resources.add(resource(b.therapistId(), "THERAPIST"));
         String place = patient.homeLocation();
+        if (!jdbc.sql("SELECT patient_available(p,?) FROM patient p WHERE org_id=current_org() AND id=?")
+                .params(b.start().toLocalDate(),b.patientId()).query(Boolean.class).single())
+            throw conflict("Paziente inattivo o disponibilità da verificare per questa data.");
         if (plan.needsRoom()) {
             var room = resource(b.roomId(), "ROOM");
             resources.add(room);
@@ -113,14 +94,17 @@ class AppointmentScheduler {
         }
         if (plan.needsMachine()) resources.add(resource(b.machineId(), "MACHINE"));
         if (place == null || place.isBlank()) throw invalid("Luogo della visita da verificare.");
-        var localEnd = end.atZoneSameInstant(zone);
         for (var resource : resources) {
-            if (!b.start().toLocalDate().equals(localEnd.toLocalDate()) || b.start().toLocalTime().isBefore(resource.opensAt())
-                    || localEnd.toLocalTime().isAfter(resource.closesAt())) {
-                throw conflict("Risorsa fuori disponibilità: " + resource.name());
-            }
+            boolean available = jdbc.sql("SELECT resource_available(r,?,?,?,NULL) FROM schedule_resource r WHERE org_id=current_org() AND id=?")
+                    .params(start,end,zone.getId(),resource.id()).query(Boolean.class).single();
+            if (!available) throw conflict("Risorsa fuori disponibilità: " + resource.name());
         }
         if (plan.locationKind().equals("HOME")) checkTravel(id, b.therapistId(), start, end, place);
+        boolean groupConflict = jdbc.sql("""
+                SELECT EXISTS (SELECT FROM group_participation WHERE org_id=current_org() AND patient_id=?
+                    AND status NOT IN ('ABSENT','RELEASED') AND occupied && tstzrange(?,?,'[)'))
+                """).params(b.patientId(),start,end).query(Boolean.class).single();
+        if (groupConflict) throw conflict("Il paziente ha già un impegno di gruppo in questo intervallo.");
         if (version == 1) {
             jdbc.sql("""
                     INSERT INTO appointment(org_id,id,patient_id,service_id,starts_at,ends_at,place,status,version)
@@ -141,7 +125,7 @@ class AppointmentScheduler {
     }
 
     private AgendaReader.Resource resource(UUID id, String kind) {
-        return jdbc.sql("SELECT id,name,kind,opens_at,closes_at FROM schedule_resource WHERE org_id=current_org() AND id=? AND kind=?")
+        return jdbc.sql("SELECT id,name,kind,opens_at,closes_at,active FROM schedule_resource WHERE org_id=current_org() AND id=? AND kind=?")
                 .params(id,kind).query(AgendaReader.Resource.class).optional().orElseThrow(AppointmentScheduler::unavailable);
     }
 
