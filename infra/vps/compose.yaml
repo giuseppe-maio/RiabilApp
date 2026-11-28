@@ -1,0 +1,18 @@
+services:
+  db:
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${VPS_DB_ADMIN:?}
+      VPS_DB_MIGRATOR: ${VPS_DB_MIGRATOR:?}
+      VPS_DB_RUNTIME: ${VPS_DB_RUNTIME:?}
+    volumes:
+      # Compose risolve i percorsi rispetto al primo file in infra/compose.
+      - ../vps/ruoli.sql:/docker-entrypoint-initdb.d/02-vps-ruoli.sql:ro
+  migrate:
+    environment:
+      DB_PASSWORD: ${VPS_DB_MIGRATOR:?}
+  app:
+    restart: unless-stopped
+    environment:
+      DB_PASSWORD: ${VPS_DB_RUNTIME:?}
+      SERVER_FORWARD_HEADERS_STRATEGY: native

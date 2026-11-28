@@ -1,6 +1,9 @@
 #requires -Version 7.3
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidatePattern('^riabilapp-prova-[a-f0-9]{32}$')][string]$Progetto)
+param(
+    [Parameter(Mandatory)][ValidatePattern('^riabilapp-prova-[a-f0-9]{32}$')][string]$Progetto,
+    [datetime]$DataRiferimento
+)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $compose = Join-Path $PSScriptRoot '../infra/compose/compose.yaml'
@@ -8,6 +11,7 @@ $addr = (docker compose -p $Progetto -f $compose port app 8080).Trim()
 if ($addr -notmatch '^127\.0\.0\.1:\d+$') { throw 'Serve una prova locale avviata da avvia-prova.ps1.' }
 $base = "http://$addr"
 $today = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTimeOffset]::UtcNow,'Europe/Rome').Date
+if ($PSBoundParameters.ContainsKey('DataRiferimento')) { $today = $DataRiferimento.Date }
 $visitDay = $today.AddDays(-1).ToString('yyyy-MM-dd')
 $month = $today.AddMonths(1).ToString('yyyy-MM')
 function Connect-Demo([string]$Actor) {
