@@ -296,6 +296,11 @@ dei due piloti richiedono ancora il confronto con i referenti.
 
 ## Lavoro e tracciabilità
 
+Il progetto segue Gitflow. Fino al rilascio della 1.0 si può lavorare
+direttamente su `develop`, il ramo predefinito. Il primo rilascio su
+`master` sarà la versione 1.0. Il flusso per funzionalità, rilasci e
+correzioni urgenti è descritto in [AGENTS.md](AGENTS.md#sviluppo-e-rilasci-con-gitflow).
+
 Ogni incremento deve indicare requisiti interessati, comportamento realizzato,
 comandi eseguiti e risultati osservati. Conservare la distinzione fra progettato,
 implementato e verificato. Le decisioni aperte non diventano approvate per effetto

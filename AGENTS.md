@@ -44,3 +44,16 @@ Riporta sempre cosa è stato eseguito, cosa ha funzionato e cosa resta da verifi
 La prima attività richiesta nel messaggio di avvio riguarda ambiente, repository
 locale e fondazione eseguibile. La pubblicazione del repository e il rilascio
 dei servizi saranno attività successive, secondo le istruzioni dell'utente.
+
+## Sviluppo e rilasci con Gitflow
+
+Il ramo predefinito è `develop`. Fino al rilascio della versione 1.0 si può
+lavorare e pubblicare i commit direttamente su `develop`. `master` rimane
+vuoto fino al primo rilascio 1.0.
+
+Per le funzionalità in Gitflow, apri `feature/*` da `develop` e reintegra
+il lavoro in `develop`. Per preparare un rilascio, apri `release/*` da
+`develop`. Alla pubblicazione, unisci il ramo di rilascio in `master`,
+applica il tag di versione (es. `v1.0.0`) su `master` e riporta le modifiche
+in `develop`. Per correggere una versione pubblicata, apri `hotfix/*` da
+`master` e chiudilo su entrambi i rami, con un nuovo tag su `master`.
