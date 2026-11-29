@@ -19,8 +19,8 @@ $weekday = ([int]$today.DayOfWeek + 6) % 7
 $monday = $today.AddDays(-$weekday)
 if ($weekday -ge 5) { $monday = $monday.AddDays(7) }
 function Connect-Demo([string]$Actor) {
-    $script:client = [Microsoft.PowerShell.Commands.WebRequestSession]::new()
-    $csrf = (Invoke-RestMethod "$base/api/v1/session" -WebSession $client).csrf
+    $csrf = (Invoke-RestMethod "$base/api/v1/session" -SessionVariable actorSession).csrf
+    $script:client = $actorSession
     Invoke-WebRequest "$base/login" -WebSession $client -Method Post -Body @{username=$Actor;password='demo';_csrf=$csrf} | Out-Null
     $current = Invoke-RestMethod "$base/api/v1/session" -WebSession $client
     if ($current.subject -ne $Actor) { throw "Accesso non riuscito per $Actor" }

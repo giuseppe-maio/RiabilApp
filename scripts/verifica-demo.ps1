@@ -15,8 +15,7 @@ $profiles = @(
     @{ subject = 'centro.demo'; profile = 'CENTER'; modes = 'INDIVIDUAL,GROUP'; therapists = 4; admins = 1 }
 )
 foreach ($p in $profiles) {
-    $client = [Microsoft.PowerShell.Commands.WebRequestSession]::new()
-    $before = Invoke-WebRequest $catalog -WebSession $client -SkipHttpErrorCheck
+    $before = Invoke-WebRequest $catalog -SessionVariable client -SkipHttpErrorCheck
     Assert-Equal $before.StatusCode 401 'Catalogo anonimo'
     $form = @{ username = $p.subject; password = 'demo' }
     $login = [uri]::new($BaseUrl, '/login')
