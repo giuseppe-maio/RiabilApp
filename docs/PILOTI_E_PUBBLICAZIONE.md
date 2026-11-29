@@ -1,4 +1,4 @@
-# Collaudo dei piloti e pubblicazione della demo 0.10.0
+# Collaudo dei piloti e distribuzione della demo locale
 
 ## Preparare una sessione
 
@@ -12,7 +12,7 @@ $schede = New-Item -ItemType Directory -Path (Join-Path 'piloti-locali' $prova.P
 Copy-Item docs/piloti/*.md -Destination $schede.FullName
 ```
 
-Apri l’URL della prova. **GiornoVisite** è ieri nel fuso Europe/Rome, **MesePosturale** è il mese successivo. Scegli il giorno o il mese indicato dal programma. Ogni esecuzione prepara due organizzazioni sintetiche, un progetto Compose e un volume propri. Per ricominciare ripeti il comando e usa il nuovo URL. Per sospendere e riprendere gli stessi dati usa `docker compose -p $prova.Progetto -f infra/compose/compose.yaml stop` e poi `docker compose -p $prova.Progetto -f infra/compose/compose.yaml start`. Recupera l’indirizzo con `docker compose -p $prova.Progetto -f infra/compose/compose.yaml port app 8080`.
+Apri l’URL della prova. Nella versione locale 0.11.0 **SettimanaAgenda** indica il lunedì dei 12 pazienti prenotati per organizzazione. **GiornoVisite** è ieri nel fuso Europe/Rome, **MesePosturale** è il mese successivo. Per i casi della singola giornata scegli **Agenda → Giornaliera**. Ogni esecuzione prepara due organizzazioni sintetiche, un progetto Compose e un volume propri. Per ricominciare ripeti il comando e usa il nuovo URL. Per sospendere e riprendere gli stessi dati usa `docker compose -p $prova.Progetto -f infra/compose/compose.yaml stop` e poi `docker compose -p $prova.Progetto -f infra/compose/compose.yaml start`. Recupera l’indirizzo con `docker compose -p $prova.Progetto -f infra/compose/compose.yaml port app 8080`.
 
 | Chi partecipa | Punto di partenza | Evidenza da raccogliere |
 | --- | --- | --- |

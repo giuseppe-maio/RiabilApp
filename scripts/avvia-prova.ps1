@@ -2,7 +2,8 @@
 [CmdletBinding(DefaultParameterSetName='Vuota')]
 param(
     [Parameter(Mandatory,ParameterSetName='Ripristino')][string]$Archivio,
-    [Parameter(Mandatory,ParameterSetName='Ripristino')][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$SHA256
+    [Parameter(Mandatory,ParameterSetName='Ripristino')][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$SHA256,
+    [ValidateRange(0,65535)][int]$Porta = 0
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
@@ -17,7 +18,7 @@ if ($restoring) {
     if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -ne $SHA256) { throw 'SHA-256 diverso da quello fornito per la copia.' }
 }
 try {
-    $env:RIABIL_PORT = '0'
+    $env:RIABIL_PORT = $Porta.ToString()
     docker @dc up -d --wait --wait-timeout 120 db | Out-Host
     if ($restoring) {
         # Il progetto ha un identificativo nuovo ad ogni esecuzione. L'init crea ruoli ed estensione.
@@ -35,8 +36,10 @@ try {
     $addr = (docker @dc port app 8080).Trim()
     if ($addr -notmatch '^127\.0\.0\.1:\d+$') { throw "Porta loopback inattesa: $addr" }
     $url = "http://$addr/"
-    & (Join-Path $PSScriptRoot 'verifica-demo.ps1') -BaseUrl $url | Out-Host
     $scenari = if (!$restoring) { & (Join-Path $PSScriptRoot 'scenari-prova.ps1') -Progetto $project }
+    $smoke = @{BaseUrl=$url}
+    if ($scenari) { $smoke.SettimanaAgenda = $scenari.SettimanaAgenda }
+    & (Join-Path $PSScriptRoot 'verifica-demo.ps1') @smoke | Out-Host
     $timer.Stop()
     [pscustomobject]@{ Progetto=$project; URL=$url; Ripristinato=$restoring; Scenari=$scenari; Secondi=[math]::Round($timer.Elapsed.TotalSeconds,1) }
 } catch {

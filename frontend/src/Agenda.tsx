@@ -1,36 +1,23 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
-type Item = { id: string; name: string };
-type Patient = Item & { homeLocation: string | null; active:boolean };
-type Resource = Item & { kind: "THERAPIST" | "ROOM" | "MACHINE"; opensAt: string; closesAt: string; active:boolean };
-type Plan = Item & { durationMinutes: number; locationKind: string; needsRoom: boolean; needsMachine: boolean };
-type Entry = {
-  id: string; patientId: string; serviceId: string; therapistId: string; roomId: string | null; machineId: string | null;
-  startsAt: string; endsAt: string; place: string; status: "BOOKED" | "CANCELLED" | "PERFORMED"; version: number;
-  performedAt: string | null; performedTherapistId: string | null; actualMinutes: number | null;
-  remaining: string | null; amountDue: string | null; paymentId: string | null; amountPaid: string | null; paidOn: string | null; paymentMethod: string | null;
-};
-type Day = { date: string; timezone: string; patients: Patient[]; resources: Resource[]; services: Plan[]; appointments: Entry[]; groupSessions: { id: string; name: string; therapist: string; room: string; startsAt: string; endsAt: string; cancelled: boolean }[] };
-type Editor = { action: "book" } | { action: "reschedule" | "cancel" | "performance" | "payment"; entry: Entry };
+import { agendaUrl, localInput, optionLabel, shiftDate, weekRows } from "./agendaData";
+import type { Item, Entry, AgendaData, AgendaSelection } from "./agendaData";
+import { WeekGrid } from "./WeekGrid";
+import { useQueryData } from "./useQueryData";
 
-function localInput(instant: string, timezone: string) {
-  const formatter = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-  });
-  return formatter.format(new Date(instant)).replace(" ", "T");
-}
+type Editor = ({ action: "book" } | { action: "reschedule" | "cancel" | "performance" | "payment"; entry: Entry }) & { start?: string };
 
 function euro(amount: string) { return amount.replace(".", ",") + " €"; }
 
 function italianDate(iso: string) { return iso.split("-").reverse().join("/"); }
 
 function Choices({ items }: { items: Item[] }) {
-  return items.map(item => <option key={item.id} value={item.id}>{item.name}{items.some(x=>x.id!==item.id && x.name===item.name)?" · "+item.id.slice(0,8):""}</option>);
+  return items.map(item => <option key={item.id} value={item.id}>{optionLabel(item, items)}</option>);
 }
 
-function AppointmentForm({ day, editor, csrf, close, saved }: {
-  day: Day; editor: Editor; csrf: string; close: () => void; saved: (date: string, message: string) => void;
+function AppointmentForm({ day, editor, csrf, therapist, close, saved }: {
+  day: AgendaData; editor: Editor; csrf: string; therapist: string; close: () => void; saved: (date: string, message: string, therapist: string) => void;
 }) {
   const entry = "entry" in editor ? editor.entry : undefined;
   const [serviceId, setServiceId] = useState(entry?.serviceId ?? day.services[0]?.id ?? "");
@@ -38,6 +25,8 @@ function AppointmentForm({ day, editor, csrf, close, saved }: {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const busy = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
   const retry = useRef({ signature: "", key: "" });
   const plan = day.services.find(s => s.id === serviceId);
   const home = day.patients.find(p => p.id === patientId)?.homeLocation;
@@ -88,7 +77,7 @@ function AppointmentForm({ day, editor, csrf, close, saved }: {
         throw new Error(problem?.detail || "Operazione non riuscita. Aggiorna l’agenda e riprova.");
       }
       const messages = { performance: "Visita svolta e importo dovuto registrati.", payment: "Incasso registrato.", book: "Prenotazione confermata.", reschedule: "Appuntamento spostato.", cancel: "Appuntamento annullato." };
-      saved(start.slice(0, 10) || day.date, messages[editor.action]);
+      saved(start.slice(0, 10) || day.date, messages[editor.action], field("therapist"));
     } catch (e) {
       setError(e instanceof TypeError ? "Risposta del server non disponibile. Riprova per verificare l’esito." :
         e instanceof Error ? e.message : "Impossibile completare l’operazione.");
@@ -99,7 +88,7 @@ function AppointmentForm({ day, editor, csrf, close, saved }: {
   }
 
   return <form className="booking-form" onSubmit={submit}>
-    <h3>{title}</h3>
+    <h3 ref={heading} tabIndex={-1}>{title}</h3>
     {entry && <p>{day.patients.find(p => p.id === entry.patientId)?.name} · {localInput(entry.startsAt, day.timezone).replace("T", " alle ")}</p>}
     <fieldset disabled={pending}>
       {booking && <>
@@ -108,8 +97,8 @@ function AppointmentForm({ day, editor, csrf, close, saved }: {
         <label>Prestazione<select value={serviceId} disabled={!!entry} onChange={e => setServiceId(e.target.value)} required>
           <Choices items={day.services}/></select></label>
         <label>Inizio ({day.timezone})<input type="datetime-local" name="start" required
-          defaultValue={entry ? localInput(entry.startsAt,day.timezone) : day.date + "T09:00"}/></label>
-        <label>Terapista<select name="therapist" defaultValue={entry?.therapistId} required>
+          defaultValue={editor.start ?? (entry ? localInput(entry.startsAt,day.timezone) : day.date + "T09:00")}/></label>
+        <label>Terapista<select name="therapist" defaultValue={entry?.therapistId ?? (therapist || undefined)} required>
           <Choices items={day.resources.filter(r => r.active && r.kind === "THERAPIST")}/></select></label>
         {plan?.needsRoom && <label>Stanza<select name="room" defaultValue={entry?.roomId ?? undefined} required>
           <Choices items={day.resources.filter(r => r.active && r.kind === "ROOM")}/></select></label>}
@@ -140,55 +129,62 @@ function AppointmentForm({ day, editor, csrf, close, saved }: {
   </form>;
 }
 
-export function Agenda({ csrf }: { csrf: string }) {
-  const [date,setDate] = useState("");
-  const [therapist,setTherapist] = useState("");
+export function Agenda({ csrf, selection, change, openReports }: {
+  csrf: string; selection: AgendaSelection; change: (selection: AgendaSelection) => void; openReports: (date: string) => void;
+}) {
+  const { period, date, therapist } = selection;
   const [revision,setRevision] = useState(0);
-  const [day,setDay] = useState<Day | null>(null);
   const [editor,setEditor] = useState<Editor | null>(null);
-  const [error,setError] = useState("");
   const [notice,setNotice] = useState("");
-  useEffect(() => {
-    const controller = new AbortController();
-    const params = new URLSearchParams();
-    if (date) params.set("date", date);
-    if (therapist) params.set("therapistId", therapist);
-    setDay(null);
-    setError("");
-    async function load() {
-      try {
-        const response = await fetch("/api/v1/agenda?" + params, { signal: controller.signal, cache: "no-store" });
-        if (!response.ok) throw new Error();
-        const data: Day = await response.json();
-        if (!controller.signal.aborted) setDay(data);
-      } catch {
-        if (!controller.signal.aborted) setError("Impossibile caricare l’agenda.");
-      }
-    }
-    void load();
-    return () => controller.abort();
-  }, [date,therapist,revision]);
+  const result = useQueryData<AgendaData>(agendaUrl(selection), revision, "Impossibile caricare l’agenda.");
+  const day = result?.data, error = result?.error;
+  const week = useMemo(() => period === "week" && day ? weekRows(day) : null, [period, day]);
   function refresh() { setEditor(null); setRevision(n => n+1); }
-  function saved(newDate: string, message: string) { setNotice(message); setDate(newDate); setTherapist(""); refresh(); }
+  function saved(newDate: string, message: string, assigned: string) {
+    setNotice(message);
+    const weekend = [0, 6].includes(new Date(newDate + "T00:00:00Z").getUTCDay());
+    change({ date: newDate, period: weekend ? "day" : period, therapist: therapist && assigned ? assigned : therapist });
+    refresh();
+  }
+  function navigate(value: string, nextPeriod = period) {
+    setNotice("");
+    change({ ...selection, date: value, period: nextPeriod });
+  }
   function open(editor: Editor) { setNotice(""); setEditor(editor); }
   const label = (items: Item[], id: string | null) => items.find(item => item.id === id)?.name;
   return <section aria-labelledby="agenda-title" className="agenda">
-    <div className="agenda-head"><h2 id="agenda-title">Agenda individuale</h2>
-      {!editor && day && <button onClick={() => open({action:"book"})}>Nuova prenotazione</button>}
+    <div className="agenda-head"><h2 id="agenda-title">Agenda</h2>
+      {!editor && day && <div className="actions">
+        <button className="secondary" onClick={() => openReports(date || day.date)}>Stampe PDF</button>
+        <button onClick={() => open({action:"book"})}>Nuova prenotazione</button>
+      </div>}
     </div>
     {notice && <p role="status">{notice}</p>}
     {error && <><p role="alert">{error}</p><button className="secondary" onClick={refresh}>Riprova</button></>}
     {!day && !error && <p role="status">Caricamento agenda…</p>}
     {day && <>
       {editor ? <AppointmentForm key={editor.action + ("entry" in editor ? editor.entry.id : "")} day={day} editor={editor}
-        csrf={csrf} close={refresh} saved={saved}/> :
+        csrf={csrf} therapist={therapist} close={refresh} saved={saved}/> : <>
+        <div className="workspace-nav period-switch" role="group" aria-label="Vista agenda">
+          <button aria-pressed={period === "day"} onClick={() => navigate(date, "day")}>Giornaliera</button>
+          <button aria-pressed={period === "week"} onClick={() => navigate(date, "week")}>Settimanale</button>
+        </div>
         <div className="agenda-filters">
-          <label>Giorno<input type="date" value={day.date} onChange={e => {setNotice(""); setDate(e.target.value);}}/></label>
+          {week && <button className="secondary" onClick={() => navigate(shiftDate(day.date, -7))}>Settimana precedente</button>}
+          <label>{week ? "Settimana del" : "Giorno"}<input type="date" value={date || day.date} onChange={e => navigate(e.target.value)}/></label>
+          {week && <button className="secondary" onClick={() => navigate(shiftDate(day.date, 7))}>Settimana successiva</button>}
           {day.resources.filter(r => r.kind === "THERAPIST").length > 1 &&
-            <label>Filtra per terapista<select value={therapist} onChange={e => {setNotice(""); setTherapist(e.target.value);}}>
+            <label>Filtra per terapista<select value={therapist} onChange={e => {setNotice(""); change({...selection, date:date || day.date, therapist:e.target.value});}}>
               <option value="">Tutti i terapisti</option><Choices items={day.resources.filter(r => r.kind === "THERAPIST")}/></select></label>}
           <button className="secondary" onClick={refresh}>Aggiorna</button>
-        </div>}
+        </div>
+      </>}
+      {week ? <>
+        <h3 className="week-heading">Dal {italianDate(day.date)} al {italianDate(week.days[4].date)}</h3>
+        {!editor && <p className="week-hint">Seleziona + per prenotare. Per cambiare giorno o orario, trascina la visita oppure scegli Sposta.</p>}
+        <WeekGrid week={week} editing={!!editor} book={start => open({action:"book", start})}
+          move={(entry, start) => open({action:"reschedule", entry, start})} showDay={d => navigate(d, "day")}/>
+      </> : <>
       {day.appointments.length === 0 && day.groupSessions.length === 0 && <p className="empty">Nessun appuntamento per la giornata selezionata.</p>}
       {day.groupSessions.length > 0 && <div><h3>Sedute di gruppo</h3><ul className="visits">{day.groupSessions.map(s =>
         <li key={s.id}><strong>{localInput(s.startsAt,day.timezone).slice(11)}–{localInput(s.endsAt,day.timezone).slice(11)}</strong>
@@ -213,6 +209,7 @@ export function Agenda({ csrf }: { csrf: string }) {
           <button className="secondary" onClick={() => open({action:"cancel",entry:a})}>Annulla</button>
         </div>}
       </li>)}</ul>
+      </>}
     </>}
   </section>;
 }

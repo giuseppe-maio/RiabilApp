@@ -25,8 +25,10 @@ class AgendaController {
 
     @GetMapping("/agenda")
     AgendaReader.Day agenda(Principal actor, @RequestParam(required = false) LocalDate date,
-                            @RequestParam(required = false) UUID therapistId) {
-        return agendas.read(actor.getName(), date, therapistId);
+                            @RequestParam(required = false) UUID therapistId,
+                            @RequestParam(defaultValue = "day") AgendaReader.Period period,
+                            @RequestParam(defaultValue = "false") boolean preferPopulatedWeek) {
+        return agendas.read(actor.getName(), date, therapistId, period, preferPopulatedWeek);
     }
 
     @PostMapping("/appointments")

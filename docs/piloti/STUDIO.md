@@ -14,6 +14,8 @@ Copia questa scheda in `piloti-locali/`. Registra solo il codice della sessione,
 
 Apri l’URL restituito da `scripts/avvia-prova.ps1`. Scegli **Entra nello studio**. Usa il **GiornoVisite** mostrato dallo script. Ripeti ogni caso prima nella procedura abituale con gli stessi dati sintetici e poi nella demo. Cronometra dall’inizio dell’azione alla conferma visibile. Conta come passaggio manuale anche una verifica fatta fuori dall’app.
 
+All’accesso verifica le 12 visite domiciliari della settimana in **SettimanaAgenda**. In **Report** scarica il PDF settimanale e un facsimile per uno dei pazienti. Per A1 e A2 seleziona **Giornaliera** e il giorno indicato in **GiornoVisite**.
+
 | Caso | Azione del professionista | Cosa controllare |
 | --- | --- | --- |
 | A1 · Trasferimento | Nell’agenda trovi **Paziente Alba** alle 09:15 per 45 minuti. Prenota **Paziente Bruno** nell’altro domicilio alle 10:20. Prova poi le 10:30. | Il primo orario segnala il conflitto. Il secondo viene salvato una volta. Registra quanto è chiaro il motivo e quanto tempo serve per correggere. RF-AGE-005/006, DEC-003. |

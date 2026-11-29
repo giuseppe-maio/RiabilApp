@@ -13,6 +13,8 @@ Copia la scheda in `piloti-locali/`. Registra il ruolo che svolge ciascuna azion
 
 Dall’URL di `scripts/avvia-prova.ps1` scegli **Entra nel centro**. Usa il **GiornoVisite** e il **MesePosturale** indicati. Ripeti i casi con gli stessi dati sintetici nella procedura abituale e in RiabilApp. Misura ciascun percorso dalla richiesta alla conferma. Annota separatamente gli interventi dell’amministrazione e quelli del terapista.
 
+All’accesso verifica le 12 visite individuali della settimana in **SettimanaAgenda**. Filtra per terapista e usa **Stampe PDF** per ottenere il riepilogo filtrato. Per B1 seleziona **Giornaliera** e la data **GiornoVisite**.
+
 | Caso | Azioni | Cosa osservare |
 | --- | --- | --- |
 | B1 · Conflitto macchina | Alle 09:00 c’è la visita di **Paziente Celeste** con Terapista 1, Stanza A e Macchinario A. Prova a prenotare Dario con Terapista 2, Stanza B e lo stesso macchinario. Riprova con Macchinario B. | Il conflitto riguarda la macchina condivisa. Conta prenotazioni riuscite, segnalazioni e lavoro manuale per trovare l’alternativa. RF-AGE-001, RF-RIS-003/004. |

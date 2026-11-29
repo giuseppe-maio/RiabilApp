@@ -1,6 +1,6 @@
 # RiabilApp
 
-Demo locale 0.10.0 per Windows. Baseline delle analisi **v1.2** del 23 novembre 2026.
+Demo locale **0.11.0** per Windows. Baseline delle analisi **v1.2** del 23 novembre 2026.
 
 ## Stato effettivo
 
@@ -24,25 +24,23 @@ Il server assegna l'organizzazione alla sessione e
 PostgreSQL applica Row Level Security. Nel centro sono presenti quattro terapisti
 e un amministratore distinto. Identità e prestazioni sono sintetiche.
 
-## Provare la versione 0.10.0
+## Provare la demo locale 0.11.0
 
-Con Git, PowerShell 7.3 o successivo e Docker con container Linux, esegui:
+Estrai il pacchetto **RiabilApp-demo-0.11.0.zip**. Apri PowerShell 7.3 o successivo nella cartella che contiene questo README, con Docker Desktop avviato in modalità container Linux. Dalla stessa cartella puoi avviare la prova anche se lavori sui sorgenti.
 
 ```powershell
-git clone --branch v0.10.0 https://github.com/giuseppe-maio/RiabilApp.git
-Set-Location RiabilApp
 $prova = ./scripts/avvia-prova.ps1
 $prova.URL
 $prova.Scenari
 ```
 
-Se hai già la cartella con questa versione, parti da `$prova = ./scripts/avvia-prova.ps1`.
-Apri l’URL stampato. Per lo **studio**, segui Alba dalla visita all’incasso. Per il
-**centro**, prova il conflitto sul macchinario, l’ultimo posto, il recupero e la quota.
-Ogni avvio prepara un volume indipendente con dati sintetici e restituisce le date
-da selezionare. La prima compilazione richiede una connessione Internet.
+Apri l’URL stampato sul computer che esegue Docker. **Entra nello studio** apre l’agenda domiciliare con 12 pazienti sintetici prenotati su cinque giorni. **Entra nel centro** apre l’agenda con altri 12 pazienti, quattro terapisti, stanze e macchinari. Entrambi i profili hanno anche una visita svolta con un incasso nel mese di avvio.
 
-[Prova dello studio](docs/piloti/STUDIO.md) · [Prova del centro](docs/piloti/CENTRO.md) · [Guida al collaudo, alle copie e alla pubblicazione](docs/PILOTI_E_PUBBLICAZIONE.md)
+Premi **+** per inserire una visita o **Sposta** per riprogrammarla. In **Report** puoi scaricare il riepilogo settimanale, i facsimili privacy e consenso, oppure consultare il riepilogo economico. **Cambia profilo** riapre la scelta tra studio e centro.
+
+**SettimanaAgenda** è il lunedì della settimana preparata, quella corrente nei giorni lavorativi e la successiva nel weekend. **GiornoVisite** indica il giorno degli esempi guidati di Alba e Celeste e **MesePosturale** il mese dei gruppi. Ogni esecuzione dello script crea una prova con volume proprio. La prima build richiede una connessione Internet. Per scegliere la porta, ad esempio 18081, usa `./scripts/avvia-prova.ps1 -Porta 18081`.
+
+[Guida del pacchetto locale](docs/DEMO_LOCALE.md) · [Prova dello studio](docs/piloti/STUDIO.md) · [Prova del centro](docs/piloti/CENTRO.md) · [Guida al collaudo e alle copie](docs/PILOTI_E_PUBBLICAZIONE.md)
 
 ## Avviare la demo
 
@@ -61,6 +59,8 @@ posturale. Il browser riceve gli asset dal backend Java. Il database è accessib
 sulla rete privata di Compose. Per scegliere un'altra porta impostare ad esempio
 `$env:RIABIL_PORT = '18081'` prima dell'avvio.
 
+Il comando Compose qui sopra avvia i servizi con le anagrafiche di base. Per la settimana popolata e gli esempi di incasso usa lo script della prova.
+
 ### Provare l'agenda
 
 1. Nel centro aprire **Nuova prenotazione**, scegliere paziente, ora, terapista,
@@ -73,6 +73,22 @@ sulla rete privata di Compose. Per scegliere un'altra porta impostare ad esempio
 4. Nello studio la visita usa il domicilio sintetico del paziente. Una visita di
    45 minuti alle 09:15 termina alle 10:00. Per l'altro domicilio provare le
    10:20 e poi le 10:30. La fixture demo prevede 30 minuti tra indirizzi diversi.
+
+### Agenda settimanale e stampe PDF
+
+All’accesso la demo apre **Agenda → Settimanale**. Con **Giornaliera** puoi consultare anche sabato e domenica.
+La griglia mostra dal lunedì al venerdì della data scelta. Premi **+** nella
+fascia desiderata per prenotare. Per riprogrammare una visita, trascinala sulla
+nuova fascia oppure scegli **Sposta**. Puoi precisare i minuti e confermare il
+motivo del cambio. Il nome del giorno apre la relativa agenda giornaliera.
+
+Nel modulo **Report** scegli il riepilogo della settimana, l’informativa
+privacy con presa visione o il consenso informato alla fisioterapia. Il riepilogo
+si apre anche da **Agenda → Stampe PDF** con la settimana e il filtro terapista selezionati. Per i facsimili puoi scegliere
+un paziente oppure lasciare il nome da compilare a mano. **Stampa** apre la
+stampa del PDF e **Scarica PDF** salva il documento.
+
+[Modelli e fonti dei facsimili](docs/REPORT.md) · [Verifiche dell’agenda settimanale](docs/AGENDA.md#agenda-settimanale-e-stampe)
 
 ### Dalla visita svolta all’incasso
 
@@ -274,7 +290,7 @@ Per provenienza, collegamenti Drive e integrità dei file, leggi
 
 ## Perimetro dello sviluppo
 
-I moduli attuali sono identity, catalog, scheduling, billing, groups, recovery e daily. Il contratto HTTP è in
+I moduli attuali sono identity, catalog, scheduling, billing, groups, recovery, daily e reporting. Il contratto HTTP è in
 [contracts/openapi.yaml](contracts/openapi.yaml). OIDC e collegamento a un canale di messaggistica reale restano da sviluppare. I parametri operativi
 dei due piloti richiedono ancora il confronto con i referenti.
 

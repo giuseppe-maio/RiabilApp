@@ -10,7 +10,7 @@
   </parent>
   <groupId>it.riabilapp</groupId>
   <artifactId>riabilapp</artifactId>
-  <version>0.10.0</version>
+  <version>0.11.0</version>
   <properties>
     <java.version>25</java.version>
     <spring-modulith.version>2.2.0</spring-modulith.version>

@@ -74,3 +74,28 @@ Dal 28 novembre 2026 entrambe le identità demo possono registrare l’erogazion
 - Su un secondo volume di prova, la versione 0.2.0 ha creato una prenotazione. Dopo l’aggiornamento a 0.3.0 la stessa chiave ha restituito la ricevuta originaria. La visita preesistente è stata poi registrata come svolta e saldata.
 
 Per ripetere il percorso manuale seguire [Dalla visita svolta all’incasso](../README.md#dalla-visita-svolta-allincasso).
+
+## Agenda settimanale e stampe
+
+Incremento locale del 29 novembre 2026. La vista **Settimanale** estende la consultazione dei due profili (RF-AGE-007, RT-SCH-007). Il parametro facoltativo `period=week` di `GET /api/v1/agenda` seleziona il lunedì della settimana della data richiesta. L’intervallo si chiude all’inizio del sabato, nel fuso dell’organizzazione. Una transazione PostgreSQL con isolamento `REPEATABLE READ` legge visite, sedute di gruppo e anagrafiche della sessione. Il filtro per terapista si applica a entrambi i tipi di impegno.
+
+Ogni cella propone una prenotazione con giorno e ora precompilati. Il trascinamento e il pulsante **Sposta** aprono lo stesso modulo di riprogrammazione, con precisione al minuto, motivazione, versione e chiave idempotente. Il server controlla disponibilità, sovrapposizioni e trasferimenti (RF-AGE-001/002/003/006). Il centro vede anche le sedute dei gruppi, che si gestiscono in **Posturale di gruppo**.
+
+**Stampe PDF** apre il [modulo Report](REPORT.md) con la settimana e il terapista selezionati. Il riepilogo usa le stesse celle della griglia, con orari effettivamente pianificati, stato, luogo, risorse e filtro selezionato. Le righe vuote sono compattate per ora intera. La stampa e il download generano lo stesso contenuto A4 nel browser. La libreria pdfmake 0.3.15 e i caratteri incorporati si caricano dal sito al primo utilizzo. Le versioni sono fissate in `frontend/package-lock.json`. La stampa estende la copertura di RF-REP-004 e RT-REP-003 alla vista settimanale.
+
+### Verifiche del 29 novembre 2026
+
+- Windows, PowerShell 7.6.9, Docker Engine 29.5.3 e Compose 5.1.4. Con JDK 25 e wrapper Maven 3.10.2, `mvnw.cmd -B -ntp verify` ha superato 1 test di modularità e 39 test di integrazione. Le nuove verifiche coprono una settimana a cavallo dell’anno, esclusione del fine settimana, spostamento di una visita tra due giorni, sedute di gruppo, filtro terapista e isolamento fra organizzazioni.
+- La build Compose dal lockfile ha completato `npm ci`, TypeScript e Vite con Node 26.13.1 e npm 11.20.0. Avviati applicazione e database su un volume di prova separato. Lo smoke test dei due accessi è passato.
+- In Chrome, con viewport da 1280 e 360 pixel e fuso del browser diverso da quello dello studio, sono stati provati inserimento dalla cella, trascinamento, conflitto, correzione al minuto, cambio settimana, ritorno alla giornata e prenotazione nel centro con il terapista filtrato.
+- Scaricati i tre PDF e aperta la stampa da Chrome. I due facsimili e una settimana con due visite occupano ciascuno una pagina A4. La verifica multipagina ha riconciliato 80 appuntamenti individuali e una seduta di gruppo con il testo delle tre pagine, inclusi un annullamento e una visita svolta. Layout controllato con Poppler e testo con pypdf.
+
+## Demo locale 0.11.0 per i due piloti
+
+Lo script `avvia-prova.ps1` prepara 12 pazienti distinti con una visita ciascuno nella settimana di prova di ogni organizzazione (RF-DEMO-001/002, RT-DEM-001). Usa gli stessi comandi di anagrafica e agenda dell’applicazione. Le identità sintetiche e le chiavi dei comandi sono ripetibili. A parte restano le visite di Alba e Celeste del caso guidato. Una visita storica per organizzazione permette di provare anche il rendiconto economico.
+
+All’accesso entrambi i profili aprono la settimana. Con `preferPopulatedWeek=true` e senza filtri, la lettura cerca la settimana lavorativa più vicina con visite o sedute dell’organizzazione (RF-AGE-007, RT-SCH-007). Sabato e domenica il riferimento è il lunedì successivo. A parità di distanza viene prima la settimana futura. Una data scelta esplicitamente permette di consultare e compilare anche settimane vuote.
+
+Sulla prova avviata il 29 novembre 2026 sono state verificate in Chrome 12 visite domiciliari, 12 visite nel centro e due sedute di gruppo nella settimana dal 30 novembre al 4 dicembre. I riepiloghi PDF contenevano i 12 nomi del rispettivo profilo. In entrambi gli ingressi sono stati scaricati i facsimili intestati e verificati gli incassi di novembre (65 € nello studio e 80 € nel centro). Una seconda esecuzione di `scenari-prova.ps1` sullo stesso volume e con la stessa data ha restituito le ricevute originali e gli stessi conteggi.
+
+La build dal lockfile con Node 26.13.1 e npm 11.20.0 e la suite `mvnw.cmd -B -ntp verify` con JDK 25 e wrapper Maven 3.10.2 sono passate (1 test di modularità e 40 di integrazione). Il test della settimana iniziale copre il database vuoto, l’isolamento tra profili, l’esclusione del sabato e la scelta esplicita di una settimana senza visite. È stata avviata una seconda prova dallo ZIP estratto su un volume nuovo. In quella copia è stata spostata e riportata all’orario originario una visita per ciascun profilo.

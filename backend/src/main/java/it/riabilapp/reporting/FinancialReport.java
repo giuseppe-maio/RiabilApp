@@ -1,4 +1,4 @@
-package it.riabilapp.billing;
+package it.riabilapp.reporting;
 
 import it.riabilapp.identity.OrganizationContext;
 import java.math.BigDecimal;
@@ -7,13 +7,14 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class FinancialReport {
-    record Patient(UUID id,String name) {}
     record Position(UUID id,String kind,UUID patientId,String patient,String label,LocalDate periodOn,
                     String originalDue,String amountDue,String paid,String remaining,String terms,LocalDate dueOn,int version) {}
     record Payment(UUID id,String kind,UUID positionId,String originalAmount,String amount,LocalDate paidOn,String method) {}
@@ -21,7 +22,7 @@ class FinancialReport {
                       String actor,String reason,OffsetDateTime recordedAt) {}
     record Totals(String due,String collected,String outstanding) {}
     record Report(UUID organizationId,String organization,String timezone,LocalDate from,LocalDate to,UUID patientId,
-                  List<Patient> patients,List<Position> positions,List<Payment> payments,List<Correction> corrections,Totals totals) {}
+                  List<ReportPatients.Patient> patients,List<Position> positions,List<Payment> payments,List<Correction> corrections,Totals totals) {}
 
     private static final String SELECTED="""
             WITH selected AS (
@@ -38,14 +39,18 @@ class FinancialReport {
             """;
     private final OrganizationContext organizations;
     private final JdbcClient jdbc;
-    FinancialReport(OrganizationContext organizations,JdbcClient jdbc) { this.organizations=organizations; this.jdbc=jdbc; }
+    private final ReportPatients directory;
+    FinancialReport(OrganizationContext organizations,JdbcClient jdbc,ReportPatients directory) {
+        this.organizations=organizations; this.jdbc=jdbc; this.directory=directory;
+    }
 
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public Report read(String actor,LocalDate from,LocalDate to,UUID patientId) {
         var org=organizations.open(actor);
-        if (from==null || to==null || from.isAfter(to)) throw Administration.invalid("Indica un intervallo di date valido.");
-        var patients=jdbc.sql("SELECT id,name FROM patient WHERE org_id=current_org() ORDER BY name,id").query(Patient.class).list();
-        if (patientId!=null && patients.stream().noneMatch(p -> p.id().equals(patientId))) throw Administration.unavailable();
+        if (from==null || to==null || from.isAfter(to)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Indica un intervallo di date valido.");
+        var patients=directory.inCurrentOrganization();
+        if (patientId!=null && patients.stream().noneMatch(p -> p.id().equals(patientId)))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Posizione non disponibile.");
         var positions=query("""
                 SELECT id,kind,patient_id,patient,label,period_on,original_due::text,amount_due::text,
                        coalesce(amount_paid,0.00)::text AS paid,remaining::text,terms,due_on,version

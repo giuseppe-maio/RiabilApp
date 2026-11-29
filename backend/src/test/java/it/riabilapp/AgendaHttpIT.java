@@ -14,6 +14,47 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AgendaHttpIT extends DemoHttpSupport {
     @Test
+    void reportFormsOnlyListNamesForTheAuthenticatedOrganization() throws Exception {
+        for (var client : List.of(solo,center)) {
+            var patients = client.get("/reports/patients");
+            assertEquals(client.options.get("patients").size(), patients.size());
+            for (int i=0; i<patients.size(); i++) {
+                var patient = patients.get(i);
+                assertEquals(2, patient.size());
+                assertEquals(client.options.get("patients").get(i).get("id"), patient.get("id"));
+                assertEquals(client.options.get("patients").get(i).get("name"), patient.get("name"));
+            }
+        }
+        var anonymous = HttpClient.newHttpClient().send(
+                HttpRequest.newBuilder(URI.create(origin + "/api/v1/reports/patients")).GET().build(),
+                HttpResponse.BodyHandlers.discarding());
+        assertEquals(401, anonymous.statusCode());
+    }
+
+    @Test
+    void workingWeekFollowsLocalMondayAcrossYearAndUsesTheDailySchedule() throws Exception {
+        String week = "/agenda?period=week&date=2031-01-05"; // domenica
+        var monday = center.booking("2030-12-30T09:00",0,0,0,0);
+        var id = center.book(monday).expect(201).get("id").asString();
+        center.book(center.booking("2031-01-03T15:00",1,1,1,1)).expect(201);
+        center.book(center.booking("2031-01-04T09:00",0,0,0,0)).expect(201);
+        center.book(center.booking("2031-01-06T09:00",0,0,0,0)).expect(201);
+        var agenda = center.get(week);
+        assertEquals("2030-12-30", agenda.get("date").asString());
+        assertEquals(2, agenda.get("appointments").size());
+
+        var move = new HashMap<>(monday);
+        move.put("start","2031-01-02T11:15");
+        move.put("reason","Spostamento dalla settimana");
+        center.post("/"+id+"/reschedule",UUID.randomUUID(),1,move).expect(200);
+        assertEquals(0, center.day("2030-12-30").size());
+        assertEquals(center.day("2031-01-02"), center.get(week+"&therapistId="+monday.get("therapistId")).get("appointments"));
+        assertEquals(2, center.get(week).get("appointments").size());
+        assertEquals(0, solo.get(week).get("appointments").size());
+        assertEquals(0, center.get(week+"&therapistId="+solo.resource("THERAPIST",0)).get("appointments").size());
+    }
+
+    @Test
     void lastMachineHasOneWinnerAndLoserKeepsNoResource() throws Exception {
         var a = center.booking("2027-02-01T09:00",0,0,0,0);
         var b = center.booking("2027-02-01T09:00",1,1,1,0);

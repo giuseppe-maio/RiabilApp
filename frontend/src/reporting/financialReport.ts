@@ -44,3 +44,7 @@ export function exportReport(r:Report) {
   link.href=url; link.download="RiabilApp-economia-"+r.from+"_"+r.to+".csv"; link.click();
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
+export function localToday() {
+  return new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+}

@@ -17,7 +17,7 @@ class WebSecurity {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/", "/index.html", "/assets/**", "/api/v1/session", "/actuator/health").permitAll()
                         .requestMatchers("/api/v1/catalog").hasRole("DEMO")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/agenda").hasAuthority("schedule.read")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/agenda", "/api/v1/reports/patients").hasAuthority("schedule.read")
                         .requestMatchers(HttpMethod.POST, "/api/v1/appointments").hasAuthority("schedule.book")
                         .requestMatchers(HttpMethod.POST, "/api/v1/appointments/*/reschedule").hasAuthority("schedule.reschedule")
                         .requestMatchers(HttpMethod.POST, "/api/v1/appointments/*/cancel").hasAuthority("schedule.cancel")

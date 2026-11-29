@@ -5,7 +5,10 @@ import { Daily } from "./Daily";
 import { RulesDesk } from "./RulesDesk";
 import { Administration } from "./Administration";
 import { Agenda } from "./Agenda";
+import type { AgendaSelection } from "./agendaData";
+import { Reports } from "./reporting/Reports";
 import "./style.css";
+import { version } from "../package.json";
 
 type Session = { subject: string | null; csrf: string };
 type ServiceItem = { id: string; name: string; mode: "INDIVIDUAL" | "GROUP"; locationKind: "HOME" | "CENTER" };
@@ -25,8 +28,8 @@ async function read<T>(path: string): Promise<T> {
 }
 
 const profiles = [
-  { subject: "domicilio.demo", title: "Studio domiciliare", description: "Consulta le prestazioni individuali del professionista.", action: "Entra nello studio" },
-  { subject: "centro.demo", title: "Centro riabilitativo", description: "Consulta le prestazioni individuali e di gruppo del centro.", action: "Entra nel centro" }
+  { subject: "domicilio.demo", title: "Studio domiciliare", description: "Organizza le visite a domicilio nell’agenda settimanale e stampa i report dello studio.", action: "Entra nello studio" },
+  { subject: "centro.demo", title: "Centro riabilitativo", description: "Consulta l’agenda dei terapisti, le sedute di gruppo e i report del centro.", action: "Entra nel centro" }
 ];
 
 function ProfileSelection({ csrf }: { csrf: string }) {
@@ -48,7 +51,8 @@ function ProfileSelection({ csrf }: { csrf: string }) {
 }
 
 function Workspace({ catalog, csrf }: { catalog: Catalog; csrf: string }) {
-  const [view,setView] = useState<"agenda" | "groups" | "daily" | "admin" | "rules">("agenda");
+  const [view,setView] = useState<"agenda" | "groups" | "daily" | "admin" | "rules" | "reports">("agenda");
+  const [selection, setSelection] = useState<AgendaSelection>({ period:"week", date:"", therapist:"" });
   const { organization: org, services } = catalog;
   const team = [org.therapists === 1 ? "1 terapista" : org.therapists + " terapisti"];
   if (org.administrators > 0) team.push(org.administrators === 1 ? "1 amministratore" : org.administrators + " amministratori");
@@ -57,12 +61,17 @@ function Workspace({ catalog, csrf }: { catalog: Catalog; csrf: string }) {
     <h1>{org.name}</h1><p className="intro">Organico demo · {team.join(" e ")}</p>
     <nav className="workspace-nav" aria-label="Area di lavoro">
       <button aria-pressed={view === "agenda"} onClick={() => setView("agenda")}>Agenda</button>
+      <button aria-pressed={view === "reports"} onClick={() => setView("reports")}>Report</button>
       {org.profile === "CENTER" && <button aria-pressed={view === "groups"} onClick={() => setView("groups")}>Posturale di gruppo</button>}
       <button aria-pressed={view==="daily"} onClick={()=>setView("daily")}>Gestione quotidiana</button>
       <button aria-pressed={view==="admin"} onClick={()=>setView("admin")}>Amministrazione</button>
       {org.profile==="CENTER" && <button aria-pressed={view==="rules"} onClick={()=>setView("rules")}>Regole e comunicazioni</button>}
     </nav>
-    {view === "rules" ? <RulesDesk csrf={csrf}/> : view === "admin" ? <Administration csrf={csrf}/> : view === "daily" ? <Daily csrf={csrf} center={org.profile==="CENTER"}/> : view === "groups" ? <Groups csrf={csrf}/> : <Agenda csrf={csrf}/>}
+    {view === "reports" ? <Reports organization={org.name} selection={selection} change={setSelection}/> :
+      view === "rules" ? <RulesDesk csrf={csrf}/> : view === "admin" ? <Administration csrf={csrf}/> : view === "daily" ? <Daily csrf={csrf} center={org.profile==="CENTER"}/> : view === "groups" ? <Groups csrf={csrf}/> :
+      <Agenda csrf={csrf} selection={selection} change={setSelection} openReports={date => {
+        setSelection({ ...selection, date }); setView("reports");
+      }}/>}
     <section aria-labelledby="catalog-title">
       <h2 id="catalog-title">Catalogo prestazioni</h2>
       <table>
@@ -93,7 +102,7 @@ function App() {
     return () => { active = false; };
   }, []);
   return <>
-    <header><div className="bar"><span className="brand">RiabilApp</span><span className="env">Demo locale</span>
+    <header><div className="bar"><span className="brand">RiabilApp</span><span className="env">Demo locale {version}</span>
       {state.status === "ready" && state.session.subject &&
         <form className="logout" method="post" action="/logout">
           <input type="hidden" name="_csrf" value={state.session.csrf} />

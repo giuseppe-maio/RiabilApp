@@ -82,6 +82,10 @@ class GroupHttpIT extends DemoHttpSupport {
         center.book(center.booking("2025-09-02T17:00",20,0,1,0)).expect(409);
         center.book(center.booking("2025-09-02T17:00",20,1,0,0)).expect(409);
         assertEquals(1,center.get("/agenda?date=2025-09-02").get("groupSessions").size());
+        var week = "/agenda?period=week&date=2025-09-04";
+        assertEquals(2,center.get(week+"&therapistId="+center.resource("THERAPIST",0)).get("groupSessions").size());
+        assertEquals(0,center.get(week+"&therapistId="+center.resource("THERAPIST",1)).get("groupSessions").size());
+        assertEquals(0,solo.get(week).get("groupSessions").size());
 
         var soloOrg = solo.get("/catalog").get("organization").get("id").asString();
         try (var c=DriverManager.getConnection(db.getJdbcUrl(),"riabil_runtime","runtime-demo");
