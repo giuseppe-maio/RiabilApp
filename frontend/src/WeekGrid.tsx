@@ -2,25 +2,39 @@ import { useState } from "react";
 import type { Entry, Week } from "./agendaData";
 
 export function WeekGrid({ week, editing, book, move, showDay }: {
-  week: Week; editing: boolean; book: (start: string) => void; move: (entry: Entry, start?: string) => void; showDay: (date: string) => void;
+  week: Week; editing: boolean; book: (start: string, roomId?: string) => void;
+  move: (entry: Entry, start?: string, roomId?: string) => void; showDay: (date: string) => void;
 }) {
   const [dragged, setDragged] = useState<Entry | null>(null);
   const [target, setTarget] = useState("");
   function endDrag() { setDragged(null); setTarget(""); }
+  const roomCount = week.rooms.length;
   return <div className="week-scroll" role="region" aria-label="Calendario dal lunedì al venerdì" tabIndex={0}>
-    <table className="week-grid">
-      <thead><tr><th scope="col">Ora</th>{week.days.map(d => <th key={d.date} scope="col">
-        <button disabled={editing} title="Apri la giornata" onClick={() => showDay(d.date)}>{d.label}</button></th>)}</tr></thead>
+    <table className={"week-grid" + (roomCount ? " by-room" : "")}
+      style={roomCount ? { minWidth:Math.max(720, 58 + week.columns.length * 102) } : undefined}>
+      <colgroup span={1} className="time-column"/>{week.days.map(d => <colgroup key={d.date} span={roomCount || 1}/>)}
+      <thead><tr><th scope="col" rowSpan={roomCount ? 2 : 1}>Ora</th>{week.days.map(d =>
+        <th key={d.date} scope={roomCount ? "colgroup" : "col"} colSpan={roomCount || 1}>
+          <button disabled={editing} title="Apri la giornata" onClick={() => showDay(d.date)}>{d.label}</button></th>)}</tr>
+        {roomCount > 0 && <tr>{week.days.flatMap(day => week.rooms.map(room =>
+          <th key={day.date + room.id} scope="col">{room.name}{room.id && !room.active ? " (inattiva)" : ""}</th>))}</tr>}
+      </thead>
       <tbody>{week.slots.map(slot => <tr key={slot.time}>
         <th scope="row">{slot.time}</th>
-        {slot.cells.map((events, i) => {
-          const day = week.days[i];
+        {slot.cells.map(({events, continuedUntil}, i) => {
+          const {day, room} = week.columns[i];
           const start = day.date + "T" + slot.time;
-          return <td key={start} className={dragged && target === start ? "drop-target" : undefined}
-            onDragOver={e => { if (dragged) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; setTarget(start); } }}
-            onDrop={e => { if (dragged) { e.preventDefault(); move(dragged, start); endDrag(); } }}>
-            <button className="add-slot" disabled={editing} aria-label={"Prenota " + day.label + " alle " + slot.time}
-              title={"Prenota alle " + slot.time} onClick={() => book(start)}>+</button>
+          const cellId = start + "/" + (room?.id ?? "");
+          const canBook = !editing && (!room || room.active);
+          const occupied = room?.id && (continuedUntil || events.some(event => !event.cancelled));
+          const description = "Prenota " + day.label + " alle " + slot.time + (room ? " · " + room.name : "");
+          return <td key={cellId} className={[i % (roomCount || 1) === 0 ? "day-start" : "", occupied ? "occupied" : "",
+              dragged && target === cellId ? "drop-target" : ""].join(" ")}
+            onDragOver={e => { if (dragged && canBook) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; setTarget(cellId); } }}
+            onDrop={e => { if (dragged && canBook) { e.preventDefault(); move(dragged, start, room?.id); endDrag(); } }}>
+            <button className="add-slot" disabled={!canBook} aria-label={description}
+              title={description} onClick={() => book(start, room?.id)}>+</button>
+            {continuedUntil && <small className="continued-slot">Fino alle {continuedUntil}</small>}
             {events.map(event => {
               const movable = !editing && event.entry?.status === "BOOKED" ? event.entry : undefined;
               return <div key={event.id} className={"week-event" + (event.cancelled ? " cancelled" : "")}

@@ -52,7 +52,7 @@ function ProfileSelection({ csrf }: { csrf: string }) {
 
 function Workspace({ catalog, csrf }: { catalog: Catalog; csrf: string }) {
   const [view,setView] = useState<"agenda" | "groups" | "daily" | "admin" | "rules" | "reports">("agenda");
-  const [selection, setSelection] = useState<AgendaSelection>({ period:"week", date:"", therapist:"" });
+  const [selection, setSelection] = useState<AgendaSelection>({ period:"week", date:"", therapist:"", room:"" });
   const { organization: org, services } = catalog;
   const team = [org.therapists === 1 ? "1 terapista" : org.therapists + " terapisti"];
   if (org.administrators > 0) team.push(org.administrators === 1 ? "1 amministratore" : org.administrators + " amministratori");
@@ -67,9 +67,9 @@ function Workspace({ catalog, csrf }: { catalog: Catalog; csrf: string }) {
       <button aria-pressed={view==="admin"} onClick={()=>setView("admin")}>Amministrazione</button>
       {org.profile==="CENTER" && <button aria-pressed={view==="rules"} onClick={()=>setView("rules")}>Regole e comunicazioni</button>}
     </nav>
-    {view === "reports" ? <Reports organization={org.name} selection={selection} change={setSelection}/> :
+    {view === "reports" ? <Reports organization={org.name} center={org.profile==="CENTER"} selection={selection} change={setSelection}/> :
       view === "rules" ? <RulesDesk csrf={csrf}/> : view === "admin" ? <Administration csrf={csrf}/> : view === "daily" ? <Daily csrf={csrf} center={org.profile==="CENTER"}/> : view === "groups" ? <Groups csrf={csrf}/> :
-      <Agenda csrf={csrf} selection={selection} change={setSelection} openReports={date => {
+      <Agenda csrf={csrf} center={org.profile==="CENTER"} selection={selection} change={setSelection} openReports={date => {
         setSelection({ ...selection, date }); setView("reports");
       }}/>}
     <section aria-labelledby="catalog-title">

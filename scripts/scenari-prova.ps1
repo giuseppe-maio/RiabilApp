@@ -45,9 +45,13 @@ function Add-WeekAppointments($Agenda, [string[]]$ExistingPatients, [string[]]$N
     $patients = @($ExistingPatients)
     foreach ($name in $Names) {
         $id = Scenario-Id "agenda-demo/$HomeVisits/$name"
-        $patient = [ordered]@{version=0; name="$name demo"; active=$true}
-        if ($HomeVisits) { $patient.homeLocation = "Via dei Tigli $($patients.Count + 1) · demo" }
-        Send-Scenario "daily/patients/$id" $patient | Out-Null
+        if ($id.ToString() -notin $Agenda.patients.id) {
+            $number = $patients.Count + 1
+            $street = if ($HomeVisits) { 'Via dei Tigli' } else { 'Via delle Betulle' }
+            $patient = [ordered]@{version=0; name="$name demo"; active=$true
+                phone=('000 000 {0:0000}' -f $number); homeLocation="$street $number · demo"}
+            Send-Scenario "daily/patients/$id" $patient | Out-Null
+        }
         $patients += $id.ToString()
     }
     $staff = @($Agenda.resources | Where-Object kind -eq 'THERAPIST' | Sort-Object name)

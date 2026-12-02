@@ -28,6 +28,17 @@ class DailyHttpIT extends DemoHttpSupport {
         var race=compete(()->send(solo,path,edit),()->send(solo,path,edit));
         assertEquals(List.of(200,409),race.stream().map(Result::code).sorted().toList());
         var directory=solo.get("/daily");
+        var reportPath = "/reports/patients/" + id;
+        var form = solo.get(reportPath);
+        assertEquals(id.toString(), form.get("id").asString());
+        assertEquals("Nome aggiornato", form.get("name").asString());
+        assertEquals("111-demo", form.get("phone").asString());
+        assertEquals("Domicilio campione", form.get("homeLocation").asString());
+        assertEquals("000-demo", solo.get("/reports/patients/" + other).get("phone").asString());
+        var formRequest = HttpRequest.newBuilder(URI.create(origin + "/api/v1" + reportPath)).GET();
+        center.send(formRequest).expect(404);
+        assertEquals(401, java.net.http.HttpClient.newHttpClient().send(formRequest.build(),
+                java.net.http.HttpResponse.BodyHandlers.discarding()).statusCode());
         assertTrue(directory.get("impacts").valueStream().anyMatch(i->i.get("subjectId").asString().equals(id.toString())));
         assertTrue(solo.day(day.toString()).valueStream().anyMatch(a->a.get("patientId").asString().equals(id.toString())));
         book.put("start",day+"T13:00");solo.book(book).expect(409);

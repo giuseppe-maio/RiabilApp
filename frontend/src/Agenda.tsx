@@ -4,9 +4,10 @@ import type { FormEvent } from "react";
 import { agendaUrl, localInput, optionLabel, shiftDate, weekRows } from "./agendaData";
 import type { Item, Entry, AgendaData, AgendaSelection } from "./agendaData";
 import { WeekGrid } from "./WeekGrid";
+import { RoomFilter } from "./RoomFilter";
 import { useQueryData } from "./useQueryData";
 
-type Editor = ({ action: "book" } | { action: "reschedule" | "cancel" | "performance" | "payment"; entry: Entry }) & { start?: string };
+type Editor = ({ action: "book" } | { action: "reschedule" | "cancel" | "performance" | "payment"; entry: Entry }) & { start?: string; roomId?: string };
 
 function euro(amount: string) { return amount.replace(".", ",") + " €"; }
 
@@ -17,7 +18,7 @@ function Choices({ items }: { items: Item[] }) {
 }
 
 function AppointmentForm({ day, editor, csrf, therapist, close, saved }: {
-  day: AgendaData; editor: Editor; csrf: string; therapist: string; close: () => void; saved: (date: string, message: string, therapist: string) => void;
+  day: AgendaData; editor: Editor; csrf: string; therapist: string; close: () => void; saved: (date: string, message: string, therapist: string, room: string) => void;
 }) {
   const entry = "entry" in editor ? editor.entry : undefined;
   const [serviceId, setServiceId] = useState(entry?.serviceId ?? day.services[0]?.id ?? "");
@@ -77,7 +78,7 @@ function AppointmentForm({ day, editor, csrf, therapist, close, saved }: {
         throw new Error(problem?.detail || "Operazione non riuscita. Aggiorna l’agenda e riprova.");
       }
       const messages = { performance: "Visita svolta e importo dovuto registrati.", payment: "Incasso registrato.", book: "Prenotazione confermata.", reschedule: "Appuntamento spostato.", cancel: "Appuntamento annullato." };
-      saved(start.slice(0, 10) || day.date, messages[editor.action], field("therapist"));
+      saved(start.slice(0, 10) || day.date, messages[editor.action], field("therapist"), field("room"));
     } catch (e) {
       setError(e instanceof TypeError ? "Risposta del server non disponibile. Riprova per verificare l’esito." :
         e instanceof Error ? e.message : "Impossibile completare l’operazione.");
@@ -100,7 +101,7 @@ function AppointmentForm({ day, editor, csrf, therapist, close, saved }: {
           defaultValue={editor.start ?? (entry ? localInput(entry.startsAt,day.timezone) : day.date + "T09:00")}/></label>
         <label>Terapista<select name="therapist" defaultValue={entry?.therapistId ?? (therapist || undefined)} required>
           <Choices items={day.resources.filter(r => r.active && r.kind === "THERAPIST")}/></select></label>
-        {plan?.needsRoom && <label>Stanza<select name="room" defaultValue={entry?.roomId ?? undefined} required>
+        {plan?.needsRoom && <label>Stanza<select name="room" defaultValue={editor.roomId || entry?.roomId || undefined} required>
           <Choices items={day.resources.filter(r => r.active && r.kind === "ROOM")}/></select></label>}
         {plan?.needsMachine && <label>Macchinario<select name="machine" defaultValue={entry?.machineId ?? undefined} required>
           <Choices items={day.resources.filter(r => r.active && r.kind === "MACHINE")}/></select></label>}
@@ -129,21 +130,22 @@ function AppointmentForm({ day, editor, csrf, therapist, close, saved }: {
   </form>;
 }
 
-export function Agenda({ csrf, selection, change, openReports }: {
-  csrf: string; selection: AgendaSelection; change: (selection: AgendaSelection) => void; openReports: (date: string) => void;
+export function Agenda({ csrf, center, selection, change, openReports }: {
+  csrf: string; center: boolean; selection: AgendaSelection; change: (selection: AgendaSelection) => void; openReports: (date: string) => void;
 }) {
-  const { period, date, therapist } = selection;
+  const { period, date, therapist, room } = selection;
   const [revision,setRevision] = useState(0);
   const [editor,setEditor] = useState<Editor | null>(null);
   const [notice,setNotice] = useState("");
   const result = useQueryData<AgendaData>(agendaUrl(selection), revision, "Impossibile caricare l’agenda.");
   const day = result?.data, error = result?.error;
-  const week = useMemo(() => period === "week" && day ? weekRows(day) : null, [period, day]);
+  const week = useMemo(() => period === "week" && day ? weekRows(day, center, room) : null, [period, day, center, room]);
   function refresh() { setEditor(null); setRevision(n => n+1); }
-  function saved(newDate: string, message: string, assigned: string) {
-    setNotice(message);
+  function saved(newDate: string, message: string, assigned: string, assignedRoom: string) {
+    const destination = room && assignedRoom !== room && day?.resources.find(r => r.id === assignedRoom);
+    setNotice(destination ? message + " Stanza di destinazione: " + destination.name + "." : message);
     const weekend = [0, 6].includes(new Date(newDate + "T00:00:00Z").getUTCDay());
-    change({ date: newDate, period: weekend ? "day" : period, therapist: therapist && assigned ? assigned : therapist });
+    change({ ...selection, date: newDate, period: weekend ? "day" : period, therapist: therapist && assigned ? assigned : therapist });
     refresh();
   }
   function navigate(value: string, nextPeriod = period) {
@@ -156,7 +158,8 @@ export function Agenda({ csrf, selection, change, openReports }: {
     <div className="agenda-head"><h2 id="agenda-title">Agenda</h2>
       {!editor && day && <div className="actions">
         <button className="secondary" onClick={() => openReports(date || day.date)}>Stampe PDF</button>
-        <button onClick={() => open({action:"book"})}>Nuova prenotazione</button>
+        <button disabled={!!room && !day.resources.some(r => r.id === room && r.active)}
+          onClick={() => open({action:"book", roomId:room})}>Nuova prenotazione</button>
       </div>}
     </div>
     {notice && <p role="status">{notice}</p>}
@@ -176,14 +179,17 @@ export function Agenda({ csrf, selection, change, openReports }: {
           {day.resources.filter(r => r.kind === "THERAPIST").length > 1 &&
             <label>Filtra per terapista<select value={therapist} onChange={e => {setNotice(""); change({...selection, date:date || day.date, therapist:e.target.value});}}>
               <option value="">Tutti i terapisti</option><Choices items={day.resources.filter(r => r.kind === "THERAPIST")}/></select></label>}
+          {center && <RoomFilter data={day} value={room} onChange={id => {
+            setNotice(""); change({...selection, date:date || day.date, room:id});
+          }}/>}
           <button className="secondary" onClick={refresh}>Aggiorna</button>
         </div>
       </>}
       {week ? <>
         <h3 className="week-heading">Dal {italianDate(day.date)} al {italianDate(week.days[4].date)}</h3>
         {!editor && <p className="week-hint">Seleziona + per prenotare. Per cambiare giorno o orario, trascina la visita oppure scegli Sposta.</p>}
-        <WeekGrid week={week} editing={!!editor} book={start => open({action:"book", start})}
-          move={(entry, start) => open({action:"reschedule", entry, start})} showDay={d => navigate(d, "day")}/>
+        <WeekGrid week={week} editing={!!editor} book={(start, roomId) => open({action:"book", start, roomId})}
+          move={(entry, start, roomId) => open({action:"reschedule", entry, start, roomId})} showDay={d => navigate(d, "day")}/>
       </> : <>
       {day.appointments.length === 0 && day.groupSessions.length === 0 && <p className="empty">Nessun appuntamento per la giornata selezionata.</p>}
       {day.groupSessions.length > 0 && <div><h3>Sedute di gruppo</h3><ul className="visits">{day.groupSessions.map(s =>

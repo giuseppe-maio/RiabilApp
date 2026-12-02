@@ -50,6 +50,11 @@ class AgendaHttpIT extends DemoHttpSupport {
         assertEquals(0, center.day("2030-12-30").size());
         assertEquals(center.day("2031-01-02"), center.get(week+"&therapistId="+monday.get("therapistId")).get("appointments"));
         assertEquals(2, center.get(week).get("appointments").size());
+        var roomWeek = week + "&roomId=" + monday.get("roomId");
+        assertEquals(id, center.get(roomWeek).get("appointments").get(0).get("id").asString());
+        assertEquals(1, center.get(roomWeek).get("appointments").size());
+        assertEquals(0, center.get(roomWeek + "&therapistId=" + center.resource("THERAPIST",1)).get("appointments").size());
+        assertEquals(0, solo.get(roomWeek).get("appointments").size());
         assertEquals(0, solo.get(week).get("appointments").size());
         assertEquals(0, center.get(week+"&therapistId="+solo.resource("THERAPIST",0)).get("appointments").size());
     }

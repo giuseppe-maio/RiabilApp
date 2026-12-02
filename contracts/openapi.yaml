@@ -62,8 +62,9 @@ paths:
       parameters:
         - { in: query, name: date, description: Giorno locale. Il valore predefinito è oggi nel fuso dell’organizzazione., schema: { type: string, format: date } }
         - { in: query, name: therapistId, schema: { type: string, format: uuid } }
+        - { in: query, name: roomId, description: Stanza per visite e sedute di gruppo. Combinabile con therapistId., schema: { type: string, format: uuid } }
         - { in: query, name: period, description: Con week la data restituita è il lunedì e il periodo include il venerdì nel fuso dell’organizzazione., schema: { type: string, enum: [day, week], default: day } }
-        - { in: query, name: preferPopulatedWeek, description: Per la settimana iniziale senza data o filtro terapista propone la settimana con impegni più vicina a quella corrente (alla prossima nel weekend)., schema: { type: boolean, default: false } }
+        - { in: query, name: preferPopulatedWeek, description: Per la settimana iniziale senza data e senza filtri propone la settimana con impegni più vicina a quella corrente (alla prossima nel weekend)., schema: { type: boolean, default: false } }
       responses:
         '200':
           description: Appuntamenti ordinati per inizio, inclusi gli annullati
@@ -808,6 +809,29 @@ paths:
                     name: { type: string }
         '401': { description: Sessione richiesta }
         '403': { description: Accesso negato }
+  /api/v1/reports/patients/{id}:
+    get:
+      operationId: reportFormPatient
+      summary: Dati anagrafici del paziente scelto per privacy e consenso
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
+      responses:
+        '200':
+          description: Anagrafica corrente nell’organizzazione autenticata
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, name, phone, homeLocation]
+                properties:
+                  id: { $ref: '#/components/schemas/Id' }
+                  name: { type: string }
+                  phone: { type: [string, 'null'] }
+                  homeLocation: { type: [string, 'null'] }
+        '401': { description: Sessione richiesta }
+        '403': { description: Permesso daily.manage richiesto }
+        '404': { description: Paziente non disponibile nell’organizzazione }
   /api/v1/admin/report:
     get:
       operationId: financialReport
@@ -2095,6 +2119,7 @@ components:
       - id
       - name
       - therapist
+      - roomId
       - room
       - startsAt
       - endsAt
@@ -2107,6 +2132,8 @@ components:
           type: string
         therapist:
           type: string
+        roomId:
+          $ref: '#/components/schemas/Id'
         room:
           type: string
         startsAt:

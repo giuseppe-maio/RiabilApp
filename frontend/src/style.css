@@ -104,9 +104,16 @@ footer { color: #536861; padding-block: 18px; border-top: 1px solid #cdd7cd; fon
 .week-scroll { margin-top: 14px; overflow: auto; max-height: 75vh; isolation: isolate; border: 1px solid #d1ddd4; border-radius: 7px; }
 .week-grid { width: 100%; min-width: 720px; table-layout: fixed; margin: 0; border-collapse: separate; border-spacing: 0; }
 .week-grid th, .week-grid td { border: 0; border-bottom: 1px solid #dbe4df; border-right: 1px solid #dbe4df; padding: 3px; vertical-align: top; }
-.week-grid thead th { position: sticky; top: 0; z-index: 2; background: #e8f1eb; vertical-align: middle; }
-.week-grid th:first-child { width: 54px; text-align: center; position: sticky; left: 0; background: #f1f5f1; }
-.week-grid thead th:first-child { z-index: 3; }
+.week-grid thead { position: sticky; top: 0; z-index: 2; }
+.week-grid thead th { background: #e8f1eb; vertical-align: middle; text-align: center; }
+.week-grid .time-column { width: 54px; }
+.week-grid tbody th, .week-grid thead tr:first-child th:first-child { text-align: center; position: sticky; left: 0; background: #f1f5f1; }
+.week-grid thead tr:first-child th:first-child { z-index: 3; }
+main:has(.week-grid.by-room) { width: min(1480px, 94%); }
+.week-grid.by-room .day-start, .week-grid.by-room th[scope=colgroup] { border-left: 1px solid #a7bfb4; }
+.week-grid.by-room thead tr:nth-child(2) th { padding: 5px; font-size: .77rem; background: #f2f6f3; }
+.week-grid .occupied { background: #f1f7f3; }
+.continued-slot { display: block; padding: 0 3px 3px; color: #416454; font-size: .72rem; }
 .week-grid tbody th { z-index: 1; padding-block: 8px; font-size: .83rem; font-variant-numeric: tabular-nums; }
 .week-grid thead button { background: transparent; color: #195850; padding: 9px 3px; width: 100%; text-transform: capitalize; }
 .week-grid thead button:hover, .week-grid .move-event:hover { text-decoration: underline; }

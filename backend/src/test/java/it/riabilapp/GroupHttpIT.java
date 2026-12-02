@@ -85,6 +85,11 @@ class GroupHttpIT extends DemoHttpSupport {
         var week = "/agenda?period=week&date=2025-09-04";
         assertEquals(2,center.get(week+"&therapistId="+center.resource("THERAPIST",0)).get("groupSessions").size());
         assertEquals(0,center.get(week+"&therapistId="+center.resource("THERAPIST",1)).get("groupSessions").size());
+        var room = center.resource("ROOM",0);
+        var inRoom = center.get(week+"&roomId="+room+"&therapistId="+center.resource("THERAPIST",0)).get("groupSessions");
+        assertEquals(2,inRoom.size());
+        assertTrue(inRoom.valueStream().allMatch(s -> room.equals(s.get("roomId").asString())));
+        assertEquals(0,center.get(week+"&roomId="+center.resource("ROOM",1)).get("groupSessions").size());
         assertEquals(0,solo.get(week).get("groupSessions").size());
 
         var soloOrg = solo.get("/catalog").get("organization").get("id").asString();

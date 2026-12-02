@@ -4,14 +4,18 @@ La voce **Report** apre i documenti dello studio o del centro. La scorciatoia **
 
 | Documento | Dati e formato |
 | --- | --- |
-| Riepilogo della settimana | Da lunedì a venerdì, visite e gruppi nel fuso dell’organizzazione. PDF A4 orizzontale con intestazione dei giorni ripetuta su ogni pagina. |
-| Informativa privacy e presa visione | Facsimile A4 con nominativo selezionato o spazio per compilarlo a mano. Firma per ricevuta. |
-| Consenso informato alla fisioterapia | Facsimile A4 con campi per la proposta, i rischi individuali, la decisione e le firme. |
+| Riepilogo della settimana | Da lunedì a venerdì, visite e gruppi nel fuso dell’organizzazione. PDF A4 orizzontale con intestazioni ripetute. Nel centro ogni stanza inizia su una nuova pagina. Si applicano i filtri per stanza e terapista. |
+| Informativa privacy e presa visione | Facsimile A4 intestato al paziente con nome, domicilio e telefono. Firma per ricevuta. |
+| Consenso informato alla fisioterapia | Stessa anagrafica, con campi per la proposta, i rischi individuali, la decisione e le firme. |
 | Riepilogo economico | Consultazione per periodo e paziente. Stampa e CSV condividono dati e formato con Amministrazione. |
+
+Per entrambi i facsimili, scegli il paziente dall’elenco e controlla i dati mostrati prima di stampare o scaricare il PDF. Un domicilio o telefono assente è indicato come «Non registrato». Puoi aggiornare i recapiti in **Gestione quotidiana → Pazienti**. Per una scheda da compilare a mano seleziona esplicitamente **Modello vuoto da compilare a mano**.
 
 ## Confini del modulo
 
 Il package Spring Modulith `it.riabilapp.reporting` contiene il controller delle letture per i report, la proiezione economica e l’elenco dei nominativi. `GET /api/v1/reports/patients` restituisce soltanto ID e nome nella sessione autorizzata. L’API economica mantiene il percorso `GET /api/v1/admin/report`, i parametri e il permesso `billing.report`. I comandi economici appartengono a `billing`.
+
+La lettura `GET /api/v1/reports/patients/{id}` usa il permesso anagrafico `daily.manage` e restituisce nome, domicilio e telefono del solo paziente selezionato nell’organizzazione corrente (RF-PAZ-001/002, RT-DAT-003). I documenti usano i recapiti dell’anagrafica del paziente.
 
 Nel frontend, `src/reporting/` contiene la pagina Report, i tre modelli PDF, il riepilogo economico stampabile e l’export CSV. Per la settimana il modulo interroga la lettura autorizzata dell’agenda e usa la stessa composizione delle celle della vista interattiva. Il generatore PDF con i suoi caratteri viene caricato al primo utilizzo. Il riepilogo economico è consultabile anche in Amministrazione, che aggiunge al componente le proprie azioni di registrazione e rettifica.
 
@@ -23,6 +27,8 @@ Nel frontend, `src/reporting/` contiene la pagina Report, i tre modelli PDF, il 
 I due facsimili sono modelli cartacei da personalizzare per lo studio e per la prestazione. Generare un PDF non registra una firma o un permesso di comunicazione nell’app. DEC-019 e DEC-020 mantengono aperti gli aspetti di conservazione e dei formati definitivi dei piloti.
 
 ## Verifiche
+
+Il collaudo delle schede precompilate del 29 novembre 2026 comprende 41 test Maven superati. La prova HTTP legge i recapiti aggiornati dopo una modifica concorrente e verifica il rifiuto di una lettura anonima o da un’altra organizzazione. In Chrome, per entrambi i profili, stampa e download hanno prodotto lo stesso testo su una pagina A4 per ciascun documento. Sono stati provati anche cambio paziente, recapiti assenti, modello vuoto e ripresa dopo un errore di caricamento.
 
 Il 29 novembre 2026 il test Modulith e i 39 test di integrazione sono passati. I test HTTP verificano anche il rifiuto delle richieste anonime all’elenco nominativi e la corrispondenza di ID e nomi con l’organizzazione autenticata.
 

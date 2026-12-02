@@ -5,23 +5,27 @@ import type { Week } from "../agendaData";
 
 pdfMake.addVirtualFileSystem(fonts);
 export type ReportKind = "week" | "privacy" | "consent";
+export type FormPatient = { id: string; name: string; homeLocation: string | null; phone: string | null };
 export type PdfReport = { organization: string } & (
-  { kind: "week"; week: Week; timezone: string; therapist: string } | { kind: "privacy" | "consent"; patient: string }
+  { kind: "week"; week: Week; timezone: string; therapist: string } | { kind: "privacy" | "consent"; patient: FormPatient | null }
 );
 const titles = { week: "Agenda settimanale", privacy: "Informativa sul trattamento dei dati personali", consent: "Consenso informato alla fisioterapia" };
 const teal = "#195850";
 const dateLabel = (iso: string) => iso.split("-").reverse().join("/");
 
-function weekly(week: Week, timezone: string, therapist: string): Content[] {
+function weekTable(week: Week, room?: Week["rooms"][number]): Content {
   const header = ["Ora", ...week.days.map(d => d.label)];
   const body: TableCell[][] = [header.map(text => ({ text, bold: true, color: "white", fillColor: teal }))];
+  if (room) body.unshift([{ text:room.name, colSpan:6, bold:true, fillColor:"#dbeae1" }, {}, {}, {}, {}, {}]);
+  const indices = week.columns.flatMap((col, i) => col.room?.id === room?.id ? [i] : []);
   for (const slot of week.slots) {
-    const count = Math.max(...slot.cells.map(cell => cell.length));
-    if (!count && slot.time.endsWith(":30")) continue;
+    const cells = indices.map(i => slot.cells[i]);
+    const count = Math.max(...cells.map(cell => cell.events.length));
+    if (!count && (room || slot.time.endsWith(":30"))) continue;
     for (let i = 0; i < Math.max(count, 1); i++) {
-      body.push([{ text: i === 0 ? slot.time : "", bold: true }, ...slot.cells.map(cell => {
-        const event = cell[i];
-        if (!event) return { text: " " };
+      body.push([{ text: i === 0 ? slot.time : "", bold: true }, ...cells.map(cell => {
+        const event = cell.events[i];
+        if (!event) return { text:i === 0 && cell.continuedUntil ? "Fino alle " + cell.continuedUntil : " " };
         return { stack: [
           { text: event.time + "–" + event.end, bold: true }, { text: event.title, bold: true },
           event.details.join(" · "), { text: event.status, italics: true }
@@ -29,12 +33,19 @@ function weekly(week: Week, timezone: string, therapist: string): Content[] {
       })]);
     }
   }
+  if (room && body.length === 2) body.push([{ text:"Nessun impegno nella settimana", colSpan:6 }, {}, {}, {}, {}, {}]);
+  return { table: { headerRows: room ? 2 : 1, dontBreakRows: true, widths: [33, "*", "*", "*", "*", "*"], body },
+      layout: { hLineWidth: () => 0.5, vLineWidth: () => 0.5, hLineColor: () => "#b9cbc4", vLineColor: () => "#b9cbc4",
+        paddingTop: () => 2.5, paddingBottom: () => 2.5 }, fontSize: 9, lineHeight: 1.1 };
+}
+
+function weekly(week: Week, timezone: string, therapist: string): Content[] {
+  const sections = week.rooms.length ? week.rooms.map((room, i): Content => ({
+    stack:[weekTable(week, room)], pageBreak:i ? "before" : undefined
+  })) : [weekTable(week)];
   return [
     { text: "Dal " + dateLabel(week.days[0].date) + " al " + dateLabel(week.days[4].date), style: "subtitle" },
-    { text: therapist + "  ·  Orari " + timezone, margin: [0, 0, 0, 12] },
-    { table: { headerRows: 1, dontBreakRows: true, widths: [33, "*", "*", "*", "*", "*"], body },
-      layout: { hLineWidth: () => 0.5, vLineWidth: () => 0.5, hLineColor: () => "#b9cbc4", vLineColor: () => "#b9cbc4",
-        paddingTop: () => 2.5, paddingBottom: () => 2.5 }, fontSize: 9, lineHeight: 1.1 }
+    { text: therapist + "  ·  Orari " + timezone, margin: [0, 0, 0, 12] }, ...sections
   ];
 }
 
@@ -45,11 +56,22 @@ const field = (text: string): Content => ({
   layout: { hLineWidth: () => 0.5, hLineColor: () => "#71867e", paddingLeft: () => 0, paddingRight: () => 8, paddingBottom: () => 0 },
   margin: [0, 8, 0, 0]
 });
-const patientField = (patient: string): Content => patient ? { text: "Paziente   " + patient, margin: [0, 5, 0, 0] } : field("Nome e cognome del paziente");
+function patientFields(patient: FormPatient | null): Content {
+  if (!patient) return { stack: [field("Nome e cognome del paziente"), field("Domicilio"), field("Telefono")] };
+  return {
+    stack: [
+      { text: [{ text: "Paziente   ", bold: true }, patient.name] },
+      { text: [{ text: "Domicilio   ", bold: true }, patient.homeLocation || "Non registrato"] },
+      { text: [{ text: "Telefono   ", bold: true }, patient.phone || "Non registrato"] }
+    ],
+    margin: [0, 2, 0, 5]
+  };
+}
 
-function privacy(patient: string): Content[] {
+function privacy(patient: FormPatient | null): Content[] {
   return [
     { text: "Art. 13 del Regolamento (UE) 2016/679 · Facsimile da completare a cura dello studio", style: "subtitle" },
+    patientFields(patient),
     field("Titolare del trattamento"), field("Sede e recapito per i diritti"), field("Contatto del DPO, se designato"),
     heading("Perché raccogliamo i suoi dati"),
     "Lo studio usa i dati identificativi e di contatto per organizzare le visite e i dati sulla salute necessari per valutare e svolgere il percorso fisioterapico. Il conferimento dei dati necessari permette di erogare la prestazione richiesta. Se mancano, lo studio può non essere in grado di prenderla in carico.",
@@ -61,14 +83,14 @@ function privacy(patient: string): Content[] {
     "Può rivolgersi al titolare ai recapiti indicati per chiedere accesso, rettifica e, quando applicabili, cancellazione, limitazione, portabilità e opposizione. Può presentare reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).",
     heading("Presa visione"),
     "Confermo di aver ricevuto l’informativa e di aver potuto chiedere chiarimenti sull’uso dei miei dati.",
-    patientField(patient), field("Luogo e data"), field("Firma per ricevuta")
+    field("Luogo e data"), field("Firma per ricevuta")
   ];
 }
 
-function consent(patient: string): Content[] {
+function consent(patient: FormPatient | null): Content[] {
   return [
     { text: "Legge 22 dicembre 2017, n. 219 · Facsimile da completare con il fisioterapista", style: "subtitle" },
-    patientField(patient), field("Fisioterapista"),
+    patientFields(patient), field("Fisioterapista"),
     heading("Il percorso proposto"),
     field("Trattamento e zona interessata"), field("Modalità e durata previste"), field("Obiettivi e benefici attesi"),
     heading("Rischi e alternative discussi"),
@@ -94,7 +116,7 @@ export function agendaPdf(report: PdfReport) {
       section: { fontSize: 13, bold: true, color: teal, margin: [0, 12, 0, 4] }
     },
     footer: (page, total) => ({ columns: [{ width: "*", text: kind === "week"
-      ? organization + " · Settimana del " + dateLabel(report.week.days[0].date) + " · " + report.therapist + " · formato 1"
+      ? organization + " · Settimana del " + dateLabel(report.week.days[0].date) + " · " + report.therapist + (report.week.rooms.length ? " · formato 2" : " · formato 1")
       : "RiabilApp · Facsimile · formato 1" },
       { width: "auto", text: page + " / " + total }], margin: [38, 12, 38, 0], fontSize: 9, color: "#466057" }),
     content: [{ text: organization, bold: true }, { text: titles[kind], style: "title" },

@@ -18,8 +18,8 @@ Apri l’URL nel browser dello stesso computer. Ogni nuova esecuzione prepara un
 ## Cosa provare
 
 - **Entra nello studio.** La settimana contiene dodici pazienti prenotati per visite domiciliari. Seleziona un **+** per aggiungere una visita. Per cambiare un orario o un giorno usa **Sposta** o trascina la visita, inserisci il motivo e conferma.
-- **Entra nel centro.** La settimana contiene dodici pazienti prenotati con quattro terapisti. Filtra l’agenda per terapista e apri **Stampe PDF**. Il riepilogo segue il filtro. In **Posturale di gruppo** trovi anche i programmi per il mese indicato da **MesePosturale**.
-- **Report.** In entrambi i profili puoi stampare o scaricare l’agenda settimanale, l’informativa privacy con presa visione e il consenso alla fisioterapia. I facsimili si compilano a mano oppure si intestano a un paziente della demo. Il riepilogo economico include un incasso sintetico di 65 € nello studio e 80 € nel centro.
+- **Entra nel centro.** Sotto ogni giorno trovi **Stanza A** e **Stanza B**, con visite e sedute di gruppo nella rispettiva colonna. Scegli una stanza in **Filtra per stanza** e, se vuoi, anche un terapista. Apri **Stampe PDF** per il riepilogo con gli stessi filtri. In **Posturale di gruppo** trovi i programmi per il mese indicato da **MesePosturale**.
+- **Report.** Per provare l’informativa privacy e il consenso informato scegli **Ada Olmi demo** nello studio o **Anna Fonti demo** nel centro. Verifica nome, domicilio e telefono, poi premi **Stampa** o **Scarica PDF**. Puoi anche stampare l’agenda settimanale. Il riepilogo economico include un incasso sintetico di 65 € nello studio e 80 € nel centro.
 
 **SettimanaAgenda** indica il lunedì dei dodici appuntamenti. Se avvii la prova sabato o domenica, è il lunedì successivo. Puoi ritrovare quella settimana anche in seguito inserendo la data nel campo **Settimana del**. Con **Cambia profilo** torni ai due ingressi. Le schede in `docs/piloti` propongono ulteriori casi da provare.
 

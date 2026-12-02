@@ -83,7 +83,11 @@ Ogni cella propone una prenotazione con giorno e ora precompilati. Il trasciname
 
 **Stampe PDF** apre il [modulo Report](REPORT.md) con la settimana e il terapista selezionati. Il riepilogo usa le stesse celle della griglia, con orari effettivamente pianificati, stato, luogo, risorse e filtro selezionato. Le righe vuote sono compattate per ora intera. La stampa e il download generano lo stesso contenuto A4 nel browser. La libreria pdfmake 0.3.15 e i caratteri incorporati si caricano dal sito al primo utilizzo. Le versioni sono fissate in `frontend/package-lock.json`. La stampa estende la copertura di RF-REP-004 e RT-REP-003 alla vista settimanale.
 
+Nel centro ogni giorno raggruppa le colonne delle stanze. Le visite e le sedute di gruppo sono assegnate tramite ID della stanza. Una prenotazione o seduta in corso occupa anche le successive fasce di mezz’ora fino alla fine prevista. Gli annullamenti restano consultabili nella fascia iniziale. Le stanze attive sono visibili anche quando vuote e quelle inattive restano consultabili nello storico. Il parametro facoltativo `roomId` filtra entrambe le letture (giorno e settimana) e si combina con `therapistId` (RF-AGE-007, RT-SCH-007). Prenotazione e trascinamento precompilano la stanza di destinazione.
+
 ### Verifiche del 29 novembre 2026
+
+- Colonne per stanza del centro: 41 test Maven superati. Su una copia estratta dal pacchetto è stata prenotata in Chrome una visita in Stanza B e spostata al giorno successivo in Stanza A. Verificati anche l’incrocio dei filtri, la navigazione settimanale e giornaliera, le sedute di gruppo, lo scorrimento su schermo da 390 pixel e la vista a cinque giorni dello studio.
 
 - Windows, PowerShell 7.6.9, Docker Engine 29.5.3 e Compose 5.1.4. Con JDK 25 e wrapper Maven 3.10.2, `mvnw.cmd -B -ntp verify` ha superato 1 test di modularità e 39 test di integrazione. Le nuove verifiche coprono una settimana a cavallo dell’anno, esclusione del fine settimana, spostamento di una visita tra due giorni, sedute di gruppo, filtro terapista e isolamento fra organizzazioni.
 - La build Compose dal lockfile ha completato `npm ci`, TypeScript e Vite con Node 26.13.1 e npm 11.20.0. Avviati applicazione e database su un volume di prova separato. Lo smoke test dei due accessi è passato.

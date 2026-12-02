@@ -2,16 +2,18 @@ import { useMemo, useState } from "react";
 import { agendaUrl, optionLabel, weekRows } from "../agendaData";
 import type { AgendaData, AgendaSelection, Item } from "../agendaData";
 import { useQueryData } from "../useQueryData";
-import type { PdfReport, ReportKind } from "./agendaPdf";
+import { RoomFilter } from "../RoomFilter";
+import type { FormPatient, PdfReport, ReportKind } from "./agendaPdf";
 import { FinancialOverview } from "./FinancialOverview";
 import { date } from "./financialReport";
 
-type Props = { organization: string; selection: AgendaSelection; change: (value: AgendaSelection) => void };
+type Props = { organization: string; center: boolean; selection: AgendaSelection; change: (value: AgendaSelection) => void };
 
-function PdfActions({ report }: { report: PdfReport }) {
+function PdfActions({ report }: { report?: PdfReport }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function generate(print: boolean) {
+    if (!report) return;
     setError("");
     // La scheda di stampa va aperta durante il gesto dell’utente.
     const preview = print ? window.open("", "_blank") : null;
@@ -31,18 +33,18 @@ function PdfActions({ report }: { report: PdfReport }) {
   }
   return <>
     <div className="actions">
-      <button disabled={busy} onClick={() => void generate(true)}>Stampa</button>
-      <button disabled={busy} className="secondary" onClick={() => void generate(false)}>Scarica PDF</button>
+      <button disabled={busy || !report} onClick={() => void generate(true)}>Stampa</button>
+      <button disabled={busy || !report} className="secondary" onClick={() => void generate(false)}>Scarica PDF</button>
     </div>
     {busy && <p role="status">Preparazione PDF…</p>}{error && <p role="alert">{error}</p>}
   </>;
 }
 
-function WeekReport({ organization, selection, change }: Props) {
+function WeekReport({ organization, center, selection, change }: Props) {
   const [revision, setRevision] = useState(0);
   const result = useQueryData<AgendaData>(agendaUrl({ ...selection, period: "week" }), revision, "Impossibile caricare la settimana.");
   const data = result?.data;
-  const week = useMemo(() => data ? weekRows(data) : null, [data]);
+  const week = useMemo(() => data ? weekRows(data, center, selection.room) : null, [data, center, selection.room]);
   const therapists = data?.resources.filter(r => r.kind === "THERAPIST") ?? [];
   return <>
     <div className="agenda-filters">
@@ -50,6 +52,8 @@ function WeekReport({ organization, selection, change }: Props) {
       {data && therapists.length > 1 && <label>Filtra per terapista<select value={selection.therapist} onChange={e => change({ ...selection, date:selection.date || data.date, therapist:e.target.value })}>
         <option value="">Tutti i terapisti</option>{therapists.map(t => <option key={t.id} value={t.id}>{optionLabel(t, therapists)}</option>)}
       </select></label>}
+      {data && center && <RoomFilter data={data} value={selection.room}
+        onChange={room => change({ ...selection, date:selection.date || data.date, room })}/>}
       <button className="secondary" onClick={() => setRevision(n => n + 1)}>Aggiorna</button>
     </div>
     {result?.error && <p role="alert">{result.error}</p>}
@@ -64,17 +68,27 @@ function WeekReport({ organization, selection, change }: Props) {
 }
 
 function PatientFormReport({ organization, kind }: { organization: string; kind: "privacy" | "consent" }) {
-  const [patient, setPatient] = useState("");
+  const [selection, setSelection] = useState("");
   const [revision, setRevision] = useState(0);
   const list = useQueryData<Item[]>("/api/v1/reports/patients", revision, "Impossibile caricare i nominativi dei pazienti.");
   const patients = list?.data ?? [];
+  const selected = patients.find(p => p.id === selection);
+  const details = useQueryData<FormPatient>(selected ? "/api/v1/reports/patients/" + selected.id : null,
+    revision, "Impossibile caricare i dati del paziente.");
+  const patient = details?.data;
+  const blank = selection === "blank";
   return <>
-    <div className="agenda-filters"><label>Paziente<select aria-label="Paziente" value={patient} onChange={e => setPatient(e.target.value)}>
-      <option value="">Da compilare a mano</option>
+    <div className="agenda-filters"><label>Paziente<select aria-label="Paziente" value={selection} onChange={e => setSelection(e.target.value)}>
+      <option value="" disabled>Scegli un paziente</option>
       {patients.map(p => <option key={p.id} value={p.id}>{optionLabel(p, patients)}</option>)}
+      <option value="blank">Modello vuoto da compilare a mano</option>
     </select></label></div>
-    {list?.error && <><p role="alert">{list.error}</p><button className="secondary" onClick={() => setRevision(n => n + 1)}>Riprova</button></>}
-    <PdfActions key={kind} report={{ kind, organization, patient:patients.find(p => p.id === patient)?.name ?? "" }}/>
+    {!list && <p role="status">Caricamento pazienti…</p>}
+    {selected && !details && <p role="status">Caricamento anagrafica…</p>}
+    {(list?.error || details?.error) && <><p role="alert">{list?.error || details?.error}</p><button className="secondary" onClick={() => setRevision(n => n + 1)}>Riprova</button></>}
+    {patient && <p className="report-caption"><strong>{patient.name}</strong><br/>
+      Domicilio: {patient.homeLocation || "Non registrato"}<br/>Telefono: {patient.phone || "Non registrato"}</p>}
+    <PdfActions key={kind} report={blank || patient ? { kind, organization, patient:patient ?? null } : undefined}/>
   </>;
 }
 

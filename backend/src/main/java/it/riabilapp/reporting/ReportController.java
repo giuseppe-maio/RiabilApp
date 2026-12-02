@@ -22,6 +22,11 @@ class ReportController {
         return patients.read(actor.getName());
     }
 
+    @GetMapping("/reports/patients/{id}")
+    ReportPatients.FormPatient formPatient(Principal actor, @PathVariable UUID id) {
+        return patients.forForm(actor.getName(), id);
+    }
+
     @GetMapping("/admin/report")
     FinancialReport.Report financial(Principal actor, @RequestParam LocalDate from, @RequestParam LocalDate to,
                                      @RequestParam(required = false) UUID patientId) {

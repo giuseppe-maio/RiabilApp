@@ -24,7 +24,7 @@ class AgendaReader {
                  OffsetDateTime startsAt, OffsetDateTime endsAt, String place, String status, int version,
                  OffsetDateTime performedAt, UUID performedTherapistId, Integer actualMinutes, String amountDue,
                  UUID paymentId, String amountPaid, LocalDate paidOn, String paymentMethod, String remaining) {}
-    record GroupEntry(UUID id, String name, String therapist, String room, OffsetDateTime startsAt, OffsetDateTime endsAt, boolean cancelled) {}
+    record GroupEntry(UUID id, String name, String therapist, UUID roomId, String room, OffsetDateTime startsAt, OffsetDateTime endsAt, boolean cancelled) {}
     record Day(LocalDate date, String timezone, List<Patient> patients, List<Resource> resources,
                List<ServicePlan> services, List<Entry> appointments, List<GroupEntry> groupSessions) {}
 
@@ -42,12 +42,12 @@ class AgendaReader {
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public Day read(String actor, LocalDate date, UUID therapist, Period period, boolean preferPopulatedWeek) {
+    public Day read(String actor, LocalDate date, UUID therapist, UUID room, Period period, boolean preferPopulatedWeek) {
         var org = organizations.open(actor);
         var zone = ZoneId.of(org.timezone());
         var selected = date == null ? LocalDate.now(zone) : date;
         var first = period == Period.week ? selected.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) : selected;
-        if (preferPopulatedWeek && period == Period.week && date == null && therapist == null) {
+        if (preferPopulatedWeek && period == Period.week && date == null && therapist == null && room == null) {
             var preferred = selected.getDayOfWeek().getValue() >= 6 ? first.plusWeeks(1) : first;
             first = nearestPopulatedWeek(preferred, zone);
         }
@@ -66,20 +66,22 @@ class AgendaReader {
                 LEFT JOIN billing_position b ON (b.org_id,b.id)=(a.org_id,a.id) AND b.kind='VISIT'
                 WHERE a.org_id=current_org() AND a.starts_at < :until AND a.ends_at > :since
                 GROUP BY a.org_id, a.id, v.org_id, v.appointment_id, b.amount_due,b.last_id,b.amount_paid,b.last_date,b.last_method,b.remaining
-                HAVING CAST(:therapist AS uuid) IS NULL OR bool_or(r.kind='THERAPIST' AND r.id=:therapist)
+                HAVING (CAST(:therapist AS uuid) IS NULL OR bool_or(r.kind='THERAPIST' AND r.id=:therapist))
+                   AND (CAST(:room AS uuid) IS NULL OR bool_or(r.kind='ROOM' AND r.id=:room))
                 ORDER BY a.starts_at, a.id
                 """).param("since", first.atStartOfDay(zone).toOffsetDateTime())
                 .param("until", until.atStartOfDay(zone).toOffsetDateTime())
-                .param("therapist", therapist).query(Entry.class).list();
+                .param("therapist", therapist).param("room", room).query(Entry.class).list();
         var groups = jdbc.sql("""
-                SELECT s.id,g.name,t.name AS therapist,r.name AS room,s.starts_at,s.ends_at,s.cancelled FROM group_session s
+                SELECT s.id,g.name,t.name AS therapist,r.id AS room_id,r.name AS room,s.starts_at,s.ends_at,s.cancelled FROM group_session s
                 JOIN group_schedule g ON (g.org_id,g.id)=(s.org_id,s.schedule_id)
                 JOIN schedule_resource t ON (t.org_id,t.id)=(g.org_id,g.therapist_id)
                 JOIN schedule_resource r ON (r.org_id,r.id)=(g.org_id,g.room_id)
                 WHERE s.org_id=current_org() AND s.session_date>=:first AND s.session_date<:until
                   AND (CAST(:therapist AS uuid) IS NULL OR t.id=:therapist)
+                  AND (CAST(:room AS uuid) IS NULL OR r.id=:room)
                 ORDER BY s.starts_at,g.name,s.id
-                """).param("first",first).param("until",until).param("therapist",therapist).query(GroupEntry.class).list();
+                """).param("first",first).param("until",until).param("therapist",therapist).param("room",room).query(GroupEntry.class).list();
         return new Day(first, zone.getId(),
                 jdbc.sql("SELECT id,name,home_location,active FROM patient WHERE org_id=current_org() ORDER BY name,id").query(Patient.class).list(),
                 jdbc.sql("SELECT id,name,kind,opens_at,closes_at,active FROM schedule_resource WHERE org_id=current_org() ORDER BY name,id").query(Resource.class).list(),

@@ -82,10 +82,16 @@ fascia desiderata per prenotare. Per riprogrammare una visita, trascinala sulla
 nuova fascia oppure scegli **Sposta**. Puoi precisare i minuti e confermare il
 motivo del cambio. Il nome del giorno apre la relativa agenda giornaliera.
 
+Nel centro ogni giorno ha una colonna per stanza. Le fasce occupate mostrano
+visite e gruppi fino all’ora di fine. **Filtra per stanza** si combina con il
+terapista e vale anche per la giornata. Il **+** e il trascinamento propongono
+la stanza della cella scelta.
+
 Nel modulo **Report** scegli il riepilogo della settimana, l’informativa
 privacy con presa visione o il consenso informato alla fisioterapia. Il riepilogo
-si apre anche da **Agenda → Stampe PDF** con la settimana e il filtro terapista selezionati. Per i facsimili puoi scegliere
-un paziente oppure lasciare il nome da compilare a mano. **Stampa** apre la
+si apre anche da **Agenda → Stampe PDF** con la settimana e i filtri selezionati. Nel centro il PDF presenta una sezione per stanza. Per privacy e consenso scegli
+il paziente e verifica nome, domicilio e telefono prima di stampare. I dati provengono da **Gestione quotidiana → Pazienti**.
+Per ottenere una scheda da compilare a mano scegli **Modello vuoto da compilare a mano**. **Stampa** apre la
 stampa del PDF e **Scarica PDF** salva il documento.
 
 [Modelli e fonti dei facsimili](docs/REPORT.md) · [Verifiche dell’agenda settimanale](docs/AGENDA.md#agenda-settimanale-e-stampe)
