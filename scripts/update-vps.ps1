@@ -78,7 +78,9 @@ try {
     if ($files.Count) {
         $list = Join-Path $temp.FullName 'files.txt'
         [IO.File]::WriteAllText($list, ($files -join "`n") + "`n")
-        tar -czf $archive -T $list
+        # Git for Windows also provides tar, which treats drive letters as remote hosts.
+        $tar = if ($IsWindows) { Join-Path $env:SystemRoot 'System32/tar.exe' } else { 'tar' }
+        & $tar -czf $archive -T $list
         $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
         Write-Host "Git revision $revision · package SHA-256 $hash"
     }

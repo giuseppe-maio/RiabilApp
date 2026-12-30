@@ -23,7 +23,7 @@ Use PowerShell 7.3+, Git, OpenSSH, tar, Python 3.11+ on PATH as `python`, and Do
 
 1. Check `git status -sb` and `git log -1 --oneline`. Use a reviewed checkout that passed the [GitHub checks](https://github.com/giuseppe-maio/RiabilApp/actions/workflows/demo.yml). The build uses files on your PC. To include local source changes, review `git diff HEAD` and new files first, then append `-IncludeChanges` to both Check and Update.
 2. Verify the destination. An explicit `-Vps` overrides `RIABIL_VPS`, followed by the ignored `piloti-locali/vps.json` and finally the `riabilapp-aruba` SSH alias. Check the printed host before unlocking your key. Each command uses one SSH connection.
-3. Run these checks from the repository root. Status needs no local Docker build. Check builds the Linux image locally and sends a temporary script and manifest. It verifies Compose ownership, the running image, configuration, successful Flyway history and SQL file hashes. It requests health, HTML and JavaScript/CSS assets from the Caddy container over the internal network. Neither command replaces containers.
+3. Run these checks from the repository root. Status needs no local Docker build. Check builds the Linux image locally and sends a temporary script and manifest. It verifies Compose ownership, the running image, configuration, Flyway ranks, versions, file names, checksums, success flags and SQL file hashes. For a schema upgrade it also checks the reviewed migration list, database configuration, migration account, network and free space. It requests health, HTML and JavaScript/CSS assets from the Caddy container over the internal network. Neither command replaces containers.
 
 ```powershell
 ./scripts/update-vps.ps1 -Action Status
@@ -39,7 +39,20 @@ $tested = Read-Host 'Paste the candidate image ID from Check'
 
 5. After success, open the usual HTTPS address in a private window, verify the access gate and check **Agenda** for both profiles. The internal checks do not cover public DNS, TLS or the external access gate. Refresh existing tabs with **Ctrl+F5**.
 
-The client sends a compressed [Docker image archive](https://docs.docker.com/reference/cli/docker/image/save/) with SHA-256 verification. The server inspects the candidate JAR before switching. It retains the old image by ID and updates the existing `riabilapp-demo:1` tag so the Compose file stays valid across restarts. [Compose](https://docs.docker.com/reference/cli/docker/compose/up/) recreates only `app` with `--no-deps --no-build --pull never`. The updater never runs the migration service. A changed migration requires a separate plan. The same image is a no-op.
+The client sends a compressed [Docker image archive](https://docs.docker.com/reference/cli/docker/image/save/) with SHA-256 verification. The server inspects the candidate JAR before switching. It retains the old image by ID and updates the existing `riabilapp-demo:1` tag so the Compose file stays valid across restarts. [Compose](https://docs.docker.com/reference/cli/docker/compose/up/) recreates only `app` with `--no-deps --no-build --pull never`. The same image is a no-op. The two-pilot installation described later has its own update script and still requires unchanged migrations.
+
+### Database migrations on Aruba
+
+Use the same **Check** and **Update** commands for a release with a database change. Check is read-only on the server. It validates the plan without uploading the image or executing SQL migrations. Update loads the pinned image and verifies the actual JAR before creating a backup. A release with an unchanged schema keeps the current database.
+
+Only consecutive, append-only SQL migrations in the candidate JAR are eligible. The updater rejects removed, edited, renumbered, duplicate and unreviewed migrations. V14 is the first reviewed upgrade. For a later migration, review its effects and privileges, register the SHA-256 of its LF-normalized SQL in `REVIEWED` in [aruba.py](../infra/vps/aruba.py), then run the integration test below with the current release as the starting image before pushing. Limit these migrations to the application database. Changes to cluster roles, replication, other databases or external services need separate planning.
+
+1. Choose a quiet period. The current demo keeps running during backup and migration. A new write during this period can cancel the switch. Avoid other administrative writes or schema changes until the command finishes.
+2. Update restores the verified backup into a new database on the same PostgreSQL server. It copies database access grants and the per-role search paths. It compares all table data and sequence statements to the running database and verifies Flyway history. Only the new database receives migrations. A temporary container uses the exact candidate image, the configured migration login and the database network. The original Compose migrator remains untouched.
+3. After successful migration and history checks the copy goes offline. The updater records the two database identities and data fingerprints in the private backup. It records `pending`, stops the app, checks for other connections and compares the live data with the restored snapshot again. If data changed, the original app and database remain the release to use. Check Status and retry during a quiet period.
+4. A single [PostgreSQL transaction](https://www.postgresql.org/docs/18/sql-alterdatabase.html) exchanges database names. The old database remains offline under a generated `riabil_hold_…` name. The app keeps its original connection URL. The updater verifies the database identity, data and Flyway history, then starts the new app, checks health and verifies asset digests from Caddy. Only then does `pending` become `previous`.
+
+The database container and volume stay in place. Allow space for both databases, temporary dumps and retained images. Keep the offline database referenced by the latest `swap.json`. Check backups and retention requirements before removing older offline copies. Both databases share a failure domain, so maintain a separate protected backup.
 
 ### Backup and rollback
 
@@ -51,22 +64,27 @@ These backups contain credentials and demo data. Keep them private and maintain 
 # Optional standalone snapshot, without an app restart
 ./scripts/update-vps.ps1 -Action Backup
 
-# After a successful release, restore the previous image and keep newer records
+# Return to the previous release, subject to the data checks below
 ./scripts/update-vps.ps1 -Action Rollback
 ```
 
-If replacement or validation fails, the script attempts to restore the previous image and verify it, then reports the update as failed. After a lost connection, run Status. A pending switch blocks new updates. Rollback uses that switch's verified backup to recover. A successful manual rollback makes the outgoing image available for a subsequent switch. Never restore a database dump automatically over newer records. Test recovery in a separate database with the required roles.
+A failed backup, restore or migration stops the release before the app is stopped. If a switch or health check fails, the updater attempts to restore and verify the prior release. An update that needed automatic rollback reports failure even when recovery succeeds.
+
+- **Same schema.** Rollback restores the previous image and keeps the current database, including new records.
+- **Different schemas.** Rollback checks database identities and fingerprints before switching back to the retained database and image. If the new database has received writes, the updater refuses to replace it. Keep the latest data and prepare a forward fix. The comparison is conservative and may also reject changed physical row ordering. Never overwrite newer records from a dump.
+- **Interrupted operation.** Run Status first. A pending switch blocks new updates. Use Rollback to recover from its verified backup. The database identities tell the updater whether the exchange already committed. If recovery stops on a mismatch, preserve both databases and the pending backup for investigation. The app may remain stopped until the mismatch is resolved. A successful manual rollback keeps the outgoing release available for another switch.
 
 ### Repeat the integration test
 
-The following example assumes the previous compatible app image is already available locally. Substitute the corresponding image on your machine. The test creates a random Compose project, starts PostgreSQL, Caddy, the migrator and the app with synthetic data, then removes only its disposable project and volumes.
+The following example assumes the previous V13 app image is already available locally. Substitute the corresponding image on your machine. The test creates a random Compose project, starts PostgreSQL, Caddy, the migrator and the app with synthetic data, then removes only its disposable project and volumes.
 
 ```powershell
+$previousImage = Read-Host 'Local V13 Docker image ID or tag'
 $pkg = ./scripts/update-vps.ps1 -Action Package
-python -B infra/vps/tests/test_aruba.py $pkg.Archive riabilapp-local:0.10.0
+python -B infra/vps/tests/test_aruba.py $pkg.Archive $previousImage
 ```
 
-The [test](../infra/vps/tests/test_aruba.py) covers image packaging, a separate PostgreSQL restore, no-op updates, rollback, schema drift, concurrent operation rejection, backup failure, post-switch failure and interrupted recovery. This verifies aspects of RF-DEMO-001, RF-OPS-001/004 and RT-OPS-001/004/006. DEC-018 remains open for service levels and recovery targets.
+The [test](../infra/vps/tests/test_aruba.py) covers image packaging, a separate PostgreSQL restore, no-op updates, rollback, schema drift, concurrent operation rejection, backup and migration failure, protection of newer writes, post-switch failure and interrupted database recovery. This verifies aspects of RF-DEMO-001, RF-OPS-001/004 and RT-OPS-001/004/006. DEC-018 remains open for service levels and recovery targets.
 
 ## Set up your existing SSH key once
 

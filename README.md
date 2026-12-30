@@ -32,7 +32,7 @@ A push to `develop` runs the [GitHub checks](https://github.com/giuseppe-maio/Ri
 ./scripts/update-vps.ps1 -Action Check
 ```
 
-After the check passes, arrange a short interruption and run `./scripts/update-vps.ps1 -Action Update`. The script backs up the database, configuration and old image, then replaces and checks only the app. Use `./scripts/update-vps.ps1 -Action Rollback` to return to the previous image while keeping current data. See [Aruba deployment, testing and recovery](docs/VPS_UPDATES.md#publish-to-aruba) for image pinning, local changes and failure handling.
+After the check passes, arrange a short interruption and run `./scripts/update-vps.ps1 -Action Update -ExpectedImage $tested`, where `$tested` is the candidate image ID printed by Check. The script backs up the database, configuration and old image. For reviewed migrations it upgrades and verifies a restored copy before switching. Use `./scripts/update-vps.ps1 -Action Rollback` for the previous release. Across schema versions the updater refuses to discard newer data. See [Aruba deployment, testing and recovery](docs/VPS_UPDATES.md#publish-to-aruba) for image pinning, local changes and failure handling.
 
 ## Start the base services
 

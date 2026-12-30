@@ -31,7 +31,7 @@ These demo options extend RF-REC-004/005/006/007/013/014 and RT-REC-002/003/004/
 
 For a boundary check, give a patient a Monday window from 11:00 to 11:44 and try a Monday session from 11:00 to 11:45. The next eligible patient should be first. Extend the window to 11:45 and repeat the preview before reserving a seat. The original patient regains eligibility with the same priority.
 
-V14 is a Flyway migration. The [Aruba app-only updater](VPS_UPDATES.md) rejects changed migration sets. Plan a separate database upgrade and test it on a restored copy before a live rollout.
+V14 is a reviewed Flyway migration. The [Aruba updater](VPS_UPDATES.md#database-migrations-on-aruba) restores a copy, runs Flyway there and verifies the result before switching databases.
 
 ### Deadlines, delivery and availability
 
