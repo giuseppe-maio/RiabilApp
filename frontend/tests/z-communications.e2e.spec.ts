@@ -1,0 +1,64 @@
+import { test, expect, login, go, button, groupMonth, fit, snapshot } from "./helpers";
+
+test("B3 · coda, proposta, consegna e accettazione univoca", async ({ page: p }) => {
+  test.skip(!groupMonth || !process.env.RIABIL_FRESH, "Solo demo isolata");
+  if (process.env.RIABIL_PHONE) await p.setViewportSize({ width: 390, height: 844 });
+  await login(p, true);
+  await go(p, "Posturale di gruppo");
+  await p.getByLabel("Mese di attività").fill(groupMonth!);
+  await p.getByRole("combobox", { name: "Gruppo", exact: true }).selectOption({ label: "Prova ordinaria" });
+  const celeste = p.locator(".roster tr").filter({ hasText: "Paziente Celeste" });
+  await celeste.getByText("Comunica assenza").click();
+  await button(p, "Conferma comunicazione").click();
+  await expect(celeste).toContainText("Assenza comunicata");
+  await button(p, "Recuperi e simulatore").click();
+  await expect(p.locator(".recovery-queue")).toContainText("Celeste");
+  const option = p
+    .locator("[name=session] option")
+    .filter({ hasText: /Prova recuperi.*11:00/ })
+    .first();
+  await p.locator("[name=session]").selectOption((await option.getAttribute("value"))!);
+  await button(p, "Simula abbinamento FIFO").click();
+  await expect(p.getByText(/Celeste · (Idoneo|Primo diritto idoneo in FIFO)/)).toContainText("Celeste");
+  const board = async () => (await p.request.get("/api/v1/recoveries")).json();
+  expect((await board()).offers).toHaveLength(0);
+  await p.locator("[name=minutes]").fill("23");
+  await button(p, "Cerca il primo diritto idoneo").click();
+  await expect(p.locator(".recovery-card")).toContainText("Celeste");
+  await fit(p);
+  await snapshot(p, "proposta-attiva");
+  await go(p, "Regole e comunicazioni");
+  await button(p, "Permessi").click();
+  const who = p.getByRole("combobox", { name: "Paziente", exact: true });
+  await who.selectOption({ label: "Paziente Celeste" });
+  const target = "recapito-sintetico";
+  await p.locator("[name=recipient]").fill(target);
+  await p.locator("[name=evidence]").fill("Demo");
+  await button(p, "Salva permesso").click();
+  await expect(p.getByText("Autorizzato · " + target, { exact: true })).toBeVisible();
+  await p.locator("[name=action]").selectOption("revoke");
+  await p.locator("[name=evidence]").fill("Prova revoca");
+  await button(p, "Salva permesso").click();
+  await expect(p.getByRole("dialog")).toContainText("Messaggio simulato · " + target);
+  await button(p, "Mantieni permesso").click();
+  await button(p, "Proposte e risposte").click();
+  await button(p, "Esci senza salvare").click();
+  const token = await p.locator(".reference code").first().innerText();
+  await button(p, "Simula invio fallito").click();
+  await expect(p.getByText(/Consegna fallita/).first()).toBeVisible();
+  await button(p, "Simula esito incerto").click();
+  await expect(p.getByText(/Consegna incerta/).first()).toBeVisible();
+  expect((await board()).offers[0].deadline).toBeNull();
+  await button(p, "Simula consegna").click();
+  await expect(p.getByText(/Termine di risposta/)).toBeVisible();
+  await p.locator("[name=sender]").fill(target);
+  await p.locator("[name=token]").fill(token);
+  await button(p, "Simula ricezione").click();
+  await expect(p.getByText(/Associata/)).toBeVisible();
+  await expect(p.getByText(/Accettata/).first()).toBeVisible();
+  await fit(p);
+  await snapshot(p, "risposta");
+  await p.reload();
+  await p.locator(".week-grid").waitFor();
+  expect((await board()).offers.map((o: { state: string }) => o.state)).toEqual(["ACCEPTED"]);
+});

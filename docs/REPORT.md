@@ -1,6 +1,6 @@
 # Report
 
-La voce **Report** apre i documenti dello studio o del centro. La scorciatoia **Agenda → Stampe PDF** apre il riepilogo con la settimana e il terapista selezionati. È possibile cambiare i filtri prima della stampa.
+La voce **Report** apre i documenti dello studio o del centro. La scorciatoia **Agenda → Stampe PDF** apre il riepilogo con la settimana, il terapista e l’eventuale stanza selezionati. È possibile cambiare i filtri prima della stampa. Per un facsimile scegli il paziente e controlla i recapiti oppure seleziona **Modello vuoto da compilare a mano**. Se il browser blocca la scheda di stampa, usa **Scarica PDF**. Il riepilogo economico è in sola lettura. Per registrare un incasso vai in **Amministrazione**.
 
 | Documento | Dati e formato |
 | --- | --- |

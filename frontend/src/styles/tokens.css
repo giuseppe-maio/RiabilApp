@@ -1,0 +1,16 @@
+@import "@fontsource/open-sans/latin-400.css";
+@import "@fontsource/open-sans/latin-600.css";
+@import "@fontsource/open-sans/latin-700.css";
+:root {
+  --accent:#00aaec; --hover:#00a3e3; --ink:#0b294c; --nav:#153f54;
+  --text:#333; --muted:#555; --paper:#fff; --canvas:#f6f9fc; --bar:#f3f3f3;
+  --selected:#ecf3fc; --line:#dce4ec; --subtle:#eaeaea; --field:#808080;
+  --danger:#b42318; --danger-hover:#8d1d14; --error:#d9534f; --error-bg:#fff2ef;
+  --success:#5cb85c; --success-ink:#146438; --success-bg:#e9f7ee;
+  --warning:#f0ad4e; --warning-ink:#774009; --warning-bg:#fff4d8;
+  --info:#5bc0de; --link:#075e91; --focus:#0b294c;
+  --xs:.25rem; --sm:.45rem; --md:.75rem; --lg:1rem; --xl:1.5rem;
+  --radius:.4rem; --pill:1.25rem; --shadow:0 3px 14px rgb(11 41 76 / 7%);
+  --veil:rgb(11 41 76 / 48%); --top:4rem; --sky:#a5e5fb;
+  --font:"Open Sans","Segoe UI",sans-serif;
+}

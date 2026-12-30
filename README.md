@@ -24,6 +24,12 @@ Il server assegna l'organizzazione alla sessione e
 PostgreSQL applica Row Level Security. Nel centro sono presenti quattro terapisti
 e un amministratore distinto. Identità e prestazioni sono sintetiche.
 
+## Interfaccia React nei sorgenti
+
+L’accesso apre l’Agenda. Seleziona il nome dell’organizzazione per vedere organico e prestazioni. Sul telefono apri **Menu** per cambiare area o profilo. Le schede in modifica chiedono conferma prima di scartare i dati.
+
+Per ripetere i controlli su una nuova istanza con dati sintetici consulta [Collaudo dell’interfaccia](docs/VERIFICA_UI.md).
+
 ## Provare la demo locale 0.11.0
 
 Estrai il pacchetto **RiabilApp-demo-0.11.0.zip**. Apri PowerShell 7.3 o successivo nella cartella che contiene questo README, con Docker Desktop avviato in modalità container Linux. Dalla stessa cartella puoi avviare la prova anche se lavori sui sorgenti.

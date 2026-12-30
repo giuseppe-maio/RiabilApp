@@ -1,0 +1,9 @@
+@media print {
+  body:has(.financial-overview),body:has(.financial-overview) #root {display:block;min-height:0;color:black;background:white}
+  body:has(.financial-overview) :is(header,footer,nav,dialog,button,form,.no-print,.wait-message) {display:none!important}
+  main.shell:has(.financial-overview) {width:100%;margin:0;padding:0}
+  .financial-overview :is(.money-totals,.money-values) {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .money-totals div,.money-position {border:1px solid #aaa;break-inside:avoid}
+  .money-position h4,.money-position h5 {break-after:avoid}
+  .money-entry,.money-position li {break-inside:avoid}
+}

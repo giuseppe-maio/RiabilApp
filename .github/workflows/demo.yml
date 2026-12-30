@@ -27,11 +27,18 @@ jobs:
         run: |
           ./mvnw -B -ntp verify
           ./mvnw -B -ntp dependency:tree -DoutputFile=target/dipendenze-maven.txt
-      - name: Avvia una prova e verifica entrambi i profili
-        shell: pwsh
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.node-version
+          package-manager-cache: false
+      - name: Prepara le dipendenze del browser
+        working-directory: frontend
         run: |
-          $prova = ./scripts/avvia-prova.ps1
-          $prova.Scenari | ConvertTo-Json
+          npm ci
+          npm exec -- playwright install --with-deps chromium
+      - name: Verifica componenti, demo isolata e riavvio
+        shell: pwsh
+        run: ./scripts/verifica-ui.ps1 -Telefono
       - name: Conserva le versioni frontend del lockfile usato nella build
         run: cp frontend/package-lock.json backend/target/dipendenze-npm-lock.json
       - name: Conserva i risultati del commit
@@ -43,3 +50,5 @@ jobs:
             backend/target/surefire-reports/TEST-*.xml
             backend/target/failsafe-reports/TEST-*.xml
             backend/target/dipendenze-*
+            frontend/evidenze-ui/*.json
+            frontend/test-results/**/errore.png

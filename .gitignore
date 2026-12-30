@@ -18,3 +18,8 @@ infra/local-data/
 
 # Documenti di approfondimento
 docs/Guida*
+
+# Verifiche locali della UI
+/frontend/test-results/
+/frontend/playwright-report/
+/frontend/evidenze-ui/

@@ -1,5 +1,11 @@
 # Agenda individuale
 
+## Percorso nella UI aggiornata
+
+Con **Salta il calendario** puoi superare la griglia da tastiera. Il **+** prepara data, ora e stanza. Puoi cambiare i minuti prima di confermare. **Sposta** e trascinamento aprono la stessa scheda. Se la versione è superata, confronta i dati correnti con la bozza e scegli **Rileggi agenda** prima di riaprire la visita. Per sabato e domenica usa la data in **Giornaliera**.
+
+**Stampe PDF** porta in Report la settimana e i filtri. Se uno spostamento ha una destinazione fuori filtro, l’esito indica la stanza. Togli quel filtro per vedere la nuova collocazione.
+
 ## Prenotazioni nella versione 0.2.0
 
 Incremento del 24 novembre 2026. Il professionista domiciliare e l’amministratore del centro possono prenotare, consultare per data, spostare e annullare una prestazione individuale. La vista del centro offre il filtro per terapista. Gli appuntamenti annullati restano consultabili con paziente, risorse e luogo.

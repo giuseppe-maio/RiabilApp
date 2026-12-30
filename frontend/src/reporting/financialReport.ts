@@ -8,8 +8,6 @@ export type Report = { organizationId:string; organization:string; timezone:stri
   patients:{id:string;name:string}[]; positions:Position[]; payments:Payment[]; corrections:Correction[];
   totals:{due:string;collected:string;outstanding:string} };
 
-export const euro = (value:string) => new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number(value));
-export const date = (value:string) => value.split("-").reverse().join("/");
 export const kindLabel = (kind:Kind) => kind==="VISIT" ? "Visita" : "Abbonamento";
 export function patientName(report:Report) {
   return report.patients.find(p=>p.id===report.patientId)?.name ?? "Tutti i pazienti";
@@ -43,8 +41,4 @@ export function exportReport(r:Report) {
   const link=document.createElement("a");
   link.href=url; link.download="RiabilApp-economia-"+r.from+"_"+r.to+".csv"; link.click();
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-export function localToday() {
-  return new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 }

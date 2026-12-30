@@ -15,6 +15,12 @@ $prova.Scenari
 
 Apri l’URL nel browser dello stesso computer. Ogni nuova esecuzione prepara un database indipendente con dati sintetici. Studio e centro possono usare lo stesso pacchetto sui rispettivi computer.
 
+## Orientarsi nella build aggiornata dai sorgenti
+
+Il nome dell’organizzazione apre il catalogo. Su uno schermo stretto seleziona **Menu** per le altre aree e per **Cambia profilo**. In Agenda scorri la settimana dentro la griglia, seleziona un giorno oppure passa a **Giornaliera**. Nel centro apri **Filtri** per scegliere terapista e stanza. Ogni pulsante sotto **Filtri attivi** rimuove un singolo criterio.
+
+Se lasci una scheda in modifica, scegli **Resta** per continuare oppure **Esci senza salvare**. Se la risposta a un comando va persa, verifica il risultato prima di inviare valori diversi. Dopo il cambio di profilo riapri la scheda dall’elenco dell’organizzazione corrente.
+
 ## Cosa provare
 
 - **Entra nello studio.** La settimana contiene dodici pazienti prenotati per visite domiciliari. Seleziona un **+** per aggiungere una visita. Per cambiare un orario o un giorno usa **Sposta** o trascina la visita, inserisci il motivo e conferma.

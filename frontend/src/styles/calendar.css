@@ -1,0 +1,50 @@
+.period-switch { gap: 4px; }
+.period-switch button { padding: 7px 14px; }
+.week-heading { margin: 18px 0 4px; }
+.week-hint { color: var(--muted); font-size: .9rem; }
+.week-scroll { margin-top: 14px; overflow: auto; max-height: 75vh; isolation: isolate; border: 1px solid var(--line); border-radius: 7px; }
+.week-grid { width: 100%; min-width: 720px; table-layout: fixed; margin: 0; border-collapse: separate; border-spacing: 0; }
+.week-grid th, .week-grid td { border: 0; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 3px; vertical-align: top; }
+.week-grid thead { position: sticky; top: 0; z-index: 2; }
+.week-grid thead th { background: var(--selected); vertical-align: middle; text-align: center; }
+.week-grid .time-column { width: 54px; }
+.week-grid tbody th, .week-grid thead tr:first-child th:first-child { text-align: center; position: sticky; left: 0; background: var(--canvas); }
+.week-grid thead tr:first-child th:first-child { z-index: 3; }
+.week-grid.by-room .day-start, .week-grid.by-room th[scope=colgroup] { border-left: 1px solid var(--field); }
+.week-grid.by-room thead tr:nth-child(2) th { padding: 5px; font-size: .77rem; background: var(--canvas); }
+.week-grid .occupied { background: var(--canvas); }
+.continued-slot { display: block; padding: 0 3px 3px; color: var(--nav); font-size: .72rem; }
+.week-grid tbody th { z-index: 1; padding-block: 8px; font-size: .83rem; font-variant-numeric: tabular-nums; }
+.week-grid thead button { background: transparent; color: var(--link); padding: 9px 3px; width: 100%; text-transform: capitalize; }
+.week-grid thead button:hover, .week-grid .move-event:hover { text-decoration: underline; }
+.week-grid .add-slot { display: block; width: 100%; padding: 4px 6px; background: transparent; color: var(--link); text-align: right; }
+.week-grid .add-slot:hover, .week-grid td.drop-target { background: var(--sky); }
+.week-event { background: var(--selected); border-left: 3px solid var(--link); border-radius: 4px; margin-top: 3px; padding: 6px; overflow-wrap: anywhere; font-size: .8rem; }
+.week-event[draggable=true] { cursor: grab; }
+.week-event.cancelled { background: var(--bar); border-color: var(--field); }
+.week-event > :is(b,strong,span,small) { display: block; }
+.week-event b, .week-event small { color: var(--nav); }
+.week-event strong { font-size: .88rem; margin: 2px 0; }
+.week-grid .move-event { background: transparent; color: var(--link); padding: 4px 0; }
+.week-heading {font-size:1.12rem}
+.week-scroll {scroll-padding:8rem 6px 6px 4rem; background:var(--paper)}
+.week-grid button {border:none;border-radius:var(--radius);min-height:32px}
+.week-grid .add-slot {justify-content:flex-end; font-size:1.15rem}
+.week-grid :focus-visible {outline-offset:-3px}
+.week-event.group {border-color:var(--warning);background:var(--warning-bg)}
+.week-event.performed {border-color:var(--success-ink);background:var(--success-bg)}
+.week-event.cancelled strong {text-decoration:line-through}
+.skip-grid:not(:focus) {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#after-grid {scroll-margin-bottom:3rem}
+.date-nav,.resource-filters {display:flex;align-items:end;gap:var(--sm);min-width:0}
+.resource-filters {flex-wrap:wrap}
+.date-nav button {padding:0;width:42px}
+.toggle-filters {display:none}
+@media (max-width:640px) {
+  .toggle-filters {display:flex}
+  .resource-filters:not(.open) {display:none}
+  .date-nav {width:100%}
+  .date-nav label,.resource-filters label {flex:1}
+  .resource-filters {order:4;display:grid;width:100%}
+}
+@media (max-width:640px),(pointer:coarse) {.week-grid button{min-height:44px}}

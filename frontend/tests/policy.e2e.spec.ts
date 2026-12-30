@@ -1,0 +1,33 @@
+import { test, expect, login, go, button, groupMonth } from "./helpers";
+
+test("Versione demo isolata, simulazione e conferma distinta", async ({ page: p }) => {
+  test.skip(!process.env.RIABIL_FRESH || !groupMonth, "Solo nuova demo");
+  await login(p, true);
+  await go(p, "Regole e comunicazioni");
+  await button(p, "Nuova bozza").click();
+  const input = (key: string) => p.locator("[name=" + key + "]");
+  const effective = Number(groupMonth!.slice(0, 4)) + 1 + "-01-01";
+  await input("day").fill(effective);
+  await input("capacity").fill("2");
+  await input("minutes").fill("23");
+  await input("reason").fill("Prova isolata futura");
+  await button(p, "Permessi").click();
+  await button(p, "Resta").click();
+  await button(p, "Salva bozza").click();
+  await expect(p.getByText("Bozza salvata.")).toBeVisible();
+  await input("delivered").fill(effective + "T08:00");
+  await input("start").fill(effective + "T09:00");
+  await input("end").fill(effective + "T12:00");
+  await input("capacity").fill("4");
+  await button(p, "Simula regole").click();
+  await expect(p.getByText(/Posti applicabili 2/)).toContainText("Finestra di risposta");
+  await button(p, "Pubblica versione demo").click();
+  await p.keyboard.press("Escape");
+  await button(p, "Pubblica versione demo").click();
+  await expect(p.getByRole("dialog")).toContainText("23 minuti");
+  await button(p, "Conferma pubblicazione").click();
+  await expect(p.getByText("Versione pubblicata per la demo.")).toBeVisible();
+  await button(p, "Copia in una nuova bozza").click();
+  await expect(input("minutes")).toHaveValue("23");
+  await button(p, "Chiudi bozza").click();
+});

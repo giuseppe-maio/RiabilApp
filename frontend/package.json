@@ -4,10 +4,28 @@
   "private": true,
   "type": "module",
   "packageManager": "npm@11.20.0",
-  "engines": { "node": "26.13.1", "npm": "11.20.0" },
-  "scripts": { "build": "tsc --noEmit && vite build", "dev": "vite" },
-  "dependencies": { "pdfmake": "0.3.15", "react": "19.3.1", "react-dom": "19.3.1" },
+  "engines": {
+    "node": "26.13.1",
+    "npm": "11.20.0"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite",
+    "test:ui": "playwright test --project=components",
+    "test:e2e": "playwright test --project=demo",
+    "check:tests": "tsc --noEmit -p tests/tsconfig.json"
+  },
+  "dependencies": {
+    "@fontsource/open-sans": "6.0.1",
+    "lucide-react": "1.96.0",
+    "pdfmake": "0.3.15",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
     "@types/pdfmake": "0.3.5",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",

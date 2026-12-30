@@ -1,0 +1,77 @@
+.agenda-filters {display:flex;gap:var(--md);align-items:end;flex-wrap:wrap}
+.agenda-filters,.booking-form,.visits li,.panel {background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:var(--lg);margin-block:var(--md)}
+.agenda-filters {background:var(--bar)}
+.visits {list-style:none;padding:0}
+.visits li {display:flex;gap:var(--lg);align-items:baseline;flex-wrap:wrap}
+.visits li > strong {font-variant-numeric:tabular-nums;color:var(--ink)}
+.visits h3,.booking-form h3 {margin:0 0 var(--sm);font-size:1.12rem}
+.visits .actions,.visits li > button {margin-left:auto}
+.visits p {font-size:.92rem;margin-top:var(--xs)}
+.booking-form fieldset,.field-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:var(--md);margin-top:var(--md)}
+.full {grid-column:1/-1}
+@media(max-width:640px){.visits .actions{margin:0}.agenda-filters,.booking-form,.panel,.visits li{padding:var(--md)}}
+.group-controls { border: 0; margin: 0; padding: 0; min-width: 0; }
+.groups h3, .groups h4 { margin: 12px 0 6px; }
+.group-block { margin-top: var(--xl); padding-top: var(--md); border-top: 1px solid var(--line); }
+.group-block .agenda-head { margin-bottom: 10px; }
+.slot-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 10px; }
+.session-select { width: fit-content; max-width: 100%; margin-bottom: 8px; }
+
+.recovery-panel h3 { margin-top: 24px; }
+.recovery-queue { padding-left: 1.7rem; }
+.recovery-queue li, .recovery-card { padding: 8px 0; overflow-wrap: anywhere; }
+.recovery-card { max-width: 100%; }
+.recovery-card .actions, .recovery-card > button { margin: 8px 0; }
+
+.report-caption { margin: 16px 0; font-weight: 600; }
+.money-totals,.money-values {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:var(--md);margin-block:var(--md)}
+.money-totals div,.money-position {background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:var(--lg)}
+.money-totals div {border-top:4px solid var(--accent)}
+.money-totals div:last-child {border-top-color:var(--nav)}
+.money-totals dt,.money-values dt {color:var(--muted);font-size:.875rem}
+.money-totals dd,.money-values dd {text-align:right;font-size:1.45rem;color:var(--ink);font-weight:600;margin:0;font-variant-numeric:tabular-nums}
+.money-values dd {font-size:1.05rem}
+.money-values div {padding:var(--sm);background:var(--canvas)}
+.report-actions {margin:var(--lg) 0 var(--xl)}
+.money-position {margin:var(--md) 0;overflow-wrap:anywhere}
+.money-position h4,.money-position h5 {margin:var(--sm) 0}
+.money-position h4 {font-size:1.07rem}
+.money-position ul {margin-block:var(--sm);padding-left:1.4em}
+.money-position .actions,.money-entry {margin-top:var(--md)}
+.money-entry {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--sm);border-bottom:1px solid var(--line);padding-bottom:var(--sm)}
+@media(max-width:640px){.money-totals div,.money-values div{display:flex;align-items:center;justify-content:space-between;gap:var(--sm)}.money-totals dd{font-size:1.18rem;white-space:nowrap}}
+.rules-desk .session-select, .rules-desk details, .rules-desk .actions { margin-block: 12px; }
+.rules-desk .reference { overflow-wrap: anywhere; }
+.rules-desk .reference code { font-size: .88em; }
+.rules-desk .group-block select { width: 100%; }
+.registry {display:grid;grid-template-columns:minmax(16rem,30%) minmax(0,1fr);gap:var(--lg);align-items:start}
+.registry-list,.registry-detail {margin:0;min-width:0}
+.registry-list ul {padding:0;list-style:none;overflow:auto;max-height:54vh;scroll-padding:.5rem}
+.registry-list li {display:flex;justify-content:space-between;align-items:center;gap:var(--sm);padding:var(--sm);border-bottom:1px solid var(--line);font-size:.92rem}
+.registry-list li[aria-current=true] {background:var(--selected)}
+.registry-list small {display:block;color:var(--muted)}
+.registry-detail h2 {font-size:1.2rem}
+.registry-detail .agenda-head {align-items:center}
+.registry-detail .panel > * + * {margin-top:var(--md)}
+@media(max-width:760px){.registry{display:block}.registry.opened .registry-list{display:none}.registry-list ul{max-height:60dvh}}
+.roster {margin-block:var(--lg);background:var(--paper);table-layout:fixed}
+.roster th:last-child {width:39%}
+.roster td > button {margin:var(--xs)}
+.roster .booking-form {margin:0}
+@media (max-width:860px){
+  .roster,.roster tbody,.roster tr,.roster td,.roster tbody th {display:block}
+  .roster thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .roster tr {border:1px solid var(--line);margin-bottom:var(--md)}
+  .roster tbody th {background:var(--selected)}
+  .roster td::before {content:attr(data-label);font-weight:600;display:block;margin-bottom:var(--xs)}
+  .roster td:empty {display:none}
+}
+.recovery-panel > h3 {margin-top:var(--xl)}
+.recovery-queue > li {padding:var(--lg);background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--radius);margin-block:var(--sm)}
+.recovery-card p,.recovery-queue p {margin-block:var(--xs)}
+.recovery-panel details {margin-block:var(--md)}
+.rules-desk .group-block > p {margin-block:var(--sm)}
+.rules-desk .reference {background:var(--selected);padding:var(--md);border-radius:var(--radius)}
+.rules-desk .group-block ul,.rules-desk .group-block ol {padding-left:1.4rem}
+.rules-desk .group-block li + li {margin-top:var(--sm)}
+.rules-desk .group-block > button + button {margin-left:var(--xs)}
