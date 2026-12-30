@@ -35,7 +35,7 @@ class MessageInbox {
             if (token!=null && token.length()>160) throw invalid("Il riferimento ricevuto supera 160 caratteri.");
             if (token!=null) {
                 try { var parsed=UUID.fromString(token); if (parsed.toString().equalsIgnoreCase(token)) token=parsed.toString(); }
-                catch(IllegalArgumentException ignored) { /* I riferimenti illeggibili restano in verifica. */ }
+                catch(IllegalArgumentException ignored) { /* Unreadable references stay in the review queue. */ }
             }
             var id=data.eventId();
             var old=jdbc.sql(ITEMS+" AND id=?").param(id).query(Item.class).optional();

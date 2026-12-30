@@ -1,6 +1,6 @@
 import { test, expect, login, go, button, fit, visitDay } from "./helpers";
 
-test("Omonimi, inattivi, ricerca, bozza e ritorno su telefono", async ({ page: p }) => {
+test("Duplicate names, inactive patients, search, drafts and mobile navigation", async ({ page: p }) => {
   await login(p, true);
   await p.route("**/api/v1/daily", async (route) => {
     const response = await route.fetch(),
@@ -38,8 +38,8 @@ test("Omonimi, inattivi, ricerca, bozza e ritorno su telefono", async ({ page: p
   await button(p, "Pazienti").click();
   await expect(search).toBeVisible();
 });
-test("Studio senza rettifiche, modifica concorrente e revoca della risorsa", async ({ page: p }) => {
-  test.skip(!process.env.RIABIL_FRESH || !visitDay, "Richiede istanza isolata");
+test("Practice without corrections, concurrent edit and resource deactivation", async ({ page: p }) => {
+  test.skip(!process.env.RIABIL_FRESH || !visitDay, "Requires an isolated instance");
   await login(p, false);
   await go(p, "Gestione quotidiana");
   await expect(button(p, "Rettifiche")).toHaveCount(0);

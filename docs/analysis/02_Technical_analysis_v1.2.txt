@@ -1,0 +1,1148 @@
+RiabilApp Technical analysis
+Version 1.2   23 November 2026
+This document links the proposed implementation to the functional requirements. The baseline uses a modular Java backend, PostgreSQL and a web interface. It covers data, transactions, processes, integrations, deployment and testing. Revision 1.2 incorporates S6 and S7 of November 23, 2026. Re-entry gives a new priority, a decline triggers another offer, and a missed response deadline results in forfeiture. These design choices still require implementation and verification.
+Project documents: Functional analysis; Technical analysis; Requirements matrix.
+Starting reference: preliminary analysis v0.6. Folder RiabilApp
+AT INTRO Architectural choice
+The modular monolith maintains simple development and installation and allows local transactions to protect places, resources and rights. The persistent worker can live in the same application process. The separation of modules and external ports allows for a different future distribution, should a measured need arise.
+The catalog includes 68 elements with ID RT. Each element declares the design behavior, motivation, details necessary for implementation and the expected verification. The D, S and V reports indicate respectively direct realization, support and verification of the RF requirements. A design report is not a test result.
+AT STACK Proposed Technologies
+Component and RT
+Choice and versions
+Rationale
+Java Runtime
+RT-ARC-001; RT-OPS-001
+Eclipse Temurin Java 25 LTS
+Last patch 25 supported at bootstrap, image also fixed for digest; update check.
+LTS current suitable for the Java portfolio, with documented support; no API preview needed.
+Backend and SQL access
+RT-ARC-001; RT-SEC-001; RT-DAT-001
+Spring Boot 4.2.x; Spring MVC, Spring JDBC/JdbcClient, Spring Security from the BOM Boot
+Patch GA fixed and BOM consistent; Java/PostgreSQL/security compatibility verified before operational adoption.
+One single backend and explicit SQL transactions. Boot 4.2 was released on November 19, 2026: very recent, not already validated in RiabilApp.
+Module Verification
+RT-ARC-002; RT-TST-004
+Spring Modulith 2.2.x for structure verification and testing
+Compatible version fixed in build; check release with Boot 4.2.
+It makes boundaries and dependencies visible; it does not introduce a second event log or broker in addition to the chosen outbox.
+Database
+RT-DAT-001; RT-SEC-003; RT-SCH-001
+PostgreSQL 18.x with btree_gist
+Supported patch fixed to bootstrap; minor updates tested. Official support of 18 until November 14, 2030.
+Transactions, range, exclusion constrains and RLS support constraints. Major 18 choice while being available 19.
+Interface
+RT-ARC-003
+React 19, TypeScript 7, Vite 8; static assets
+Minor/patches and plugins fixed in the lockfile with verified compatibility; no LTS promises for React.
+Internal UI with API Java: no confirmed need for SSR or second Node server. Simplicity depends on limiting libraries and duplicate status.
+Toolchain frontend
+RT-ARC-003; RT-OPS-001
+Node.js 26 LTS and npm with lockfile
+LTS patch and build runtime fixed; npm ci in CI.
+Only compile, test and bundle UI; the operating service uses the assets produced.
+Migrations
+RT-DAT-001; RT-OPS-006
+Flyway with SQL migrations versioned
+Supported release compatible with selected Boot, PostgreSQL 18 and Java 25, fixed in the build; no future version invented.
+Reproducible schema and verifiable updates; changes already applied correct with a new migration.
+Contract HTTP
+RT-API-001; RT-API-003
+OpenAPI 3.1.2 in YAML; Problem Details RFC9457
+Version of the explicit specification; generators/documentations selected and fixed after compatibility test.
+Readable and testable contract, consistent frontend types; no generation runtime library is required.
+Backend Test
+RT-TST-001; RT-TST-002
+JUnit Jupiter, PostgreSQL Testcontainers, Spring Modulith verification
+Compatible versions managed or aligned to the BOM, PostgreSQL 18 image fixed.
+Checks on the actual SQL engine and the conditions of competition; Controllable Clock for the domain.
+CI
+RT-TST-004; RT-DEM-002
+GitHub Actions with Maven/Node build, test, scan and candidate image
+Workflow/action with verifiable references and full lockfile/SHA where appropriate; revised updates.
+Publicly reproducible technical evidence, without exposing secrets or pilot data.
+Package and startup
+RT-OPS-001; RT-OPS-002
+Docker and Compose; reverse proxy TLS in the operating environment
+Engine/Compose supported on the chosen system; images for digest; configurations external to the image.
+Replayable local boot and first proportionate installation; cloud/local choice and availability to decide.
+Pilot Authentication
+RT-SEC-001; RT-SEC-002
+OIDC Authorization Code in the backend and server session
+Spring Security from the BOM; provider and session settings to be decided and tried.
+Name access separated by organization permissions; synthetic demo without dependence on external accounts.
+
+The main versions are a verified baseline choice on official sources. Patches, image digests, and transitive dependencies will be fixed in the repository during bootstrap and updated via pipeline. Full compatibility will be demonstrated by testing; a newly released version is not considered already tested in the project.
+AT VISTE Components and Data
+
+DG-AT-01 Components of the proposed solution
+Show only one deployable backend, persistent database and replaceable integrations; the worker and an internal role, not a required microservice.
+Technical elements: RT-ARC-001, RT-ARC-002, RT-ARC-003, RT-ARC-004, RT-SEC-001, RT-MSG-001, RT-MSG-002
+
+DG-AT-02 Origin of law and shareholdings
+Each subscription belongs to a monthly subscription; only the ordinary participation requires such registration. The recovery participation has only one attempt. The two possible make-up sessions retain only one right and only one ordinary absence of origin. The limit of two attempts and constraints per type are described in the text; not all absences generate rights.
+Technical elements: RT-DAT-001, RT-GRP-002, RT-GRP-003, RT-REC-001, RT-REC-004, RT-REC-006
+AT ARC Architecture and Code Boundaries
+A single product supports the two profiles. The choices of stack and organization of the code are implementation proposals; they do not constitute technological decisions already approved by the client.
+RT-ARC-001 Modular Monolith and SQL Transactions
+Deploy a Java 25 LTS backend with Spring Boot 4.2.x, API Spring MVC, internal worker and PostgreSQL 18.x. Serve the UI compiled from the same HTTPS source.
+Rationale The single transaction SQL makes verifiable reservations, rights and intent to send without distributed coordination.
+Use Spring JDBC/JdbcClient and explicit transactions; no broker, Redis or microservices required in the first increment.
+Boot 4.2 is GA from 19 November 2026: before the pilot requires compatibility and integration tests, without assuming maturity already demonstrated.
+Planned verification Start apps and databases; complete reservation, restart, and consultation with browser closed.
+S RF-AGE-001, RF-REC-006, RF-OPS-002, RF-DEMO-001; Sources AT-S01, AT-S02, AT-S03, AT-S04, AT-S05, AT-S27
+RT-ARC-002 Modules and repository structure
+Separate identity, clients, catalog, scheduling, groups, recovery, communications, billing, reporting and policy in package with limited public API and acyclic dependencies.
+Rationale The common core remains shared; groups and recoveries are capabilities of the center profile only.
+Repository: backend/, frontend/, contracts/openapi.yaml, docs/adr/, infra/compose/, scripts/ and.github/workflows/.
+Spring Modulith 2.2 checks the boundaries in tests; each module only writes its own tables through public services. Transactions can cross those services without internal HTTP calls.
+Planned verification The architecture test fails by loop or access to internal package; API home refuses activation recoveries.
+S RF-ORG-001, RF-DEMO-005, RF-PRE-001; Sources AT-S14, AT-S28
+RT-ARC-003 React interface and typed contracts
+Making an SPA React 19 with TypeScript 7 and Vite 8, generating static assets; Node 26 LTS is only for build.
+Rationale For an operational UI, the SPA avoids a second application server; it focuses the portfolio on domain, API and Java reliability.
+Pages: daily agenda, patients, group/presences, rights/proposals, receipts and configuration; layout adapted to the phone.
+The browser has rules and errors of the server, without calculating definitive availability or authoritative deadlines. Additional libraries should be introduced only for a concrete function.
+Planned verification Booking flow and assisted response executable on desktop and mobile viewport without loss of shares.
+D RF-OPS-003; S RF-AGE-007, RF-ORG-004; Sources AT-S06, AT-S07, AT-S08, AT-S09, AT-S10
+RT-ARC-004 Integration and simulation ports
+Define MessagingPort, TravelTimePort and IdentityPort; the domain depends on contracts, while adapters translate providers and transports.
+Rationale Demos without external accounts and real channel testing must exercise the same domain commands.
+MessagingPort distinguishes accepted, failed and unknown; it does not promise unique external delivery.
+Initial TravelTimePort uses declared times or versioned zones; the message simulator produces acceptance, delay, duplicate and failure to deliver.
+Planned verification Replace the adapter with the simulator without changing the booking and retrieval algorithms.
+D RF-DEMO-004; S RF-AGE-006, RF-COM-001, RF-COM-005; Decisions DEC-003, DEC-013; Sources IR-S02, IR-S04
+AT SEC Identity, Isolation and Protection
+Organization is the authorization boundary; headquarters is an optional organizational attribute. Technical measures require verification in the operational context and do not alone attest to regulatory compliance.
+RT-SEC-001 Name login and server session
+Propose OIDC Authorization Code via Spring Security and server session; the provider remains to be chosen. The demo profile uses separate synthetic identities.
+Rationale Authenticated identity must precede and not replace the authorization on the organization.
+Secure, HttpOnly and SameSite cookies compatible with redirects; expiration, logout, revocation and protection CSRF for browser commands.
+OIDC secret server only; no persistent token in localStorage. Demo login impossible in pilot profile; signature authenticated webhooks selectively excluded from CSRF.
+Planned verification Session expired or revoked and requested without CSRF do not change data; the pilot profile rejects the identity adapter demo.
+D RF-ORG-003; S RF-DEMO-001; Decisions DEC-001, DEC-013; Sources IR-S08, IR-S09, IR-S10
+RT-SEC-002 Authoritative organization context
+Derive org_id from authenticated user and authorized membership; verify each server-side organization selection, without trusting the body or URL.
+Rationale The same control must cover channels less visible than screens.
+API, jobs, reports, exports, cache keys and messages include the organization. The webhook resolves it from the registered account provider.
+The identity repository only exposes authenticated subject membership; workers iterate a technical register of enabled organizations and open scoped transactions, without global patient reading.
+Planned verification User A does not read or modify B's identifiers through API, export, cache, job or simulated response.
+D RF-ORG-002; S RF-COM-002, RF-REP-004, RF-OPS-002
+RT-SEC-003 RLS as an additional defense
+Enable and force Row Level Security on organizational tables; the runtime role is not owner, superuser or BYPASSRLS and does not have DDL/TRUNCATE.
+Rationale An omitted application filter must fail without exposing lines from other organizations.
+Set org_id validated with parameterized set_config and local = true in the transaction; USING and WITH CHECK compare org_id with NULLIF(current_setting(..., true),')::uuid.
+Absent context does not authorize lines; separate migration role. RLS integrates authorization and parameterized SQL, does not protect against an already compromised runtime capable of choosing any context.
+Planned verification Runtime role testing: no context, change of organization in the pool, cross-reading and writing, job and export.
+D RF-ORG-002; Sources AT-S15
+RT-SEC-004 Permissions for Command and Responsibility
+Apply a centralized permission check to each command, distinguishing consultation, planning, attendance, adjustments, receipts, policies and exports.
+Rationale Hiding a button does not authorize or prohibit an API operation.
+Store role and membership by organization; the concrete matrix administrator/terapista/professionista and replacements depend on DEC-001.
+Any waivers that may be allowed relate to explicit policies: they cannot create physical overlap, exceed the room or activate individual recoveries.
+Planned verification Send each command directly with an unenabled role; verify rejection and absence of mutations.
+D RF-ORG-003; S RF-CFG-002, RF-PAG-004; Decisions DEC-001
+RT-SEC-005 Personal data, secrets and retention
+Separate operational data, contact details, contact permissions, audits, messages, logs and backups; apply minimization and access for purposes.
+Rationale Expiration of the right, deactivation of the patient and deletion of data are different events.
+Configure retention by category after qualification of purposes and obligations; no universal health duration is invented.
+Secrets out of repository/log, TLS, protected copies and documented rotation. Before the pilot define ownership, suppliers, risk and possible DPIA; no certification presumed.
+Planned verification Check demo, log, export and backup datasets; try access points and approved deletion/anonymization procedure.
+D RF-OPS-005; S RF-PAZ-004, RF-COM-006; Decisions DEC-019, DEC-013; Sources IR-S06, IR-S07
+AT DAT Persistent Model and Integrity
+The main entities and fields are reported in the data appendix. Operational records have stable identity; changes preserve origin, period and author without turning the system into full event sourcing.
+RT-DAT-001 Relational Pattern and Migration
+Use PostgreSQL with UUID keys and compound constraints (org_id, id); all organizational relationships use foreign keys that include org_id.
+Rationale A cross-reference must be impossible even when the application code is wrong.
+Flyway applies SQL migrations and checksums; a migration already performed is not rewritten.
+Constraints UNIQUE preserves the source of the entitlement, occurrence, extra-delete and idempotency; CHECK preserves types, ranges and values. The data table documents the constraints of each aggregate.
+Planned verification Create blank schema and update previous version; insertion with parent of other organization and duplicate of origin fail.
+D RF-ORG-002; S RF-REC-003, RF-ANN-002, RF-DEMO-001; Sources AT-S05, AT-S11
+RT-DAT-002 Time, local dates and periods
+Save operational moments in timestamptz and the time zone of the organization; keep validity dates and recurrences in the local calendar.
+Rationale End of month, time change and time of communication do not have to depend on the browser.
+Employment ranges [start, end); subscription with end_date inclusive exposed and expires_at at the next local midnight, exclusive.
+Distinguish occurred_at, communicated_at and recorded_at. Inject Clock in services; in competing commands the evaluation timestamp is acquired by the server after the lock, without using a transactional now() left before the wait.
+Planned verification End of month, year, daylight saving time and confirmation that it waits for a lock up to after deadline.
+S RF-ABB-001, RF-REC-011, RF-COM-004, RF-REP-001; Decisions DEC-005, DEC-007, DEC-011
+RT-DAT-003 Distinguished registry and recipients
+Patient retains internal identity, minimal data, status and version; ContactRecipient retains verified channels and links to patients.
+Rationale Shared telephone, number change and homonym do not have to unite people or organizations.
+CRUD with validation and optimistic locking; paged search for authorized and normalized data.
+Provider IDs belong to the account and the recipient, they are not patient keys; also manage BSUID without phone. Consensus/channel preference has its own evidence and revocation.
+Planned verification Two patients share delivery without merging; one change does not alter the history or data of the other organization.
+D RF-PAZ-001, RF-PAZ-002, RF-PAZ-003; S RF-COM-006; Sources IR-S02
+RT-DAT-004 Deactivation and historical consultation
+Disable Patient and resources through state and effective_at, preserving references to performance and periods already recorded.
+Rationale A change of state must not cancel attendance, entitlements, receipts or explanations of decisions.
+Operational searches exclude inactives except filter; the historian continues to resolve their identities and allowed data.
+Future bookings involved produce an operational verification; they do not cancel silently or delete the entire registry. Retention and anonymization follow DEC-019.
+Planned verification Disable a patient with historical events and future appointment; verify history and activities to be solved.
+D RF-PAZ-004; S RF-REP-001; Decisions DEC-019, DEC-010
+RT-DAT-005 Declared availability and personal unavailability
+Optionally acquire the first useful availability indicated by the patient, with certain/estimated qualification, as well as unavailability start and confirmed, estimated or unknown end.
+Rationale The indication of a date is distinct from the choice of session; an estimate does not confirm availability and no personal data changes the FIFO priority of the right.
+Keep available_from optional and its qualification certain/estimated, beginning unavailability, confirmed end and estimated distinct; cast, date/date-time precision, author and version. An estimated date does not become certain constraint nor does it require to propose the first chronological session.
+Do not close the block at the only time of the estimated end: if the suitability depends on the estimate, return DA_VERIFICARE. Preventive confirmation or conditional proposal remain to be chosen. No mandatory diagnosis; updates report commitments involved without canceling them.
+Planned verification Field available_from omitted allowed; estimated date not treated as certain. Probable end exceeded without automatic reopening; communicated_at of the law unchanged and no mandatory health data.
+D RF-PAZ-005; S RF-REC-005; Decisions DEC-009, DEC-010
+RT-DAT-006 Catalogue and combinations allowed
+ServiceDefinition separates INDIVIDUAL/POSTURAL_GROUP mode, place, duration, resource requirements and economic model.
+Rationale Product capabilities must be server controls, not simple menus.
+Organization.profile enables server capacity: SOLE_PRACTITIONER admits only one therapist resource and individual service, even at home. CENTER admits postural, plan, subscription and recovery.
+Pilot B's seed rates four therapists and a separate administrator, without ascribing therapeutic capacity to it; their number is not a universal limit of centers.
+To postural impose a therapist and a room throughout the session. All other performance is individual; the JSON cannot circumvent these invariants.
+Planned verification API and policy publication reject home group, individual recovery and module recoveries in the single profile.
+D RF-ORG-001, RF-PRE-001, RF-PRE-002; S RF-REC-001, RF-CFG-002; Decisions DEC-002
+RT-DAT-007 Typed Resources and Requirements
+Resource represents therapist, room or single unit of machinery; ResourceRequirement specifies the amount, relative range and buffer needed for the service.
+Rationale Availability comes from real units and their calendars, not the name of the performance.
+Each room has a capacity that is distinct from the seats configured; equivalent machines are separate selectable units in the first model.
+AvailabilityWindow and Closure limit employment; home profile requires professional only and no dummy locations. Individual partial intervals depend on DEC-002.
+Planned verification Two units allow two competing uses; a third request fails if no other resources exist.
+D RF-RIS-001; S RF-RIS-002, RF-RIS-003, RF-RIS-004; Decisions DEC-002
+RT-DAT-008 Audits and corrections tracked
+Record operational event and audit in command transaction: organization, actor, action, record, version, instants, pattern and correlation_id.
+Rationale Counts must be rebuildable without incremented counters at each save.
+Rectification events report the previous event and the reason; the runtime role does not rewrite the audit log.
+Do not copy health payloads or secrets indiscriminately. Domain history remains distinct from the updateable projections and the agreed retention.
+Planned verification Repeat a command and fix an outcome: one initial operation, readable correction, and consistent counts.
+S RF-REC-015, RF-PAG-004, RF-CFG-005, RF-REP-003; Decisions DEC-010, DEC-019
+AT SCH Reservations and allocations
+For initial volumes, short serialization is proposed by organization of agenda and rights mutations. It is a deliberate choice of simplicity; organizations remain independent and the network is not called during lock.
+RT-SCH-001 Resource Intervals and Conflicts
+ResourceAllocation links event, resource, and tstzrange [start, end], including any preparation and restoration as explicit intervals.
+Rationale A reservation must comply with availability, physical units and actual duration of employment.
+For exclusive resources use GiST constraint exclusion on org_id, resource_id and overlay, with btree_gist and static active states.
+Active reserves count; partial constraints do not contain now(). Before reusing an expired reserve, its state transition takes place under lock.
+Planned verification Overlapping requests on a room or machine produce only one winner; contiguous intervals remain compatible if they do not have buffers.
+D RF-RIS-002, RF-RIS-003, RF-RIS-004; S RF-AGE-001; Decisions DEC-002; Sources AT-S16, AT-S17, AT-S23
+RT-SCH-002 Atomic reservation of all resources
+Acquire the organization's agenda guard lock and confirm together event, participation and all required allocations.
+Rationale The user must not obtain half a booking or overlaps produced by two competing requests.
+Common order: organization guard, queue if relevant, domain aggregates and resources ordered for ID; short transaction, no external call.
+Keep SQL constraints as a last defense. A failure causes full rollback; any technical retry uses the same idempotent key.
+Planned verification Two operators simultaneously book the last available combination: one confirms, the other receives conflict without residual allocations.
+D RF-AGE-001; S RF-RIS-003, RF-ORG-004; Sources AT-S17
+RT-SCH-003 Patient Commitments
+Check the calendar for intervals of active patient participations, including reserves and recoveries, in the same organization.
+Rationale Available resources do not make two concurrent performance compatible for the same person.
+Use a PatientCommitment projection with interval and origin; update it in the same booking, confirmation or cancellation transaction.
+Do not seek commitments in other organizations by presumed identity: isolation does not authorize a federated personal agenda.
+Planned verification Simultaneous individual reservation and recovery for the same patient are refused even if the therapists differ.
+D RF-AGE-002; S RF-REC-005, RF-ORG-002
+RT-SCH-004 Lossless reprogramming
+The reschedule command validates the new combination and replaces intervals and allocations in a single transaction.
+Rationale If the destination is not available, the original commitment must remain valid.
+Block event and agenda; verify version, participant, resources, availability and transfers with respect to the new plan.
+Release the old commitments and insert the new ones only in the atomic perimeter; a rollback restores the original entirely. Record motivation and moments.
+Planned verification Attempting to move to occupied room and then to valid space; in the first case no original data changes.
+D RF-AGE-003; S RF-RIS-003, RF-AGE-006
+RT-SCH-005 Individual cancellation
+The individual cancel command changes status, releases patient allocations and commitment, retaining identity and audit.
+Rationale The individual model pays for the performance enjoyed and does not feed the tail of recoveries.
+A repeated cancellation returns the already known outcome; it does not create rights, subscriptions, additional sessions or automatic fees.
+Already-present economic disbursements or movements require an authorized explicit correction; the command does not erase past facts.
+Planned verification Cancelling a home visit frees the professional and does not change rights or balance for benefits not provided.
+D RF-AGE-004; S RF-REC-001, RF-PAG-001; Decisions DEC-010, DEC-006
+RT-SCH-006 Place, travel and home margins
+Save the place of the visit and verify both transfers with previous and subsequent appointment of the same professional.
+Rationale Insertion can make the second transfer impossible even when the first is feasible.
+Inside the guard use an estimate already available and versioned, with minutes of travel distinct from buffers; no cartographic request under lock.
+For missing data report verification required. Departure, indentation, estimation method and margins require DEC-003; the demo uses stated assumptions.
+Planned verification End at 10:00, visit at 10:20 and 30 minute journey: rejection. Also check the successor and the concurrent move.
+D RF-AGE-005, RF-AGE-006; Decisions DEC-003
+RT-SCH-007 Shared agenda and operational readings
+Exhibit read models of the daily agenda with events, participants, resources, places, states and any activities to be solved.
+Rationale Therapist and administrator must consult the same facts with different permissions.
+Filtered queries by organization, local day, therapist, and optional venue; no distinct copies of the calendar by role.
+After a command reload the authoritative version; an expired view does not guarantee the place and shows the conflict returned from the server.
+Planned verification An authorized reprogramming appears in the views of the two operators; the domicile does not require room or location.
+D RF-AGE-007, RF-ORG-004; S RF-OPS-003
+AT GRP Groups, subscriptions and ordinary participations
+The proposed membership record relates to a specific monthly subscription and group for an actual interval. Continuity between months and renewal can link multiple records, without reusing the rights of the previous period.
+RT-GRP-001 Recurrence and concrete sessions
+GroupScheduleVersion contains slots with its own day and time and generates dated sessions, with time zone, start and explicit management of closures.
+Rationale Recoveries must report real events, not just a group name and a day of the week.
+Distinct slots allow, for example, Tuesday at 5pm and Thursday at 6pm. Unique on org_id, stable slot identity and date makes materialization repeatable.
+A change shows the future sessions concerned and preserves past, reservations and related proposals. It does not automatically cancel events already created; therapeutic year and treatment of closures remain DEC-004.
+Planned verification Generate twice the same month without duplicates, with Mar 17/Jun 18; modify recurrence with reservations showing the consequences.
+D RF-GRP-001, RF-GRP-007; S RF-REP-001; Decisions DEC-004
+RT-GRP-002 Program and monthly subscription
+PlanVersion retains weekly attendance and conditions; Subscription connects patient, version, date of enrollment and one-month period.
+Rationale Two weekly sessions are not automatically eight monthly sessions and are not a limit to recoveries.
+Ordinary path: inscription in the previous month and validity of the following calendar month; initial value sessionsPerWeek = 2.
+Non-solar exceptions, late enrollment and renewal require DEC-005. Date of collection is independent; do not impose suspensions for unagreed morosity.
+Planned verification Registration of November 20 produces December; check months with four/five weekly occurrences and preservation of the original plan.
+D RF-ABB-001, RF-ABB-002, RF-ABB-003; S RF-PAG-003; Decisions DEC-005, DEC-006
+RT-GRP-003 Monthly membership and participations
+Enrollment links a group-specific subscription for an interval; ORDINARY holdings link enrollment, sitting and patient.
+Rationale The change of group and renewal must preserve the origin of all rights and the ordinary calendar.
+Materialization creates only holdings included in the validity and makes the session-patient pair unique.
+Participation RECOVERY reports an attempt on the right; ADDITIONAL a benefit decision. In the generic model enrollment_id is therefore optional, but mandatory for ORDINARY.
+Planned verification No ordinary participation out of date; group change retains past events and does not duplicate the same session.
+D RF-GRP-005, RF-ABB-004; S RF-REC-003; Decisions DEC-005, DEC-010
+RT-GRP-004 Common Seats and resources of the session
+Postural sitting only occupies one therapist and one room for the entire duration; each participant occupies one place.
+Rationale Capacity of participants and physical employment of resources are two distinct constraints.
+SeatClaim unifies ordinary, reserved and confirmed seats. Under seat lock, count active states and verify configured capacity, initially 20, within that of the room.
+Ordinary absence only clears the claim of the participant. No automatic derogation to the twenty-first nor application of the old limit 8/9.
+Planned verification 20 ordinary, two absent and two recoveries: 20 seats, a room and a therapist; the third recovery fails.
+D RF-GRP-002, RF-GRP-003, RF-GRP-004; S RF-REC-006, RF-RIS-003
+AT REC Personal rights, FIFO and S5 chain
+The right arises from ordinary personal absence in the postural exercise at the center. A replacement presence satisfies it; the first absence at recovery allows a single last recovery with new priority at the return. The refusal activates a new offer without changing priorities; the silence at the qualified term causes proposal and right to decay, not counting as absence S5. End subscription remains the maximum.
+RT-REC-001 Ordinary and single right absence
+Record personal absence, free up the ordinary post and create RecoveryRight in a transaction, with unique origin in ordinary participation.
+Rationale Two saves or two operators must not multiply the rights or free up more seats.
+The right retains patient, organization, subscription, origin_absence_id, expires_at and relevant version; UNIQUE on origin.
+Check classification and validity. Individual absence, center nullification, and no recovery do not execute this creation command.
+Planned verification Repeating absence produces a right and only one free seat; room and therapist remain occupied.
+D RF-REC-001, RF-REC-002, RF-REC-003, RF-GRP-006; S RF-ABB-004
+RT-REC-002 Fitness Assessment
+EligibilityEvaluator returns results and reasons on candidate, patient, law, calendar and published policy.
+Rationale The first free seat is not necessarily usable by those who wait.
+Check period, right, places, commitments and calendar. Any available_from enters the control with its own qualification, without imposing the first chronological session. Return IDONEO, NON_IDONEO or DA_VERIFICARE; an estimated date does not prove certain availability.
+Ordinary days, advance and equivalent groups remain DEC-009, along with the DA_VERIFICARE stream. Do not infer either universal block or conditional proposal admission; the incompatible candidate retains priority and right.
+Planned verification available_from optional certain and estimated produce consistent outcomes to the qualification; decisive estimate exposes uncertainty. Updating data does not change FIFO nor impose a chronological criterion of the sessions.
+D RF-REC-005; S RF-PAZ-005, RF-AGE-002, RF-CFG-005; Decisions DEC-009
+RT-REC-003 Serialized FIFO and priority on reentry
+The matcher acquires the organization guard and tail lock, selecting the first eligible entitlement according to a stable FIFO key.
+Rationale Competing workers do not have to assign the post to the follower just because a previous line is blocked.
+First entry: priority_at from the moment the ordinary absence is announced, also stored as initial_communicated_at and distinct from recorded_at. Non-compatibility and rejection do not change the priority. Deterministic distancing and management of multiple rights remain DEC-007; no SKIP LOCKED on rights.
+After the first personal absence at the booked make-up session, reinsert the same unexpired right in WAITING: under guard/tail capture reentry_at from the server only once after the lock and assign it to priority_at. Origin, initial communication and expires_at remain unchanged; retry do not move the position again. SKIP LOCKED only for independent technical work.
+Planned verification An initially previous right falls behind those already waiting for the new instant; absence retry retains the same reentry_at. Refusal and non-compatibility keep the key. Please check the approved tie separately.
+D RF-REC-004, RF-REC-014; S RF-REC-005; Decisions DEC-007, DEC-008; Sources AT-S17
+RT-REC-004 Proposal, reservation and sending intention
+In a single transaction commit right and place, create RecoveryOffer with the applicable deadline and save the intention in the outbox; any expectation of the initial event depends on DEC-011.
+Rationale A send must not announce an already assigned seat or unpreserved availability.
+Only one claim and one active proposal per right; multiple historical offers remain possible. After rejection, new offer compatible with the new offer_id and previous_offer_id, keeping right_id and priority_at; if there is no alternative to stand by, without immediately re-proposing the same session.
+HELD and expires_at are persisted, never calculated from an index with current time. Separate response period and subscription limit; send retry do not recreate the proposal or extend the term. Absence of response before the deadline does not replace the original offer.
+Planned verification Fall after commit retains offer_id and sole intention. Duplicate rejection creates only one new search job; no alternative session leaves the right pending, with no loop of the newly rejected proposal.
+D RF-REC-006; S RF-COM-001, RF-COM-004; Decisions DEC-011; Sources AT-S23
+RT-REC-005 Acceptance and deadline in competition
+Under the same locks double-check proposal, recipient, right, server time and sitting; only a valid acceptance converts HELD to CONFIRMED in the same transaction.
+Rationale Confirmation and timeout contestants must produce only one outcome and only one seat occupied.
+Reuse the claim or replace it atomically without double counting. After locks re-evaluate availability, certainty and version; DA_VERIFICARE does not become confirmation on the estimate alone. Any contextual reconfirmation must be explicit in path DEC-009.
+Acceptance, rejection and job use the same lock; reconcile terms and received_at servers before acting. Timeliness of the response with respect to the proposal uses received_at persisted, not the processing time; now current applies to end of subscription and current constraints. Only valid acceptance book; duplicates return the result, late responses do not reopen anything even with free seat.
+Planned verification Competition accept/decline/timeout produces only one outcome and one release or confirmation. Availability update is re-evaluated; response after forfeiture does not book even one seat still free.
+D RF-REC-007; S RF-COM-002, RF-COM-004, RF-REC-011
+RT-REC-006 Presences and the only last recovery
+AttendanceCommand records the outcome of the participation; on RECOVERY it updates the same entitlement and chain with order 1 or 2.
+Rationale The limit concerns missed make-up sessions, no sending, proposals or two attendance due.
+Presence at first or last satisfies the right. First personal absence, if the right has not expired, enable the only last recovery and in the same commit put it back in WAITING with reentry_at/priority_at server captured only once. Absence at last closes FORFEITED with LAST_RECOVERY_MISSED reason.
+In the same commit close or release SeatClaim and PatientCommitment of the attempt concluded/failed, preserving participation and outcome; record audits and matching work. UNIQUE right/ordinality and origin of indentation make the retry neutral even for priority.
+Refusal, silence and error of transport do not record absence or advance ordinality. The NO_RESPONSE forfeiture is managed by the cycle of the proposal and remains distinguishable from the last absence and the end of the subscription; no third attempt or new right.
+Planned verification Marta: absence1 → WAITING with new priority → effective reservation2, with history1 preserved. Retry keeps reentry_at; presence closes; absence2 closes for LAST_RECOVERY_MISSED. Timeout does not increase S5 absences.
+D RF-GRP-008, RF-REC-008, RF-REC-009, RF-REC-010, RF-REC-013; S RF-REP-003; Decisions DEC-010
+RT-REC-007 End of subscription and renewals
+expires_at comes from the original subscription and remains unchanged from renewals, proposals or first missed recovery.
+Rationale Signing the next month does not reactivate a right of the previous one.
+Allowing only sessions entirely in the original period. entitlement_expires_at is a maximum limit: any previous proposal term may close for NO_RESPONSE. The subscription job closes the rights still open with case SUBSCRIPTION_END and issues a claim/commitments pending only once.
+Reconstruct the first case actually accrued without overwriting a registered closure. At exact parity SUBSCRIPTION_END prevails, retaining evidence of the concomitant term: explicit implementation choice. Late results retain occurred_at and follow correction without extension; new proposal and reentry S5 do not modify expires_at.
+Planned verification Right December does not book January and renewal does not reactivate it. Distinguish previous NO_RESPONSE, LAST_RECOVERY_MISSED and SUBSCRIPTION_END; restart does not change already registered cause or reopen rights.
+D RF-REC-011, RF-REC-012; S RF-OPS-002; Decisions DEC-005, DEC-010
+RT-REC-008 Corrections and revocations as separate commands
+Manage attendance/absence corrections and retrieval revocations by motivated command with preview of the linked effects.
+Rationale Changing a flag can invalidate an already used right or the seat assigned to another patient.
+Block dependent records and retain corrective events; do not clear chain or limit reset.
+If the effects depend on rules not defined in DEC-010, create practice to be solved and prevent automatic re-attribution. Even the annulment not attributable to the patient remains distinct from personal absence.
+Planned verification Correction with already booked recovery shows dependencies and does not produce a second usable right.
+D RF-REC-015; S RF-PAZ-005, RF-PAG-004; Decisions DEC-010
+AT ANN Cancellation of the center and additional session
+Automatic extra creation is acquired; choice of beneficiaries, date and management of guest recoveries still require decisions. The project retains the data necessary to decide them without attributing implicit benefits.
+RT-ANN-001 Atom cancellation and creation
+CenterCancellationCommand cancels the session, releases resources and seats, preserves the original situation and creates a single ADDITIONAL event to plan.
+Rationale A retry does not have to create a second replacement session.
+Unique on origin of deletion; undo, extra, snapshot and audit share the commit.
+The extra is outside of existing subscriptions. Do not create personal absences, consume S5 attempts, extend rights or automatically charge for performance; guests are marked to be reconciled.
+Planned verification Two competing commands return the same additional_session_id; no duplication or additional personal right.
+D RF-ANN-001, RF-ANN-002; S RF-REC-013; Decisions DEC-014, DEC-015
+RT-ANN-002 Additional session cycle
+The extra is UNPLANNED if the plan is missing; only the plan command assigns date, time, therapist, room and verified capacity.
+Rationale An untimed placeholder does not occupy resources or constitute confirmation to the patient.
+Acquired: Instant creation UNPLANNED and subsequent verified plan, with a therapist and a room throughout the session. Planning resources remains separate from confirming participations; the extra does not inherit a personal deadline from subscriptions.
+The responsibility, revocation, further cancellation and treatment of guest rights remain to be specified. Do not generate an unlimited chain of extras or extend personal rights; confirmation of the base cycle does not decide the residual details DEC-014/015.
+Planned verification Extra UNPLANNED does not occupy resources; conflicting plan rejected. End of month does not automatically close the extra nor prolongs personal rights; further undoing does not generate an indefinite chain.
+D RF-ANN-003; S RF-GRP-003, RF-GRP-004; Decisions DEC-014, DEC-015
+RT-ANN-003 Original situation and beneficiaries
+CancellationParticipantSnapshot retains expected ordinary, already absent ordinary and guest recoveries with right, proposal and status to cancellation.
+Rationale The current members of the group do not properly reconstruct who was involved.
+Captured snapshots at the time of cancellation and decision by category: expected ordinary, already absent ordinary, guest recoveries. AdditionalBeneficiaryDecision retains category, outcome, origin, author and rule.
+Category outcomes and guest rights remain to be specified in DEC-014/015. Do not automatically attribute benefits to all subscribers, reopen rights or double the compensatory performance; unresolved positions remain linked to the snapshot.
+Planned verification A subsequent change of subscribers does not change the snapshot; the three categories remain distinguishable. No assignment or extension is deducted from the method confirmation alone.
+D RF-ANN-004, RF-ANN-005; S RF-REC-015; Decisions DEC-014, DEC-015
+AT CFG Declarative Rules and Versions
+The configuration modifies supported parameters; it does not execute arbitrary code and does not make product invariants deviable. Decisions still open remain DRAFT or require an explicit operational validation point.
+RT-CFG-001 Typed diagram and limited interpreter
+PolicyVersion contains JSON with schemaVersion, configurationVersion, broom, status, runtime and parameters interpreted by typed classes.
+Rationale Changing a supported parameter does not require release; adding a new rule yes.
+Invariants acquired: initial FIFO from the communication, new priority on re-entry after the first absence S5; rejection → new search at unchanged priority; silence at the qualified term → decease of the proposal and the right. End of subscription remains the maximum; presence satisfies and there is no third recovery.
+Initial capacity 20 and frequency 2 remain configurable. Availability and estimates are patient data, not global parameters convertible into certainty. No eval; concrete play-off, terms/condition of communication and beneficiaries require the relevant residual decisions, not DEC-008/012.
+Planned verification Configuration that retains the original priority upon reentry or maintains the right after qualified silence is incompatible with S7. Missing duration/anchorage in DEC-011 are not replaced with implicit values.
+D RF-CFG-001; S RF-REC-001, RF-GRP-002; Sources AT-S19
+RT-CFG-002 Structural and semantic validation
+Before publication run JSON Schedule 2020-12 and domain controls: fields, types, enum, ranges, scopes, and combinations allowed.
+Rationale A syntactically valid JSON document can however describe an impossible policy.
+required and additionalProperties/unevaluatedProperties prevent omissions and unexpected keys; default is annotation, not automatic entry.
+Reject incompatible areas, capacity beyond room, extension of subscription, chain beyond the last recovery and policies contrary to S7. The only points still open block the dependent process: DEC-008/012 are resolved, while DEC-011 must define term and condition of communication before the automation of silence.
+Planned verification Configuration S7 does not get stuck for DEC-008/012; the DEC-011 detailless silence case is not operational. Field-related errors and no implicit restoration of the old policy.
+D RF-CFG-002; S RF-PRE-001, RF-REC-001; Decisions DEC-016; Sources AT-S19, AT-S20
+RT-CFG-003 Unchangeable publication and start-up
+Publish with authorized command an immutable version and effective_at; keep only one applicable version for broom and instant.
+Rationale An update must not retroactively change the origin, consumption, or expiration of rights.
+Operating records retain policy_version_id. Cache for organization/scope/versione; invalidation after commit.
+For pending practices, explicitly choose DEC-016 controlled maintenance or migration; until defined, lock rollout that changes its outcome. Always-preserved history.
+Planned verification Two competing publications do not produce overlap; a historical practice continues to explain the version used.
+D RF-CFG-003; S RF-REC-012, RF-ORG-002; Decisions DEC-016
+RT-CFG-004 Simulation and explanation
+Perform simulations on the same evaluator as the production with data photography, candidate version and explicit Clock, in effect-free mode.
+Rationale A simulation other than the actual algorithm does not verify the rules that the application will apply.
+Return eligible, excluded and DA_VERIFICARE with reasons and versions of the data. Highlight estimated available_from dependency, probable end or criterion still open; acquire a date does not alone establish the chronological order of the sessions.
+Use the same operating evaluator; keep minimal references, version and reason codes, without unnecessary diagnosis or clinical information. simulated does not write places, rights or outboxes.
+Planned verification Same inputs produce the same outcome including DA_VERIFICARE; advancing the Clock beyond a merely estimated end does not make it confirmed. Operating database unchanged.
+D RF-CFG-004, RF-CFG-005; S RF-REC-005; Sources AT-S19
+AT API HTTP contracts and control of commands
+API is a versooned application boundary. The endpoint appendix specifies operation, input, permission, iddepotency, and project elements; it does not expose free mutations of the aggregate state.
+RT-API-001 OpenAPI Contract and Domain Commands
+Maintain contracts/openapi.yaml in OpenAPI 3.1.2 and derive documentation and client types with tools fixed and verified in the build.
+Rationale Backends and frontends must share meanings of commands, errors, and versions.
+API /api/v1: book, reschedule, record absence/presence, propose/accept recovery, cancel center and publish policy.
+DTO separated by tables; pagination and filters limited, decimal/string amounts and instants ISO8601. org_id is resolved and verified by the server, not mass-assigned by the body.
+Planned verification Contract test compares requests/responses with the schema; no endpoint allows an arbitrary PATCH of the states of law.
+S RF-AGE-001, RF-REC-002, RF-REC-007, RF-ANN-001, RF-CFG-002, RF-DEMO-005; Sources AT-S12
+RT-API-002 Idempotence of commands
+Persisting IdempotencyRecord by organization, actor, operation and key, with payload hash and command result.
+Rationale Network retry and double-clicking do not have to duplicate already confirmed effects.
+Same key and same payload return the acquired outcome; different payload produces conflict.
+The result recording and effect share transaction. Unique domain also protect equivalent requests with different keys. The retention duration must cover retry and reconciliation expected.
+Planned verification Double POST competitor and retry after lost response produce an operating record; improperly re-used key is rejected.
+S RF-REC-003, RF-REC-007, RF-ANN-002, RF-PAG-004; Decisions DEC-019
+RT-API-003 Operable versions and errors
+Use version/ETag and If-Match for updates; a data modified by others requires rereading before overwriting.
+Rationale Conflict must preserve data and allow the operator to understand the next step.
+Problem Details RFC9457 with queues, field details, correlation_id and no-data operating reason of other patients.
+Convention: 412 for outdated version, 409 for state conflict/capacità/idempotenza, 422 for invalid rule; 401/403 for authentication/authorization. No SQL details or secret in response.
+Planned verification Two competing changes do not cause lost update; the UI shows conflict with reloading action.
+S RF-PAZ-002, RF-AGE-003, RF-ORG-003, RF-CFG-002; Sources AT-S24
+AT MSG Durable Communications
+The local transaction ensures uniqueness of domain effects, not sending exactly once on the provider. The three time measures — channel window, proposal response, subscription end — remain separate.
+RT-MSG-001 Outbox and recoverable send
+OutboxMessage retains unique intent, minimum payload, recipient, account, attempts, next_attempt_at, lease, and status.
+Rationale Domain and network commits do not share a transaction; a stop must not lose intention.
+The worker acquires with lease/SKIP LOCKED, double-checks proposal/right and sends out transaction. When needed, use an approved template for account/language; in the absence opens assisted management. Intentions not yet sent of closed proposals are invalidated and do not restart after restart.
+Timeout after possible acceptance provider produces UNKNOWN and reconciliation, not blind resending or new proposal. A sending already on the network can still arrive: it maintains the same offer_id and the command rejects now terminal answers. UNKNOWN/FAILED do not equal alone to the silence of the patient.
+Planned verification Fault injection and closure during the lease do not recreate offer or right. Obsolete message already sent does not reopen the right; job not sent is invalidated, ambiguous outcome remains reconcilable.
+D RF-COM-001; S RF-COM-005, RF-OPS-002; Decisions DEC-013; Sources IR-S01, IR-S02, IR-S03, IR-S04
+RT-MSG-002 Authenticated Webhooks and inboxes
+Only expose the necessary webhook to HTTPS valid public; verify HMAC-SHA256 of the original body and route via configured business account.
+Rationale The GET token does not authenticate the POST and the phone does not identify the organization.
+Persist valid inbox before confirming acquisition; deduplicate by account and event, distinguishing different states of the same message_id.
+Apply effects in transaction; handle duplicates, delays and read without separate delivered. Inauthentic payloads or unknown accounts do not touch proposals.
+Planned verification Altered signature fails; same repeated event produces only one effect; legitimate delivered and read do not delete each other.
+D RF-COM-002; S RF-ORG-002, RF-REC-007; Sources IR-S02, IR-S03, IR-S04
+RT-MSG-003 Channel Correlation, Assistance and Permission
+Correlate structured responses to proposal and recipient by opaque token; check status, account and patient linkage.
+Rationale Shared number, free text or voice do not allow reliable acceptances for inference only.
+The ambiguous responses and absence of the approved template needed become operator activity; the assisted response uses the same commands and retains authorship.
+ChannelAuthorization retains preference, evidence and revocation; before each new submission check current authorization. Revocation blocks submissions and activates assisted management, without turning into rejection or absence.
+Planned verification A family member with two patients does not confirm the wrong proposal; revocation intervened after enqueue prevents subsequent sending.
+D RF-COM-002, RF-COM-003, RF-COM-006; S RF-REC-013; Decisions DEC-013; Sources IR-S01, IR-S02, IR-S07
+RT-MSG-004 Terms, Release and Channel Failures
+Persist offer_deadline, relative evidence of communication and policy, distinguished by entitlement_expires_at and the WhatsApp window. Apply rejection and terms under the same confirmation locks, with atomic release of reserves.
+Rationale The refusal retains the right and activates a new offer; the qualified silence at the end causes it to decay. A delivery failure, alone, does not prove a failure to respond.
+DECLINED closes the offer/claim, invalidates unsent intentions and records a single new matching job on the same entitlement, without changing priority_at or S5. Look for a different compatible proposal; if it is missing, wait for a useful variation without immediate loop of the same session. Before the end the silence leaves the original offer unchanged.
+Timeliness compared to offer_deadline uses received_at authoritative and persisted by the server: a response received on time but processed after is not silence; That late receipt doesn't reopen. With DEC-011 communication condition and no timely response, the term closes NO_RESPONSE_TIMEOUT bid and right FORFEITED/NO_RESPONSE, issues claim/commitments and invalidates atomically pending submissions. Current time applies to subscription limit; FAILED/UNKNOWN do not experience silence. Origine/durata/finestra remains DEC-011 and no outcome consumes S5.
+Planned verification Duplicate rejection → a search; silence before the deadline → same offer, then qualified closure. Response received on time but processed after does not produce NO_RESPONSE; late receipt does not reopen. Subscription limit applied with current time; failure does not test silence. Retry retains causes.
+D RF-COM-004, RF-COM-005, RF-REC-013; S RF-REC-011; Decisions DEC-011, DEC-012, DEC-013; Sources IR-S01, IR-S03
+AT PAY Performance and economic movements
+The model records separate operational and economic facts. Tariffs, renewals and collection moments not yet agreed remain policies to be defined; tax and criminal billing are not implicitly introduced.
+RT-PAY-001 Individual delivery and consideration
+PerformedService records the actual individual service with patient, therapist, duration, instant and event of origin; Charge connects the applicable amount to you.
+Rationale Booking, fruit performance and collection have different meanings and times.
+Unique on the origin of the delivery avoids duplicate counts and fees; price/version or validated amount remain identifiable.
+Absence, cancellation or individual displacement do not automatically generate compensation or recovery. Any amount for non-appearance would require a separate requirement.
+Planned verification Recording the same delivery twice produces a fact and a consideration; booking and canceling does not produce revenue for the service.
+D RF-PRE-003, RF-PAG-001; Decisions DEC-006
+RT-PAY-002 Separate collection and imputation
+Payment retains amount, currency, date, mode and reference; PaymentAllocation links the payment to the relevant fees or obligations.
+Rationale The month of collection may differ from the period of the service or subscription.
+Use NUMERIC/BigDecimal, never floating point; preserve total cashed, defendant and residue with transactional constraints.
+Permitted methods and handling of deposits/refunds depend on DEC-006. Do not integrate online payments or tax system without a specific requirement.
+Planned verification Revenue from the following month closes the correct amount without moving the performance; allocations do not exceed the amount available.
+D RF-PAG-002; S RF-REP-001; Decisions DEC-006
+RT-PAY-003 Economic bonds and adjustments
+SubscriptionObligation retains conditions and amounts of the period; economic adjustments are motivated movements connected to the originals.
+Rationale A technical cancellation or renewal must not automatically alter the agreed conditions.
+Model set for maturity, balance and reversal, but automatic bond generation locked up to DEC-006.
+Corrections with author and reason, without canceling the original collection; avoid charges for extra center or personal recoveries not agreed. Balance recalculated from movements and allocations.
+Planned verification Repeated correction does not double the starling; period, causality, and origin remain verifiable.
+D RF-PAG-003, RF-PAG-004; Decisions DEC-006
+AT REP Historical and Administrative Readings
+Reports are projections of the operational data that persisted. No annual zeros or counters are introduced that are modified by the number of saves; definitive economic formats and indicators require validation.
+RT-REP-001 History and the Rights Situation
+Expose patient, period and year views on sessions, absences, rights, proposals, attempts, outcomes and movements.
+Rationale A recovery position must distinguish waiting, reservation, reservation, presence, forfeiture and expiration.
+Retain origin, subscription, initial communication, reentry_at, current and policy priority; distinguish rejection/new proposal from absences and closures NO_RESPONSE, LAST_RECOVERY_MISSED and SUBSCRIPTION_END. No year-change resets.
+Annual filters are reference parameters; early September/October and meaning of threshold 72 remain DEC-004. A deadline or decay does not delete historical data or motivation.
+Planned verification Reconstruct Marta's chain and the change of priorities; distinguish rejection without absence, decadence by silence, last absence and subscription expiration even after restart.
+D RF-REP-001, RF-REP-002; S RF-ORG-004; Decisions DEC-004, DEC-020
+RT-REP-002 Separate and Reconstructable Counts
+Calculate separately scheduled sessions, sessions delivered, therapist hours, participations and individual service.
+Rationale A group session with twenty people does not amount to twenty hours of the therapist.
+Aggregate actual events and intervals; ordinary attendance, recoveries and extras have distinct types and no duplication between hold and booking.
+Corrections produce updated projection and explainable history; the result does not depend on how many times a screen has been saved.
+Planned verification A one-hour session with 18 ordinary and 2 recoveries produces one session, one hour of the therapist and 20 appearances.
+D RF-REP-003; S RF-PRE-003, RF-GRP-008; Decisions DEC-004, DEC-020
+RT-REP-003 Authorized Exports and Prints
+Generate export and print from authorized queries with explicit organization, period, filters, and version of the format.
+Rationale Exports must maintain useful relationships without opening a cross-cutting access route to data.
+CSV initial proposed with stable identifiers and dictionary fields; printable lists by seat and history. Definitive formats in DEC-020.
+Authenticated download, artifact expiration and minimum log; jobs and temporary files scoped to the organization. Neutralize formulas in exported textual data cells.
+Planned verification Export A does not include patients or B contact details; files retain links between sitting, participation and entitlement.
+D RF-REP-004; S RF-ORG-002, RF-OPS-005; Decisions DEC-020, DEC-019
+AT OPS Build, Installation and Exercise
+Local demo, controlled trial and operating service are distinct environments. The minimum proposal uses an application host and PostgreSQL; choice of hosting, responsibility, expected load, RPO and RTO remain to be agreed upon.
+RT-OPS-001 Reproducible Build and Package
+Fix patches, dependencies, and digests to bootstrap; Maven Wrapper, lockfile frontend, and Docker images produce a repeatable artifact.
+Rationale The recommended version family does not authorize floating dependencies or out-of-support components.
+Multi-stage docker compiles UI and backend and starts non-root runtime; Compose demo includes apps and databases, with no external accounts.
+Record version manifests; update for security patches with verified pipeline. No tag latest as release specification; re-evaluate support before pilot.
+Planned verification From clean checkout a documented command starts schema, synthetic data and UI; same commit produces the same distinct dependencies.
+D RF-DEMO-001; S RF-OPS-001, RF-DEMO-005; Sources AT-S01, AT-S04, AT-S05, AT-S10, AT-S22
+RT-OPS-002 Proportional installation topology
+Propose Linux hosts with TLS reverse proxies, private apps and PostgreSQL or managed databases; Compose is suitable for the first single host installation.
+Rationale The center needs to know who handles availability, network, certificates, copies, and updates.
+Cloud or server in the center are alternatives to choose from with DEC-017; no Kubernetes or cluster required.
+Real WhatsApp requires public HTTPS input and network available. Localhost demo and phone with installable UI do not demonstrate continuous service or offline writing; database never publicly exposed.
+Planned verification Concrete checklist of boot on chosen host: TLS, network, backup, restart, access, migration and operations manager.
+S RF-OPS-002, RF-OPS-004, RF-COM-001; Decisions DEC-017, DEC-018; Sources AT-S22, IR-S04
+RT-OPS-003 Persistent Job and Recovery
+Perform matchers, deadlines, submissions and reconciliations as server work with durable status, lease and next_run_at, even in the same process as the monolith.
+Rationale The closed browser and restarting should not reset priorities or terms.
+On rebooting select work due and double-check the status, terms, evidence and responses already acquired. Apply the terminal event actually matured, without overwriting a recorded closure; release of claims/commitments and outbox invalidation share the commit. Lease does not replace the idempotent constraints.
+The matcher complies with the FIFO lock; the rejection appends only one work on the same entitlement and the first absence does not recapture reentry_at to the retry. Independent technicians may use SKIP LOCKED. Batch limited with organization, policy and correlation_id; no immediate loop on the rejected proposal.
+Planned verification Stopping during rejection, timeout or first absence: on restarting no duplicate /chiusura/lavoro indentation, unchanged priorities and terms, no reserve or intent to send obsolete active.
+D RF-OPS-002; S RF-COM-004, RF-REC-011; Sources IR-S02
+RT-OPS-004 Backing up and restoring the process
+Define external encrypted backup to host and restore proof; choose full copy and, if required by the RPO, base backup plus WAL archive for PITR.
+Rationale Recovery must include automatisms and versions, not just personal data.
+Restore databases, inbox/outbox/job, policies and configurations needed; separately protect secrets and keys.
+Try isolated with real messages off. Before re-enable reconciling them already occurred provider effects, manual events and deadlines; measure data loss and time compared to agreed RPO/RTO.
+Planned verification Restore from independent copy rebuilds agenda and rights; an old outbox does not automatically resend messages already sent.
+D RF-OPS-001; S RF-OPS-004, RF-COM-005; Decisions DEC-018; Sources AT-S18, IR-S06
+RT-OPS-005 Observability and alarm management
+Measure app/database status, heartbeat worker, job delay, age outbox, errors/UNKNOWN, conflicts, and backup success.
+Rationale A live HTTP endpoint does not prove that proposals are sent and expire correctly.
+Structured logs with correlation_id and technical references; avoid full health texts, contact details, tokens and payloads.
+Dashboard and alarms with handler and take-over time to be agreed; connect the error to the practice to be solved. Latency and load thresholds require DEC-018, with no invented SLA.
+Planned verification Lock the worker while keeping the API alive: the alarm detects delay; a channel error appears in the assisted queue.
+S RF-OPS-002, RF-OPS-004, RF-COM-005; Decisions DEC-018, DEC-019
+RT-OPS-006 Interruptions, Release, and Reconciliation
+Document runbooks for network, server or provider absence, assisted registration, restoration, and reconciliation before reassigning seats.
+Rationale Operational continuity requires procedures compatible with the absence of offline writing in the first release.
+The interface signals unavailability without appending local confirmations; manual activities must be recorded and compared upon re-entry.
+Release with tried migrations and a window agreed; backup and checks after startup. Image rollback does not cancel a data migration: prefer forward correction or scheduled restore.
+Planned verification Simulate failure and manual operation; reconciliation identifies conflict and prevents double assignment.
+D RF-OPS-004; S RF-AGE-001, RF-OPS-001; Decisions DEC-017, DEC-018; Sources AT-S11
+AT TST Verification Technique and Release Gate
+The cases listed here are verifications to be made, not results already obtained. The matrix distinguishes verification V from implementation D: a test or stack does not replace the design of functional behavior.
+RT-TST-001 SQL Test, Isolation and Competition
+Use JUnit Jupiter and Testcontainers with PostgreSQL of the same major as the service for lock, RLS, migrations and constraints.
+Rationale A replacement database in memory does not verify the SQL properties on which the project depends.
+Competing barriers for last place/resource, double absence, accept/decline/timeout and two center cancels. Duplicate first absence and re-entry job: one new priority; check atomic claim/commitment release and outbox invalidation.
+Try runtime role, missing context, pool reused, foreign key cross, export and worker between A and B; no test limited to the UI filter.
+Planned verification Repeatable execution demonstrates only one valid terminal outcome or rejection, no duplicate/retained place, and zero cross-access; retry does not create new priority.
+V RF-ORG-002, RF-AGE-001, RF-AGE-003, RF-REC-003, RF-REC-006, RF-REC-007, RF-ANN-002; Sources AT-S13
+RT-TST-002 Time Scenarios and Invariants S5
+Test the domain with Controllable Clock, synthetic data and calendar and chain recovery limit cases.
+Rationale Discriminatory cases must prove confirmed rules and keep those still open visible.
+Keep real month, renewal, S5, initial order for communication and playoff approved. After first absence, reentry_at orders behind rights already pending; retry does not change it. Refusal, non-compatibility and update estimates do not change priority_at nor reopen availability automatically.
+Rejection → new compatible proposal or waiting without identical loop; silence before the term → same proposal; qualified term → NO_RESPONSE without S5 absence. Try sending FAILED/UNKNOWN and authentic acquired response: no false decay for technical delay. Distinguish NO_RESPONSE, LAST_RECOVERY_MISSED and SUBSCRIPTION_END with three separate clocks.
+Planned verification Clock checked before/al/dopo the configured term, restart and race with answers; actual reservation of the last recovery after re-entry. No tests use durations or initial events not approved for DEC-011 as acquired requirement.
+V RF-ABB-001, RF-ABB-003, RF-REC-008, RF-REC-009, RF-REC-010, RF-REC-011, RF-REC-012, RF-REC-013, RF-COM-004
+RT-TST-003 Contracts and UI routes
+Verify OpenAPI contract and main user paths with desktop/mobile browsers, keyboard, and readable errors.
+Rationale The correctness of the domain must be attainable without passages or ambiguity that impede operational work.
+Routes: home visit, machine conflict, postural absence, simulated proposal, assisted response and policy publication.
+Confirm that the client does not authorize roles, does not compute the final availability, and does not hide UNKNOWN send state or pending decisions.
+Planned verification Each path produces verifiable results in the data and has the same conflict returned by the server.
+V RF-OPS-003, RF-AGE-007, RF-COM-003, RF-CFG-002, RF-ORG-004; Sources AT-S12
+RT-TST-004 Pipeline CI and verifiable artifacts
+GitHub Actions performs build, /SQL/contratto domain testing, module control, dependency and secret analysis, then builds the candidate image.
+Rationale The public repository must provide reproducible evidence in addition to demo screens.
+Versions, lockfiles, and actions fixed to verifiable revisions; tokens with minimum permissions and no pilot secrets in untrusted pull request jobs.
+Producing distinct dependencies and test results associated with the commit; repository publishing, images, and deployments remain explicit actions of the agreed process.
+Planned verification A failed critical test blocks the candidate artifact; a clean checkout can locally reproduce the pipeline.
+V RF-DEMO-001, RF-DEMO-005, RF-OPS-001; Sources AT-S21, AT-S25
+AT DEM Public demo and feedback in pilots
+Two synthetic organizations verify isolation and flows. Real-world evidence verifies usability and operational sustainability; neither, alone, demonstrates generalizable market validation.
+RT-DEM-001 Synthetic scenarios and isolated reset
+Provide versed seed with professional A- and center-B-domicire, four therapists, administrator, rooms/machines and postural.
+Rationale The demo must show both the common core and the constraints that differentiate the two contexts.
+Reset allowed only on identified demo database; restores scenarios, simulated messages and test clock without reaching real providers.
+Enter last place examples, double S5 absence, monthly term, unplanned extra and impossible trip; no real contacts or conversations.
+Planned verification From clean seed each scenario is reproducible; A does not activate groups, B does not see A data, reset does not exist in the pilot profile.
+D RF-DEMO-002, RF-DEMO-003; S RF-DEMO-001, RF-DEMO-004; Decisions DEC-021
+RT-DEM-002 Professional evidence and pilot measurements
+Document README executable, ADR motivated, data model, API, test, CI, runbooks and limits; link decisions and verifications to ID RF/RT.
+Rationale The portfolio must make technical reasoning evaluable; the pilot must compare it with work and real data authorized.
+To measure agenda, transfers and receipts; for B conflicts, administrative work, recoveries and communication errors.
+Baseline, duration, sample and success thresholds in DEC-022; publish only authorized material. Actual channel, installation and risk must exceed their gates before operational use.
+Planned verification Reviewer reproduces a scenario from the README; pilots' referents approve measures and record results separate from demo hypotheses.
+D RF-DEMO-005, RF-DEMO-006; Decisions DEC-021, DEC-022, DEC-013, DEC-017, DEC-019
+AT PROCESSI Sequences and flows
+
+DG-AT-03 Restriction, sending and confirmation of recovery
+Reserve and intent to send share the commit; The network remains external. Acceptance valid booking, free rejection and initiates a new search on the same entitlement/priority, silence retains the proposal until the end and then closes proposal and right for NO_RESPONSE. The term and condition of communication depend on DEC-011: a failure does not prove silence alone. If it misses alternative after rejection it waits, without identical loop. Late replies and outdated messages do not reopen; Estimated delivery and availability statuses do not automatically confirm a place.
+Technical elements: RT-REC-003, RT-REC-004, RT-REC-005, RT-MSG-001, RT-MSG-002, RT-MSG-004
+
+DG-AT-04 Personal Law Outcomes According to S5 and S7
+First personal absence at the booked make-up session: same right, only last recovery and new priority from the moment of return, captured only once. Origin, initial communication, and expiration remain unchanged. NO_RESPONSE concerns only an active proposal without reply to the qualified deadline, not the only waiting and not an already booked attempt; it is distinct from the last absence forfeiture. Rejection generates a new search at unchanged priority without S5 consumption. The end of subscription closes every state still open; reservations, corrections and late outcomes follow the mentioned protocols.
+Technical elements: RT-REC-003, RT-REC-006, RT-REC-007, RT-REC-008, RT-MSG-004
+
+DG-AT-05 Cancellation of the center and additional session
+Distinguish automatic creation, resource planning, and benefit attribution. The meeting may be scheduled before the decision on the beneficiaries; Confirming participations requires defined beneficiaries. Undecided details do not become implicit personal rights or extensions. Snapshots and decision by category, creation to be planned and next verified plan are acquired principles; the outcomes of the categories and the further cancellations remain to be detailed. The extra does not automatically inherit the personal subscription deadline.
+Technical elements: RT-ANN-001, RT-ANN-002, RT-ANN-003
+AT REPO Repository structure
+The structure makes separate application code, interface, distribution and documentation. The following paths are the initial proposal and refer to the RT elements of the catalog.
+Path
+Content and Responsibility
+RT Elements
+backend/pom.xml; backend/mvnw
+Java/BOM Build, fixed versions and wrappers; only deployable application module.
+RT-ARC-001, RT-OPS-001
+backend/src/main/java/.../{identity,patients,catalog,scheduling,groups,recovery,communications,billing,reporting,policy }
+Modules for responsibility, with api/application/domain/infrastructure package where useful; limited public API, internal SQL repositories.
+RT-ARC-002
+backend/src/main/resources/db/migration/
+Migrations SQL versioned, RLS, indexes and constraints; no real seed.
+RT-DAT-001, RT-SEC-003
+backend/src/test/
+Domain unit, PostgreSQL competition, contract, isolation and Moduleith verifications.
+RT-TST-001, RT-TST-002, RT-TST-003
+frontend/src/{features, bees, components } ; frontend/package-lock.json
+Pages per task, client typed, shared components minimum; toolchain version and lockfile.
+RT-ARC-003, RT-OPS-001
+contracts/openapi.yaml; contracts/policy.schema.json
+Contract HTTP and configuration scheme versioned, with consistent synthetic examples.
+RT-API-001, RT-CFG-001, RT-CFG-002
+infra/Dockerfile; infra/compose/; infra/config-examples/
+Separate demo/pilot build and startup; secret-free variable example, proxy and healthcheck.
+RT-OPS-001, RT-OPS-002
+scripts/demo-seed; scripts/demo-reset; scripts/restore-check
+Reproducible scenarios and resets with demo guard; isolated restore verification.
+RT-DEM-001, RT-OPS-004
+docs/adr/; docs/runbooks/; docs/traceability/; README
+Choices reasons, procedures, RF ↔ RT and verifiable instructions; exclusion of conversations and real data.
+RT-DEM-002, RT-OPS-006
+.github/workflows/
+Candidate verification pipelines and artifacts, minimum permissions, and fixed dependencies.
+RT-TST-004
+
+AT DATI Entities and constraints of the data model
+The following entities specify the essential data and logical constraints; the physical schema and migrations will need to keep them. References to the organization are part of isolation controls even in relationships.
+Organization / Site
+Essential data Organization: id, profile CENTER | SOLE_PRACTITIONER, timezone, status. Site: org_id, id, name, address.
+Constraints Optional and subordinate location; profile limits server capabilities. No dummy location required by domicile.
+Identity module. Elements RT-ARC-002, RT-SEC-002, RT-DAT-006
+UserMembership
+Essential data user_subject, org_id, role, permissions_version, active_from, revoked_at.
+Constraints The authenticated subject only reads their memberships; an org request does not attribute membership. Protected User Management.
+Identity module. Elements RT-SEC-001, RT-SEC-002, RT-SEC-004
+Patient
+Essential data org_id, id, minimal_identity, search_fields, state, version, created_at, deactivated_at.
+Constraints Non-unique telephone; deactivation preserves relationships. Changes with version; data collected according to agreed purposes.
+Patient Module. Elements RT-DAT-003, RT-DAT-004
+ContactRecipient / PatientContact / ChannelAuthorization
+Essential data recipient_id; patient_id binding with role/delegation; channel, external_id, account_id; evidence_at, source, preference, revoked_at.
+Constraints Scoped reports to the organization; shareable delivery. Revoke checked before sending, separated from the basics of health care treatment.
+Module patients, communications. Elements RT-DAT-003, RT-MSG-003
+PatientAvailabilityDeclaration / PatientUnavailability
+Essential data org_id, id, patient_id, available_from?, available_from_certainty CONFIRMED | ESTIMATED?, unavailable_from?, confirmed_end?, estimated_end?, end_certainty UNKNOWN | ESTIMATED | CONFIRMED, date_precision, timezone, communicated_at, recorded_at, actor_id, version.
+Constraints available_from optional and qualified; estimates and confirmations not interchangeable. No closure for just passing the estimate, FIFO change or automatic choice of the first session. Conflicting statements require verification; no mandatory diagnosis.
+Patients module. Elements RT-DAT-005, RT-REC-002, RT-REC-005
+ServiceDefinition / ResourceRequirement
+Essential data service_id, mode, location_kind, duration; resource_type, quantity, relative_start, relative_end, setup, teardown.
+Constraints POSTURAL_GROUP center only, 1 therapist and 1 room throughout the session. Individuals with validated requirements; no make-up entitlements.
+Catalog module. Elements RT-DAT-006, RT-DAT-007
+Resource / AvailabilityWindow / Closure
+Essential data resource_id, type, unit_identity, site_id?, allowed_capacity; available ranges and closures with validity.
+Constraints Separate machine units; positive room capacity. Change availability checks the events affected.
+Catalog module, scheduling. Elements RT-DAT-007, RT-SCH-001
+CareEvent
+Essential data org_id, id, type INDIVIDUAL | ORDINARY_GROUP | ADDITIONAL_GROUP, service_id, start_at?, end_at?, timezone, state, capacity?, version.
+Constraints Positive interval when planned; extra UNPLANNED only admits no date. One physical event per group session.
+Scheduling module. Elements RT-SCH-002, RT-GRP-004, RT-ANN-002
+ResourceAllocation
+Essential data org_id, id, event_id, resource_id, occupied_range, state, hold_expires_at?, version.
+Constraints Resource and range exclusion for active states; all related IDs belong to the organization. No now() in the index predicate.
+Scheduling module. Elements RT-SCH-001, RT-SCH-002
+PatientCommitment / VisitLocation / TravelEstimate
+Essential data patient_id, event/claim_id, range, state, closed_at; place of origin; professional, predecessor_id, successor_id, travel_minutes, buffer_minutes, estimate_version.
+Constraints Atomically closed/released commitment with claim and outcome; journey on the two neighbors with explicit estimation. No research between organizations.
+Scheduling module. Elements RT-SCH-003, RT-SCH-006, RT-REC-006
+Group / GroupScheduleVersion / ScheduleSlot
+Essential data group_id, service_id; recurrence_id, version, effective_period; slot list: stable_slot_id, weekday, local_start, duration, therapist_id, room_id.
+Constraints Each slot has its own schedule: Tue 17 and Thu 18 are allowed. Unique, version-independent natural identity org_id/stable_slot_id/data.
+Group module. Elements RT-GRP-001
+PlanVersion
+Essential data org_id, id, plan_id, version, duration_months, alignment, sessions_per_week, economic_terms_ref, effective_period.
+Constraints Unchangeable after use; one month and frequency separated from the share of recoveries. Uninvented economic conditions.
+Group module. Elements RT-GRP-002, RT-PAY-003
+Subscription
+Essential data org_id, id, patient_id, plan_version_id, enrolled_at, start_date, end_date, expires_at, previous_subscription_id?.
+Constraints Effective monthly period; renewal is new record and does not change expires_at of previous rights. Separate collection.
+Group module. Elements RT-GRP-002, RT-REC-007
+Enrollment
+Essential data org_id, id, subscription_id, patient_id, group_id, effective_from, effective_to, version.
+Constraints Record referring to a specific subscription; range included in the validity. Any group change preserves previous segments and holdings.
+Group module. Elements RT-GRP-003
+Participation
+Essential data org_id, id, event_id, patient_id, kind, enrollment_id?, recovery_attempt_id?, beneficiary_decision_id?, state.
+Constraints One participation per patient and session; exclusive origin per type: ordinary → registration, recovery → attemptative, additional → benefit decision.
+Module groups, scheduling. Elements RT-GRP-003, RT-REC-005, RT-ANN-003
+SeatClaim
+Essential data org_id, id, event_id, patient_id, participation_id?, recovery_right_id?, offer_id?, are you EXPECTED | HELD | CONFIRMED | RELEASED | CLOSED, expires_at?.
+Constraints An active claim for patient-sitting and entitlement. HELD → CONFIRMED without double counting. Rejection, termination and termination of entitlement issue claim and PatientCommitment in the same commit; outcome retains historical. No remaining double or claim release prevents new proposal/last recovery.
+Group module, recovery. Elements RT-GRP-004, RT-REC-004, RT-REC-005, RT-REC-006
+Attendance / PersonalAbsence
+Essential data org_id, id, participation_id, outcome, occurred_at, communicated_at?, recorded_at, actor_id, correction_of?.
+Constraints Current outcome and retained corrections; only valid ordinary absence can generate right. Absence from recovery updates existing chain.
+Module groups. Elements RT-REC-001, RT-REC-006, RT-REC-008
+RecoveryRight
+Essential data org_id, id, patient_id, origin_absence_id, subscription_id, initial_communicated_at, priority_at, queue_sequence/spray to be defined, reentry_at?, reentry_source_attempt_id?, expires_at, state WAITING | OFFERED | BOOKED | SATISFIED | FORFEITED | EXPIRED?, closure_reason?, closed_at?, policy_version_id.
+Constraints UNIQUE origin and origin of indentation. First priority_at = initial_communicated_at; first absence only S5 assigns priority_at = reentry_at servers once. Refusal/non-compatibility does not change it. FORFEITED distinguishes NO_RESPONSE and LAST_RECOVERY_MISSED; EXPIRED uses SUBSCRIPTION_END. Origin, initial communication and expires_at unchanged.
+Recovery module. Elements RT-REC-001, RT-REC-003, RT-REC-007
+RecoveryOffer
+Essential data org_id, id, right_id, target_event_id, recipient_id, seat_claim_id, previous_offer_id?, created_at, deadline?, deadline_basis_event_id?, communication_evidence_ref?, status, response_outcome?, response_received_at?, closed_at?, closure_reason?, availability_version, policy_version_id.
+Constraints An active proposal by right. Deadline anchored according to DEC-011, unchanged for retry. response_received_at comes from the authenticated server acquisition, not from the client/provider: compare it with deadline even if processed after; current time governs the subscription limit. DECLINED reactivates search, NO_RESPONSE_TIMEOUT also closes straight with NO_RESPONSE pattern. Status Distinguished Message Technician; new offer has new id but same right, no identical loop.
+Recovery module. Elements RT-REC-004, RT-REC-005, RT-MSG-004
+RecoveryAttempt
+Essential data org_id, id, right_id, ordinal 1 | 2, participation_id, state, outcome_at.
+Constraints UNIQUE straight/ordinality; 2 admitted only after personal absence at first and atomic reentry with new priority. Waste and timeout do not create attempts or advance ordinality. One replacement presence only; corrections/revocations that follow DEC-010 without zeroing history or limit.
+Recovery module. Elements RT-REC-006, RT-REC-008
+CenterCancellation
+Essential data org_id, id, original_event_id, cancelled_at, actor_id, reason, additional_event_id.
+Constraints Unique origin; event deleted, extra and snapshot in the same commit. The retry returns the same extra.
+Group module. Elements RT-ANN-001
+CancellationParticipantSnapshot / AdditionalBeneficiaryDecision
+Essential data cancellation_id, original_participation_id, category ORDINARY_EXPECTED | ORDINARY_ALREADY_ABSENT | RECOVERY_GUEST, original_state, right_id?, offer_id?; beneficiary_id?, decision_status PENDING | DECIDED, decision, reason, policy_ref, actor.
+Constraints Unchangeable snapshot and category-by-category decision; category outcomes yet to be defined. No new rights or implied double benefit; subscription end does not automatically expire the extra session.
+Group module. Elements RT-ANN-003
+PolicyVersion / PolicyEvaluation
+Essential data scope, schema_version, config_version, state, effective_at, body, checksum, approved_by; evaluation input refs and availability_version, reason_codes, outcome IDONEO | NON_IDONEO | DA_VERIFICARE.
+Constraints Unchangeable published version; simulated without effects. DA_VERIFICARE exposes uncertainty of availability or residual criterion; does not change the status of the right or priority by itself.
+Policy module. Elements RT-CFG-001, RT-CFG-002, RT-CFG-003, RT-CFG-004
+IntegrationAccount / OutboxMessage
+Essential data account_id, org_id, provider_ids, secret_ref; intention_key, offer_id, recipient_id, state, attempts, lease_until, next_attempt_at, provider_message_id?, invalidated_at?, invalidation_reason?.
+Constraints UNIQUE domain intention; external secrets. Closing the invalid proposal unsent intentions; worker re-evaluates state before the network. Sending already in progress is not atomically withdrawable: any answers do not reopen terminal rights. UNKNOWN requires reconciliation and does not prove silence; no promises exactly once of the provider.
+Communication module. Elements RT-MSG-001, RT-MSG-002
+InboxEvent / MessageStatusEvent
+Essential data org_id, account_id, dedup_key, provider_message_id, event_type, event_time, received_at server, payload_ref, processing_state, processed_at, error_code.
+Constraints Dedup for event and account, with different legitimate states. For an authentic response, received_at is acquired and persisted by the server, immutable to the retry and distinct from the provider's event_time. Compare it with offer_deadline: timely reception does not become NO_RESPONSE for backlog; late reception does not reopen. Now it checks subscription end; communication evidence follows DEC-011 and retention.
+Communication module. Elements RT-MSG-002, RT-SEC-005
+OperatorTask
+Essential data org_id, id, category, linked_record, status, assignee?, created_at, resolution, resolved_by.
+Constraints Report ambiguous response, UNKNOWN delivery, extra to decide or rectification; resolution uses authorized domain commands.
+Module communications, operations. Elements RT-MSG-003, RT-ANN-003, RT-REC-008, RT-OPS-006
+PerformedService / Charge
+Essential data org_id, id, event_id, patient_id, therapist_id, performed_at, actual_duration; charge_id, origin_id, mount, currency, price_ref.
+Constraints UNIQUE disbursement and its consideration; no automatic amount from simple booking or cancellation.
+Billing module. Elements RT-PAY-001
+SubscriptionObligation / Payment / PaymentAllocation
+Essential data subscription_id, period, terms_ref, due_amount; payment_id, paid_at, amount, currency, method; allocation_id, obligation/charge_id, amount.
+Constraints Exact tenths, total allocated within collection and balance; adjustments connected with pattern. Automation of economic conditions subordinated to DEC-006.
+Billing module. Elements RT-PAY-002, RT-PAY-003
+IdempotencyRecord / AuditEvent
+Essential data org_id, actor, command, key, request_hash, result_ref; audit_id, aggregate, action, version, occurred_at, reason, correlation_id.
+Constraints Unique command key and atomic result; audit not rewritten by runtime. Retention distinguished by category.
+Module shared infrastructure. Elements RT-API-002, RT-DAT-008
+OrganizationScheduleGuard / QueueGuard / Job
+Essential data org_id and lock purpose; queue scope; job_key, org_id, kind, next_run_at, lease_until, state, attempt.
+Constraints Common lock order and serialized FIFO. job_key deduplicates new search after rejection and work by right/offer; no loops on the same rejected proposal. Terms, evidence and outcomes persisted; SKIP LOCKED only for technical work, never to skip rights. Retry of reentry does not regenerate reentry_at.
+Operations module. Elements RT-SCH-002, RT-REC-003, RT-OPS-003
+ExportJob / ExportArtifact
+Essential data org_id, requested_by, filters, format_version, state, object_ref, created_at, expires_at.
+Constraints Authorized queries and downloads; expiration and cancellation of the artifact do not delete the operating history.
+Reporting module. Elements RT-REP-003
+AT API Main application operations
+The paths are a contract proposal. Each operation applies authorization and context of the organization on the server; request and response will be formalized in the OpenAPI scheme. The HTTP outcome and that of the domain process are distinct when the processing is asynchronous.
+GET / POST /api/v1/patients
+Patient search or creation
+Filtered/paged Query input or minimal data and separate contacts.
+Page Outcome or patient_id, version and status.
+patients.read / patients.write Authorization
+Repetition of the GET request without effects; POST with Idempotency-Key.
+Elements RT-DAT-003, RT-API-001, RT-API-002
+PATCH /api/v1/patients/{id}
+Anagraphic Update
+Entry Fields allowed and If-Match; no org_id assignable.
+New version output; 412 if given passed.
+patients.write Authorization
+Repetition of the Optimistic locking request; retry with the same key per command.
+Elements RT-DAT-003, RT-API-003
+POST /api/v1/patients/{id}/deactivation
+Deactivation with history
+Reason and effective_at input; dependencies shown.
+Outcome Status and future activities to be verified.
+patients.deactivate Authorization
+Repetition of the Key and Current Status request prevent duplication.
+RT-DAT-004 Elements
+POST /api/v1/patients/{id}/unavailability
+Statements of personal availability and unavailability
+Optional available_from input and certain/estimated qualification, unavailability start, confirmed or estimated distinct end; date/date-time precision, time zone, communicated_at and If-Match. No mandatory clinical field.
+Result Versioned statement, qualification of dates and commitments to be re-evaluated; no certain availability or selection of the first session inferred from the sole indication of a date.
+patients.write Authorization
+Repetition of the Idempotency-Key request and version control; update and report atomic dependencies, without canceling reservations or generating absences.
+Elements RT-DAT-005, RT-REC-002, RT-REC-005
+GET / POST /api/v1/service-definitions
+Performance Catalogue
+Entry Mode, location, duration and resource requirements.
+Outcome Validated definition or profile incompatibility.
+catalog.read / catalog.manage Authorization
+Repetition of idempotent POST request; invariant server controls.
+Elements RT-DAT-006, RT-DAT-007
+GET / POST /api/v1/resources
+Resources and Availability
+Type, unit, capacity and window input; filters by agenda.
+Resource_id Outcome and Version.
+resources.read / resources.manage Authorization
+Repetition of the request Idempotent creation; edits versioned.
+Elements RT-DAT-007, RT-SCH-001
+POST /api/v1/appointments
+Individual atomic reservation
+Input Patient_id, service_id, start, place, resources required and known data version.
+Outcome 201 with event_id and allocations, or 409 with conflicting grounds.
+schedule.book Authorization
+Repetition of the required Idempotency-Key request; guard organization.
+Elements RT-SCH-002, RT-SCH-003, RT-SCH-006
+POST /api/v1/appointments/{id}/reschedule
+Atomic shift
+New plan, pattern and If-Match entrance.
+Outcome New plan/version; original unchanged on error.
+schedule.reschedule Authorization
+Repetition of the Idempotency-Key request; full rollback.
+RT-SCH-004 Elements
+POST /api/v1/appointments/{id}/cancel
+Individual cancellation
+Reason and If-Match entrance.
+State Outcome CANCELLED; Resources Released.
+schedule.cancel Authorization
+Repetition of the Repetition request returns result; no implicit right/debit.
+RT-SCH-005 Elements
+GET /api/v1/agenda
+Operational Agenda
+Local day entrance, therapist, optional venue, status.
+Result Authorized events and activities to be verified.
+schedule.read Authorization
+Repetition of the request Reading without effects; pagination/limits.
+RT-SCH-007 Elements
+POST /api/v1/group-schedules/{id}/materializations
+Concrete sessions
+Period entry, recurrence version and impact preview.
+Created/Existing Sessions Outcome and Conflicts to Solve.
+groups.schedule Authorization
+Repetition of the request Command key and natural identity of the occurrence.
+RT-GRP-001 Elements
+POST /api/v1/subscriptions
+Monthly Subscription
+Entry Patient_id, plan_version_id, date of registration, expected period.
+Outcome Subscription_id, effective dates and expires_at.
+subscriptions.manage Authorization
+Repetition of the Idempotency-Key request; open exceptions not applied automatically.
+RT-GRP-002 Elements
+POST /api/v1/enrollments
+Subscription subscription subscription
+Input Subscription_id, group_id, effective range.
+Enrollment_id Outcome and ordinary generated/expected holdings.
+subscriptions.manage Authorization
+Repetition of the request Unique patient/sitting participation.
+RT-GRP-003 Elements
+POST /api/v1/participations/{id}/personal-absence
+Ordinary personal absence
+Communicated_at input, minimum operating reason, If-Match.
+Outcome Absence_id and unique right_id; claim released.
+attendance.record Authorization
+Repetition of the request Unique origin and command key; out-of-scope usage rejected.
+RT-REC-001 Elements
+POST /api/v1/sessions/{id}/attendance
+Group presences and outcomes
+Entry Outcomes of identified holdings, occurred_at, versions.
+Outcome Outcome and Right updated; first absence S5 returns WAITING with reentry_at/priority_at new but unique, second attempt or presence return the relevant closure.
+attendance.record Authorization
+Repetition of the request Outcome, release claim/commitment and indentation share the commit; repetition returns the same reentry_at. Already registered outcomes require rectification, not new absence.
+Elements RT-REC-006, RT-REC-008
+POST /api/v1/recovery-match-runs
+Proposal of the next eligible right
+Scope entry of the queue and candidate seat; possible previous_offer_id for search after rejection, verified by the server. No patients or priority_at imposed by client to skip FIFO.
+Offer_id/claim_id output only if the approved path allows; otherwise expected or reasons NON_IDONEO/DA_VERIFICARE. After rejection no alternative means expected, without loss of right or immediate loop of the identical proposal.
+recovery.match Authorization or Worker
+Repetition of the request Atomic Key, Guard/tail and Outbox; a new search for rejection event. Current priority_at is unchanged by search and rejection.
+Elements RT-REC-002, RT-REC-003, RT-REC-004
+POST /api/v1/recovery-offers/{id}/accept
+Confirm assisted or forwarded by the channel
+Related identity/token input, proposed version and answer origin. Contextual confirmation of availability must be explicit and expected from the approved stream; not deduced from the click alone.
+Participation_id outcome only for valid acceptance within updated terms and constraints; otherwise conflict, expiration/decay with cause or availability to be verified. No late confirmation even if free place remains.
+recovery.respond authorization; webhook uses authenticated internal path
+Repetition of the common Lock request with decline/job; compare received_at persistent server with offer_deadline, current time with end of subscription and constraints. Timely reception is not silence for worker delay; late reception does not reopen.
+Elements RT-REC-005, RT-MSG-003
+POST /api/v1/recovery-offers/{id}/decline
+Refusal to propose
+Verified identity, reason allowed, event response.
+DECLINED outcome with right_id and priority unchanged, reserve released and new durable research; new compatible proposal when available, otherwise expected. If straight/offer already terminal, outcome persisted without reopening. No S5 absence.
+recovery.respond Authorization
+Repeating the Idempotency-Key request and lock prevent double release/job. Compare received_at servers with deadline and current time with subscription before acting; retry does not change priority, terms or ordering and does not produce identical loops.
+Elements RT-MSG-003, RT-MSG-004
+POST /api/v1/sessions/{id}/center-cancellations
+Canceling center and extra creation
+Entry Reason, If-Match and Actor.
+Outcome Cancellation_id and additional_session_id UNPLANNED.
+groups.cancel Authorization
+Repetition of the request Unique origin; single transaction and retry on the same extra.
+Elements RT-ANN-001, RT-ANN-003
+POST /api/v1/additional-sessions/{id}/plan
+Extra Planning
+Input Start/End, Therapist, Room, Capacity, If-Match.
+Event planned or conflict outcome; beneficiaries remain decisions by category and are not derived from the plan. No personal expiration of the extra deducted from the end of the subscription.
+groups.schedule Authorization
+Repetition of the Idempotency-Key and guard request; no claim without validated benefit.
+Elements RT-ANN-002, RT-ANN-003
+POST /api/v1/policy-versions/{id}/validate
+Verification configuration
+Draft and checksum version.
+Outcome Structural/semantic errors, missing decisions.
+policy.manage Authorization
+Repetition of the request Without operational effects; result referred to checksum.
+RT-CFG-002 Elements
+POST /api/v1/policy-versions/{id}/simulate
+Scenario Comparison
+Version input, authorized scenario/data, instant evaluation.
+Outcome Outcomes, reasons and differences without reservations or messages.
+policy.simulate Authorization
+Repetition of the request No domain effect.
+RT-CFG-004 Elements
+POST /api/v1/policy-versions/{id}/publish
+Unchangeable publication
+Checksum entry, effective_at, validation outcome and pending practice management.
+Outcome Published version or blocks by decision/conflict.
+policy.publish Authorization
+Repetition of the request Idempotency-Key, If-Match and lock on the broom.
+RT-CFG-003 Elements
+POST /api/v1/appointments/{id}/performance
+Individual dispensing registration
+Performed_at input, therapist, effective duration, validated amount/condition.
+Outcome Performed_service_id and relevant consideration.
+performance.record Authorization
+Repetition of the Unique event dispensing and key request.
+RT-PAY-001 Elements
+POST /api/v1/payments
+Separated collection
+Entry Amount, currency, date, mode and charges.
+Outcome Payment_id, defendant/residue and balance.
+billing.record Authorization
+Repetition of the command key request; sums verified in transaction.
+RT-PAY-002 Elements
+GET / POST /api/v1/exports
+Export request and consultation
+Approved Format, filters, period.
+Job result and download authenticated with expiration.
+report.export Authorization
+Repetition of the idempotent POST request; query, job and object scoped.
+RT-REP-003 Elements
+GET /integrations/whatsapp/webhook
+Verification initial endpoint
+Input hub.mode, hub.verify_token, hub.challenge.
+Challenge outcome only if verification mode/token match the configuration; otherwise rejection.
+Authorization Comparison of configured verify token; does not use POST signature or user session.
+Repetition of the request No inbox and no domain effect.
+RT-MSG-002 Elements
+POST /integrations/whatsapp/webhook
+Event Acquisition Provider
+Original Body Entry, X-Hub-Signature-256 and business account featured in the event.
+ACK outcome only after durable acquisition of the authentic event by authorized account.
+HMAC authorization on the original body and resolved account on the server side; verifying GET token is not enough.
+Repeating Dedup request for event/account; never only message_id for all states.
+RT-MSG-002 Elements
+AT TX Transaction boundaries
+The following protocols specify the order of the controls, the data modified together and the behavior in the presence of competition. External communication takes place after the commit of the local transaction.
+T1 — Booking and moving
+1. Authenticate, authorize organization/command and set RLS context in the transaction.
+2. Acquire organization agenda guard; read version and block ordered events/resources.
+3. Check patient, availability, requirements, intervals and transfers on both sides.
+4. Write event, allocations, commitment, audit and idempotent result; for shift replace also the original commitments in the same commit.
+Invariant Complete success or no change.
+Invariant Error on the new plan preserves the old.
+Invariant No network under lock; SQL constraints also protect application errors.
+Elements RT-SCH-001, RT-SCH-002, RT-SCH-003, RT-SCH-004, RT-SCH-006, RT-API-002
+T2 — Ordinary absence
+1. Acquire context, guard and participation; verify ordinary type, period and command.
+2. Record absence once; release only the claim of the place.
+3. Create or return right with UNIQUE origin; retain subscription/expiration and policy.
+4. Record audit and matcher work; commit without sending to the provider.
+Invariant An ordinary participation generates a right at most.
+Invariant Therapist and sitting room remain engaged.
+Invariant A failed recovery does not execute this creation.
+Elements RT-REC-001, RT-GRP-004, RT-API-002, RT-OPS-003
+T3 — FIFO and proposal
+1. Acquire organization guard and tail; no line jump blocked.
+2. Sort by priority_at and approved play-off: initial or new instant communication of the S5 indentation. Non-compatibility and rejection do not change the key; exclude immediate repetition of the proposal just rejected.
+3. Block right and sitting; reconcile terminality/claim and verify capacity, commitments and availability/version. Decisive estimate → DA_VERIFICARE according to approved path. If no alternative after rejection is found, persist expected without recreating the identical offer.
+4. With valid conditions create HELD, new offer connected to the possible previous, term/evidence according to DEC-011, outbox and audit in transaction; sending only after commit. Offer not already active answer remains unchanged until the terms.
+Invariant One active proposal and one claim for right and patient/seat.
+Invariant New priority only at reentry S5; concurrent work, waste and retry do not change it.
+Invariant Proposals and transport do not consume S5; no immediate loops of the rejected proposal.
+Elements RT-REC-002, RT-REC-003, RT-REC-004, RT-MSG-001
+T4 — Response against timeout
+1. Acquire and authorize authentic event/assisted response, persisting received_at authoritative server and deduplicating; client/provider timestamp does not replace it and retry does not update it.
+2. Take guard, tail, right, offer and sitting in common order; double-check the dextency and terminality after waiting.
+3. After lock reconcile the responses acquired: Proposition timeliness uses received_at server compared to offer_deadline; a response received on time does not become NO_RESPONSE for late processing. Current time governs subscription limit and constraints. Apply the first matured cause; exact parity → SUBSCRIPTION_END, while retaining concurrent evidence. Check condition DEC-011 and availability certain/estimated; Before the end of the sentence, silence leaves the proposal unchanged.
+4. Acceptance valid: convert claim and create participation/attempt. Valid rejection: DECLINED, release and a new search job, law/priority unchanged. Silence qualified at term: NO_RESPONSE_TIMEOUT and right FORFEITED/NO_RESPONSE; End of subscription: EXPIRED/SUBSCRIPTION_END. Closures release claims/commitments, invalidate non-party submissions, and save audits in the same commit; already terminal states do not reopen.
+Invariant Only one outcome between acceptance, rejection and term; closing causes distinguishable and not rewritten by retry.
+Invariant HELD and CONFIRMED do not count twice the place; rejection or forfeiture does not leave obsolete reserves/commitments.
+Invariant Waste and timeout are not S5 absences; estimates, failures and response acquired in the process do not automatically become patient certainty or silence.
+Elements RT-REC-005, RT-REC-007, RT-MSG-002, RT-MSG-003, RT-MSG-004, RT-DAT-002
+T5 — Recovery Outcome
+1. Block guard, queue, participation, attempt and right in the common order; detect already applied outcome or reentry.
+2. Record once personal presence/absence with actual occurred_at, distinct from the instant server of eventual re-entry.
+3. In the same commit close/release SeatClaim and PatientCommitment of the attempt, preserving participation, outcome and chronology.
+4. Presence → SATISFIED. First absence with right not expired → WAITING: capture reentry_at server only once, assign it to priority_at and record matching work for the only last recovery. Second absence → FORFEITED/LAST_RECOVERY_MISSED.
+5. Store origin, initial_communicated_at and expires_at. If the limit has already matured do not reinsert; late corrections/hesis follow the explicit path and do not reset history or timestamps.
+Invariant At most a substitute presence by right.
+Invariant The old claim does not block the last recovery; indentation and new priority share a commit and a retry returns the same instant.
+Invariant No third party recovery, new origin or extension.
+Invariant Waste and timeout do not perform the absence transition: NO_RESPONSE remains an autonomous cause in the proposal cycle.
+Elements RT-REC-006, RT-REC-007, RT-REC-008, RT-REC-003
+T6 — Cancelling the center
+1. Locking sitting and positions under guard; verify uniqueness of the annulment.
+2. Freeze the situation of ordinary, absent and guest recoveries.
+3. Cancel event, free up resources/claims and create only one ADDITIONAL UNPLANNED with link to the origin.
+4. Make the proposals of the canceled session unacceptable and create reconciliation practices for guests; audit commits and necessary intentions.
+Invariant A retry returns the same extra; further undoing does not generate an automatic unlimited chain.
+Invariant No personal absence, extension or automatic debit; end of subscriptions does not automatically expire the extra session.
+Invariant Snapshots and decisions by category are acquired; concrete beneficiaries and guest rights remain subordinate to the residual details.
+Elements RT-ANN-001, RT-ANN-002, RT-ANN-003, RT-REC-008
+T7 — Political publication
+1. Check permission, draft checksum, schema and semantic rules.
+2. Compare simulation and pending practices; block relevant undecided points.
+3. Block brooms/versions, check for occurrences and publish unchangingly.
+4. Write audit and invalidate cache scoped only after commit.
+Invariant No retroactive rewriting of rights or deadlines.
+Invariant An applicable version for broom and instant.
+Invariant The simulation does not book or send messages.
+Elements RT-CFG-001, RT-CFG-002, RT-CFG-003, RT-CFG-004
+AT CONFIG Minimum configuration contract
+This contract specifies the parameters read by the engine. Confirmed fields describe the baseline; rules still open require a decision before publication for operational use. Elements RT-CFG-001, RT-CFG-002, RT-CFG-003, RT-CFG-004.
+JSON Validation Scheme 2020-12 plus semantic server controls
+schemaVersion / configurationVersion / state / broom
+Explicit integer versions; status DRAFT, VALIDATED, PUBLISHED or SUPERSEDED; scope organization+POSTURAL_GROUP.
+subscription.durationMonths / usualAlignment / enrollmentTiming
+Baseline: 1, CALENDAR_MONTH as usual path, PRECEDING_MONTH. Monthly exceptions require DEC-005.
+subscription.sessionsPerWeek / group.capacity
+Configurable positive integers; initial values 2 and 20. Capacity within that of the room; no automatic override.
+recovery.ordering / reentryPriority / declineAction / noResponseAction / expiry / completionEvent
+Invariants: FIFO; first priority from communication and re-entry S5 from REENTRY_INSTANT. Refusal: REMATCH_KEEP_PRIORITY. Silence at qualified term: FORFEIT_RIGHT with NO_RESPONSE pattern. SUBSCRIPTION_END is the distinct maximum; RECOVERY_ATTENDED satisfies. Concrete playoff and terms/evidence require DEC-007/011, with no implicit values.
+recovery.maxReplacementsAfterMissedRecovery / replacementTrigger / replacementScope
+Baseline: 1, PERSONAL_ABSENCE_AT_BOOKED_RECOVERY, ORIGINAL_ABSENCE. It is not number of proposals nor monthly fee.
+centerCancellation.createAdditionalGroupSession / includedInExistingSubscriptions
+Baseline: true and false. Beneficiaries and planning do not infer from these two values.
+Decisions necessary for publication
+Concrete key to playoff and management of multiple DEC-007 rights. The new priority at reentry is already acquired in S7: DEC-008 is not a block.
+DEC-009: flow with estimated unavailability end (preventive confirmation or conditional proposal if applicable), date accuracy and other eligibility criteria; DEC-010 corrections and revocations.
+Initial event, calculation of the term/evening window and evidence of DEC-011 communication. The distinct effects of rejection and failure to respond are acquired in S7: DEC-012 is not a block.
+Outcomes of individual categories of DEC-014 beneficiaries and further DEC-015 cancellations/responsibility; UNPLANNED snapshots and cycle → Verified planning already acquired. Migrations of DEC-016 practices.
+Validate only decisions still necessary for the process. DEC-008/012 are retained for traceability but do not block; duration and origin of the term do not infer from S7 effects. Personal estimates do not become certainty through policy. simulated remains without effects; publication or migration of practices follows DEC-016.
+AT INC Sequence proposed implementation
+The following increments organize the work into verifiable results. They do not constitute a duration estimate or attest completion; each increment maintains the open decisions of the recalled RTs.
+1 verifiable foundation
+Build, schema/RLS, demo identity, two organizations and catalog; first isolation tests.
+Elements RT-ARC-001, RT-SEC-002, RT-SEC-003, RT-DAT-001, RT-DEM-001
+2 Individual agenda in the two profiles
+Resources, booking/displacement, domicile and transfers; distinct disbursement and collection.
+Elements RT-SCH-001, RT-SCH-002, RT-SCH-004, RT-SCH-006, RT-PAY-001, RT-PAY-002
+3 Monthly Postural
+Recurrences, subscriptions, registrations, seats and attendance, with 20 correct seats and shared resources.
+Elements RT-GRP-001, RT-GRP-002, RT-GRP-003, RT-GRP-004
+4 Recovery and simulator
+Unique law, initial FIFO/return S7, proposals, acceptance, rejection with new search and no response with decay; S5, maximum deadline and competing tests. Relevant open details remain visible.
+Elements RT-REC-001, RT-REC-003, RT-REC-004, RT-REC-005, RT-REC-006, RT-REC-007, RT-MSG-001, RT-MSG-004
+5 Extras, Configuration and Administration
+Atomic cancellation, planning, versioned rules, history, report and completion of the decided operational points.
+Elements RT-ANN-001, RT-ANN-002, RT-ANN-003, RT-CFG-001, RT-CFG-002, RT-CFG-003, RT-CFG-004, RT-REP-001
+6 Channel test and pilot installation
+Authorized account, webhook, restore, monitoring, accountability and successful measures; no automatic posting.
+Elements RT-MSG-002, RT-MSG-003, RT-OPS-002, RT-OPS-004, RT-OPS-005, RT-DEM-002
+AT FONTI Technical sources
+The following sources support features and constraints of technologies. Architectural decisions combining those features are proposed by RiabilApp. Consultation of November 22, 2026; supplier conditions and versions will be rechecked upon release.
+AT-S01 Eclipse Adoptium — Temurin support and roadmap
+Java 25 is an LTS line; the Temurin roadmap consulted provides availability until at least September 2031. Exact patches and distribution will be set to the project creation.
+AT-S02 Spring Boot 4.2.0 available now
+Announcement GA of November 19, 2026. The release is very recent at the date of analysis: documented compatibility does not equal to verification already carried out on the project.
+AT-S03 Spring Boot — system requirements
+The Boot 4.2.0 documentation consulted admits Java 17 to 27 and describes the requirements of the build tool; Java 25 falls within the range.
+AT-S04 Spring Boot — supported versions
+The policy distinguishes major and minor support and third-party dependencies; maintaining a major does not guarantee support of any minor or library.
+AT-S05 PostgreSQL — versioning policy
+PostgreSQL 18 is supported until November 14, 2030; minor correct problems of the same major. Choice 18, while existing 19, is a project proposal.
+AT-S06 React — versions
+The current documentation belongs to the React 19 family. React is not given an LTS warranty that the page does not declare.
+AT-S07 React — build a React app from scratch
+The official guide describes Lives with React TypeScript templates and the additional application tasks of an SPA. The choice without SSR is motivated by the operating context of RiabilApp.
+AT-S08 TypeScript — announcing TypeScript 7.0
+Official announcement of TypeScript 7.0 on July 8, 2026. The exact patch and tool compatibility will be fixed in the lockfile.
+AT-S09 Vite — getting started
+Current guide to Vite and template react-ts, with static asset build. The build environment and plugins will be verified together and fixed.
+AT-S10 Node.js — previous releases and lifecycle
+Node 26 is LTS on the date viewed; LTS releases are the reference for the stable toolchain. Node serves the build of the UI, not as the second backend.
+AT-S11 Flyway — versioned migrations
+Versioned migrations applied in order, schema history and checksum; after application in shared environment a later migration is added instead of rewriting the previous one.
+AT-S12 OpenAPI Specification 3.1.2
+Primary specification of the HTTP contract: operations, parameters, requests, responses and schematics. The project proposes 3.1.2 as an explicit format, without declaring it the latest version available.
+AT-S13 Testcontainers for Java — PostgreSQL module
+Module to perform PostgreSQL in tests. The image of the major itself is a design choice to verify the SQL constraints actually used.
+AT-S14 Spring Module — verifying application module structure
+ApplicationModules.verify controls modular structure, cycles, and module access; used as a code verification, without imposing a broker.
+AT-S15 PostgreSQL 18 — row security policies
+RLS applies default deny without policy; owner, superuser and BYPASSRLS have documented exceptions. FORCE and limited runtime role are part of the isolation proposal.
+AT-S16 PostgreSQL 18 — range types
+Time ranges, overlap and exclusion constrains allow for conflict expression; btree_gist combines resource equality and range.
+AT-S17 PostgreSQL 18 — explicit locking
+Line lock and consistent take-over order to avoid deadlock. Serialization by organization/FIFO is an application proposal, not an automatic property of PostgreSQL.
+AT-S18 PostgreSQL 18 — continuous archiving and PITR
+Base backup and storage WAL allow for timely recovery; the project must include and separately verify the configurations and other items needed for restoration.
+AT-S19 JSON Schema — object reference
+Validation of properties, mandatory fields and additional properties; semantic domain validation remains the responsibility of the RiabilApp code.
+AT-S20 JSON Schema — annotations
+default is an annotation and does not automatically enter a missing value in the document during validation.
+AT-S21 GitHub Actions — Java with Maven
+Official workflow to compile, test, and store Java/Maven artifacts. The specific gates described in AT are project choices.
+AT-S22 Docker Compose — production
+Compose can be adapted to single host operation with appropriate configurations; it does not imply automatic high availability.
+AT-S23 PostgreSQL 18 — CREATE INDEX
+Index expressions and predicates must use unchanging functions; the current time is not a valid basis for defining a partial index of active reserves.
+AT-S24 IETF RFC 9457 — Problem Details for HTTP APIs
+Standard application/problem+json format for client-interpretable HTTP errors; domain codes remain extensions defined in the contract.
+AT-S25 GitHub Actions — secure use reference
+Minimum privilege, secret management, and verifiable action references; the current guide describes complete workflow and SHA dependency lockfiles where applicable.
+AT-S27 Spring Boot — SQL databases
+Support for datasource, JDBC, JdbcClient and ORM alternatives; the project chooses explicit SQL to make constraints and locks readable.
+AT-S28 Spring Modulith 2.2 GA released
+Announcement of November 19, 2026: Module 2.2 built with Boot 4.2 and Framework 7.1. Project compatibility must still be tested in the CI.
+IR-S01 Meta WhatsApp Business Messaging Policy
+Policy updated September 23, 2026: recipient permission and compliance with revocations; approved templates for starting conversations and out of the 24-hour care window; path to human assistance. The channel permission alone does not solve the basics of healthcare treatment.
+IR-S02 Meta WhatsApp webhooks overview
+Input messages and statuses are notified via webhook; failed deliveries retempted for up to seven days and possible duplications. Documentation describes BSUID and possible absence of phone fields. Idempotency and application mapping are proposed derived from these behaviors.
+IR-S03 Meta Status messages webhook reference
+Distinction between sending, delivering, reading and failing; read can be notified without a separate deliverred. Messages and events retain identifiers and timestamps useful for correlation.
+IR-S04 Meta Create at webhook endpoint
+Endpoint on public server, valid TLS/SSL and self-signed certificates not supported. GET verified with verify token; POST validated with HMAC-SHA256 on payload and app secreted via X-Hub-Signature-256. Repeatable deliveries and need for deduplication.
+IR-S05 Meta Pricing on the WhatsApp Business Platform
+Technical page updated to the changes of October 1, 2026: pricing of messages delivered according to category and market, with specific conditions and bands. It does not support a general assumption of gratuity; no numerical price is shown in the project.
+IR-S06 Regulation UE 2016 679 GDPR
+Articles 5, 9, 25, 32 and 35: purposes/minimizzazione/conservazione, data relating to health, protection from the design, measures appropriate to risk and restoration, DPIA in the cases provided for. Passages verified through EUR-Lex indexation and reflected in the text published by the Guarantor; the normative source remains the Official Gazette UE.
+IR-S07 Privacy Guarantor Clarifications on health data of March 7, 2019
+The treatments necessary for the care under responsibility of professionals subject to secrecy follow the framework described in Article 9; other purposes require distinct qualification. Storage determined by relevant rules or purposes and criteria of the holder, without a single period for all data.
+IR-S08 OWASP Session Management Cheat Sheet
+Session protection with Secure and HttpOnly cookies, explicit SameSite and controlled scope; SameSite does not replace the CSRF token. Security recommendations to be adapted to the actual flow.
+IR-S09 Spring Security Cross Site Request Forgery CSRF
+Spring Security protects by default the unsafe HTTP methods via CSRF and documents integration and selective configuration. The specification proposes to maintain this protection for API browsers with cookies.
+IR-S10 Spring Security OAuth2 Login Core Configuration
+Configuration OAuth2 Login with Authorization Code, provider OIDC and authenticated session; client credentials and return URI belong to the integration configuration. The choice of provider for RiabilApp remains open.

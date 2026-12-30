@@ -49,7 +49,7 @@ class GroupCancellations {
                     LEFT JOIN recovery_right personal ON (personal.org_id,personal.origin_id)=(p.org_id,p.id) AND personal.state<>'WITHDRAWN'
                     WHERE p.org_id=current_org() AND p.session_id=? AND p.status<>'RELEASED'
                     """).params(additional,sessionId).update();
-            // Un posto riservato o prenotato per un ospite richiede una decisione del centro (DEC-014).
+            // The center must decide how to handle a seat held or booked for a guest (DEC-014).
             jdbc.sql("""
                     UPDATE recovery_right r SET state='TO_RECONCILE' FROM cancellation_participant p
                     WHERE p.org_id=current_org() AND p.additional_id=? AND p.category='RECOVERY_GUEST'

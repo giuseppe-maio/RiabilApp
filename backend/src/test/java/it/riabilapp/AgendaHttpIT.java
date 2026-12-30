@@ -33,7 +33,7 @@ class AgendaHttpIT extends DemoHttpSupport {
 
     @Test
     void workingWeekFollowsLocalMondayAcrossYearAndUsesTheDailySchedule() throws Exception {
-        String week = "/agenda?period=week&date=2031-01-05"; // domenica
+        String week = "/agenda?period=week&date=2031-01-05"; // Sunday
         var monday = center.booking("2030-12-30T09:00",0,0,0,0);
         var id = center.book(monday).expect(201).get("id").asString();
         center.book(center.booking("2031-01-03T15:00",1,1,1,1)).expect(201);
@@ -247,7 +247,7 @@ class AgendaHttpIT extends DemoHttpSupport {
                 () -> center.command("/payments",UUID.randomUUID(),2,payment(id)));
         assertEquals(List.of(200,412),competing.stream().map(Result::code).sorted().toList());
 
-        // La query omette il filtro organizzativo per verificare le policy del ruolo runtime.
+        // Omit the organization filter to exercise the runtime role's policies.
         try (var connection = java.sql.DriverManager.getConnection(db.getJdbcUrl(), "riabil_runtime", "runtime-demo");
              var scope = connection.prepareStatement("SELECT set_config('riabil.org_id', ?, true)");
              var counts = connection.prepareStatement("""

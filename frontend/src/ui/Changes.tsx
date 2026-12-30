@@ -268,7 +268,7 @@ export function EditForm({ children, onSubmit, review, className = "booking-form
       onSubmit={save}
       onKeyDown={(e) => {
         if (e.key !== "Escape" || e.defaultPrevented || e.nativeEvent.isComposing || sending) return;
-        // I menu nativi usano Esc per chiudere l’elenco o il calendario.
+        // Native controls use Esc to close their list or calendar.
         if (
           e.target instanceof Element &&
           e.target.matches("select, input:is([type=date],[type=time],[type=month],[type=datetime-local])")

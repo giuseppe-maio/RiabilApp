@@ -13,7 +13,7 @@ interface TravelTimePort {
 class DemoTravelTime implements TravelTimePort {
     @Override
     public Duration between(String from, String to) {
-        // Fixture DEC-003: due indirizzi sintetici, nessun margine aggiuntivo.
+        // DEC-003 uses two synthetic addresses with no extra buffer.
         return from.equals(to) ? Duration.ZERO : Duration.ofMinutes(30);
     }
 }

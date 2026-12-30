@@ -1,15 +1,15 @@
 openapi: 3.1.2
 info:
-  title: RiabilApp · Demo locale
+  title: "RiabilApp · Local demo"
   version: 0.11.0
 paths:
   /api/v1/session:
     get:
       operationId: getSession
-      summary: Identità corrente e token CSRF per i form della stessa origine
+      summary: "Current identity and CSRF token for same-origin forms"
       responses:
         '200':
-          description: Sessione anonima o autenticata
+          description: "Anonymous or authenticated session"
           content:
             application/json:
               schema:
@@ -21,11 +21,11 @@ paths:
   /api/v1/catalog:
     get:
       operationId: getCatalog
-      summary: Organizzazione e prestazioni visibili all'identità corrente
+      summary: "Organization and services visible to the current user"
       security: [{ sessionCookie: [] }]
       responses:
         '200':
-          description: Catalogo dell'organizzazione autorizzata
+          description: "Catalog for the authorized organization"
           content:
             application/json:
               schema:
@@ -52,32 +52,32 @@ paths:
                         name: { type: string }
                         mode: { enum: [INDIVIDUAL, GROUP] }
                         locationKind: { enum: [HOME, CENTER] }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Accesso negato }
+        '401': { description: "Authentication required" }
+        '403': { description: "Access denied" }
   /api/v1/agenda:
     get:
       operationId: getAgenda
-      summary: Agenda del giorno o della settimana lavorativa e opzioni di prenotazione dell’organizzazione
+      summary: "Daily or working-week calendar and booking options for the organization"
       security: [{ sessionCookie: [] }]
       parameters:
-        - { in: query, name: date, description: Giorno locale. Il valore predefinito è oggi nel fuso dell’organizzazione., schema: { type: string, format: date } }
+        - { in: query, name: date, description: "Local date. Defaults to today in the organization's time zone.", schema: { type: string, format: date } }
         - { in: query, name: therapistId, schema: { type: string, format: uuid } }
-        - { in: query, name: roomId, description: Stanza per visite e sedute di gruppo. Combinabile con therapistId., schema: { type: string, format: uuid } }
-        - { in: query, name: period, description: Con week la data restituita è il lunedì e il periodo include il venerdì nel fuso dell’organizzazione., schema: { type: string, enum: [day, week], default: day } }
-        - { in: query, name: preferPopulatedWeek, description: Per la settimana iniziale senza data e senza filtri propone la settimana con impegni più vicina a quella corrente (alla prossima nel weekend)., schema: { type: boolean, default: false } }
+        - { in: query, name: roomId, description: "Room for visits and group sessions. Can be combined with therapistId.", schema: { type: string, format: uuid } }
+        - { in: query, name: period, description: "For week the date is Monday and the period runs through Friday in the organization's time zone.", schema: { type: string, enum: [day, week], default: day } }
+        - { in: query, name: preferPopulatedWeek, description: "Without a date or filters the initial view selects the populated week closest to this week (next week on weekends).", schema: { type: boolean, default: false } }
       responses:
         '200':
-          description: Appuntamenti ordinati per inizio, inclusi gli annullati
+          description: "Appointments ordered by start time, including cancellations"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Day' }
-        '400': { description: Filtro non valido }
-        '401': { description: Sessione richiesta }
-        '403': { description: Accesso negato }
+        '400': { description: "Invalid filter" }
+        '401': { description: "Session required" }
+        '403': { description: "Access denied" }
   /api/v1/appointments:
     post:
       operationId: bookAppointment
-      summary: Prenota tutte le risorse e il paziente in una transazione
+      summary: "Book all resources and the patient in one transaction"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -89,15 +89,15 @@ paths:
             schema: { $ref: '#/components/schemas/Booking' }
       responses:
         '201': { $ref: '#/components/responses/Recorded' }
-        '400': { description: Dati o intestazioni non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso o CSRF non valido }
-        '404': { description: Elemento non disponibile nell’organizzazione }
+        '400': { description: "Invalid data or headers" }
+        '401': { description: "Session required" }
+        '403': { description: "Invalid permission or CSRF token" }
+        '404': { description: "Item unavailable in this organization" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/appointments/{id}/reschedule:
     post:
       operationId: rescheduleAppointment
-      summary: Sposta la prenotazione conservando paziente e prestazione
+      summary: "Reschedule a booking without changing the patient or service"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -111,17 +111,17 @@ paths:
             schema: { $ref: '#/components/schemas/Reschedule' }
       responses:
         '200': { $ref: '#/components/responses/Recorded' }
-        '400': { description: Dati o intestazioni non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso o CSRF non valido }
-        '404': { description: Elemento non disponibile nell’organizzazione }
+        '400': { description: "Invalid data or headers" }
+        '401': { description: "Session required" }
+        '403': { description: "Invalid permission or CSRF token" }
+        '404': { description: "Item unavailable in this organization" }
         '409': { $ref: '#/components/responses/Conflict' }
-        '412': { description: Versione superata }
-        '428': { description: If-Match obbligatorio }
+        '412': { description: "Stale version" }
+        '428': { description: "If-Match required" }
   /api/v1/appointments/{id}/cancel:
     post:
       operationId: cancelAppointment
-      summary: Annulla e libera gli impegni della prenotazione
+      summary: "Cancel the booking and release its commitments"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -135,17 +135,17 @@ paths:
             schema: { $ref: '#/components/schemas/Cancellation' }
       responses:
         '200': { $ref: '#/components/responses/Recorded' }
-        '400': { description: Dati o intestazioni non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso o CSRF non valido }
-        '404': { description: Elemento non disponibile nell’organizzazione }
+        '400': { description: "Invalid data or headers" }
+        '401': { description: "Session required" }
+        '403': { description: "Invalid permission or CSRF token" }
+        '404': { description: "Item unavailable in this organization" }
         '409': { $ref: '#/components/responses/Conflict' }
-        '412': { description: Versione superata }
-        '428': { description: If-Match obbligatorio }
+        '412': { description: "Stale version" }
+        '428': { description: "If-Match required" }
   /api/v1/appointments/{id}/performance:
     post:
       operationId: recordPerformance
-      summary: Registra visita svolta e corrispettivo in euro in una transazione
+      summary: "Record the completed visit and its charge in euros in one transaction"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -159,17 +159,17 @@ paths:
             schema: { $ref: '#/components/schemas/Performance' }
       responses:
         '200': { $ref: '#/components/responses/Recorded' }
-        '400': { description: Dati o intestazioni non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso o CSRF non valido }
-        '404': { description: Elemento non disponibile nell’organizzazione }
+        '400': { description: "Invalid data or headers" }
+        '401': { description: "Session required" }
+        '403': { description: "Invalid permission or CSRF token" }
+        '404': { description: "Item unavailable in this organization" }
         '409': { $ref: '#/components/responses/Conflict' }
-        '412': { description: Versione superata }
-        '428': { description: If-Match obbligatorio }
+        '412': { description: "Stale version" }
+        '428': { description: "If-Match required" }
   /api/v1/payments:
     post:
       operationId: recordPayment
-      summary: Registra un incasso e lo imputa al corrispettivo indicato
+      summary: "Record a payment and allocate it to the specified charge"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -182,44 +182,44 @@ paths:
             schema: { $ref: '#/components/schemas/Payment' }
       responses:
         '200': { $ref: '#/components/responses/Recorded' }
-        '400': { description: Dati o intestazioni non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso o CSRF non valido }
-        '404': { description: Elemento non disponibile nell’organizzazione }
+        '400': { description: "Invalid data or headers" }
+        '401': { description: "Session required" }
+        '403': { description: "Invalid permission or CSRF token" }
+        '404': { description: "Item unavailable in this organization" }
         '409': { $ref: '#/components/responses/Conflict' }
-        '412': { description: Versione superata }
-        '428': { description: If-Match obbligatorio }
+        '412': { description: "Stale version" }
+        '428': { description: "If-Match required" }
   /api/v1/groups:
     get:
       operationId: groupCalendar
-      summary: Calendario mensile, abbonamenti e registro del centro
+      summary: "Monthly calendar, subscriptions and attendance register for the center"
       security:
       - sessionCookie: []
       parameters:
       - in: query
         name: month
-        description: Mese locale, inizialmente il successivo.
+        description: "Local month. Defaults to next month."
         schema:
           type: string
           pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
           example: 2026-11
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/GroupMonth'
         '400':
-          description: Dati non validi
+          description: "Invalid data"
         '401':
-          description: Sessione richiesta
+          description: "Session required"
         '403':
-          description: Permesso del centro richiesto
+          description: "Center permission required"
   /api/v1/group-schedules:
     post:
       operationId: createGroupSchedule
-      summary: Crea un programma settimanale immutabile
+      summary: "Create an immutable weekly schedule"
       security:
       - sessionCookie: []
       parameters:
@@ -233,25 +233,25 @@ paths:
               $ref: '#/components/schemas/CreateGroup'
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/GroupResult'
         '400':
-          description: Dati non validi
+          description: "Invalid data"
         '401':
-          description: Sessione richiesta
+          description: "Session required"
         '403':
-          description: Permesso del centro richiesto
+          description: "Center permission required"
         '404':
-          description: Elemento non disponibile
+          description: "Item unavailable"
         '409':
-          description: Conflitto di risorsa, paziente, posto, esito o chiave
+          description: "Resource, patient, seat, outcome or key conflict"
   /api/v1/group-schedules/{id}/materializations:
     post:
       operationId: generateGroupSessions
-      summary: Genera tutte le sedute del mese in una transazione
+      summary: "Generate all sessions for the month in one transaction"
       security:
       - sessionCookie: []
       parameters:
@@ -270,25 +270,25 @@ paths:
               $ref: '#/components/schemas/GenerateGroupMonth'
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/GroupResult'
         '400':
-          description: Dati non validi
+          description: "Invalid data"
         '401':
-          description: Sessione richiesta
+          description: "Session required"
         '403':
-          description: Permesso del centro richiesto
+          description: "Center permission required"
         '404':
-          description: Elemento non disponibile
+          description: "Item unavailable"
         '409':
-          description: Conflitto di risorsa, paziente, posto, esito o chiave
+          description: "Resource, patient, seat, outcome or key conflict"
   /api/v1/subscriptions:
     post:
       operationId: subscribeGroup
-      summary: Sottoscrivi il programma per il mese solare successivo alla registrazione
+      summary: "Subscribe to the schedule for the calendar month following registration"
       security:
       - sessionCookie: []
       parameters:
@@ -302,25 +302,25 @@ paths:
               $ref: '#/components/schemas/SubscribeGroup'
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/GroupResult'
         '400':
-          description: Dati non validi
+          description: "Invalid data"
         '401':
-          description: Sessione richiesta
+          description: "Session required"
         '403':
-          description: Permesso del centro richiesto
+          description: "Center permission required"
         '404':
-          description: Elemento non disponibile
+          description: "Item unavailable"
         '409':
-          description: Conflitto di risorsa, paziente, posto, esito o chiave
+          description: "Resource, patient, seat, outcome or key conflict"
   /api/v1/enrollments:
     post:
       operationId: enrollGroup
-      summary: Assegna un posto in ogni seduta prevista dall’abbonamento
+      summary: "Assign a seat in every session covered by the subscription"
       security:
       - sessionCookie: []
       parameters:
@@ -334,26 +334,26 @@ paths:
               $ref: '#/components/schemas/EnrollGroup'
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/GroupResult'
         '400':
-          description: Dati non validi
+          description: "Invalid data"
         '401':
-          description: Sessione richiesta
+          description: "Session required"
         '403':
-          description: Permesso del centro richiesto
+          description: "Center permission required"
         '404':
-          description: Elemento non disponibile
+          description: "Item unavailable"
         '409':
-          description: Conflitto di risorsa, paziente, posto, esito o chiave
+          description: "Resource, patient, seat, outcome or key conflict"
   /api/v1/group-sessions/{id}/cancel:
     post:
       operationId: cancelGroupSession
-      summary: Annulla la seduta del centro e crea una seduta aggiuntiva da pianificare
-      description: Il risultato identifica la stessa aggiuntiva anche per annullamenti concorrenti o ripetuti. La situazione dei partecipanti viene conservata prima del rilascio di posti e risorse.
+      summary: "Cancel a session on behalf of the center and create an additional session to schedule"
+      description: "Repeated and concurrent cancellations return the same additional session. The participant list is preserved before seats and resources are released."
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -369,19 +369,19 @@ paths:
                 reason: { type: [string, 'null'], maxLength: 300 }
       responses:
         '200':
-          description: Identità della seduta aggiuntiva e numero di aggiuntive appena create
+          description: "Additional session ID and number of additional sessions just created"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso di gestione del calendario del centro richiesto }
-        '404': { description: Seduta non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Session required" }
+        '403': { description: "Center calendar management permission required" }
+        '404': { description: "Session unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/participations/{id}/attendance:
     post:
       operationId: recordGroupAttendance
-      summary: Registra la presenza o assenza ordinaria a seduta terminata
+      summary: "Record regular attendance or absence after the session ends"
       security:
       - sessionCookie: []
       parameters:
@@ -400,38 +400,38 @@ paths:
               $ref: '#/components/schemas/MarkAttendance'
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/GroupResult'
         '400':
-          description: Dati non validi
+          description: "Invalid data"
         '401':
-          description: Sessione richiesta
+          description: "Session required"
         '403':
-          description: Permesso del centro richiesto
+          description: "Center permission required"
         '404':
-          description: Elemento non disponibile
+          description: "Item unavailable"
         '409':
-          description: Conflitto di risorsa, paziente, posto, esito o chiave
+          description: "Resource, patient, seat, outcome or key conflict"
   /api/v1/recoveries:
     get:
       operationId: readRecoveryBoard
-      summary: Coda FIFO e proposte del centro nel simulatore
+      summary: "Center FIFO queue and offers in the simulator"
       security: [{ sessionCookie: [] }]
       responses:
         '200':
-          description: Diritti ordinati per priorità e proposte con lo stato del posto
+          description: "Entitlements in priority order and offers with seat status"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RecoveryBoard' }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso del centro richiesto }
+        '401': { description: "Session required" }
+        '403': { description: "Center permission required" }
   /api/v1/participations/{id}/personal-absence:
     post:
       operationId: reportPersonalAbsence
-      summary: Registra la comunicazione e libera il posto ordinario
+      summary: "Record the absence notification and release the regular seat"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -444,15 +444,15 @@ paths:
             schema: { $ref: '#/components/schemas/PersonalAbsence' }
       responses:
         '200': { $ref: '#/components/responses/RecoveryResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso del centro richiesto }
-        '404': { description: Elemento o token non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Session required" }
+        '403': { description: "Center permission required" }
+        '404': { description: "Item or token unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/recovery-match-runs:
     post:
       operationId: matchRecoverySeat
-      summary: Riserva il posto al primo diritto FIFO compatibile
+      summary: "Hold the seat for the first eligible entitlement in FIFO order"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -464,15 +464,15 @@ paths:
             schema: { $ref: '#/components/schemas/RecoveryMatch' }
       responses:
         '200': { $ref: '#/components/responses/RecoveryResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso del centro richiesto }
-        '404': { description: Elemento o token non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Session required" }
+        '403': { description: "Center permission required" }
+        '404': { description: "Item or token unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/recovery-rights/{id}/availability:
     post:
       operationId: updateRecoveryAvailability
-      summary: Sostituisce le indicazioni di disponibilità del diritto
+      summary: "Replace the availability preferences for an entitlement"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -485,15 +485,15 @@ paths:
             schema: { $ref: '#/components/schemas/RecoveryAvailability' }
       responses:
         '200': { $ref: '#/components/responses/RecoveryResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso del centro richiesto }
-        '404': { description: Elemento o token non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Session required" }
+        '403': { description: "Center permission required" }
+        '404': { description: "Item or token unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/recovery-offers/{id}/delivery:
     post:
       operationId: simulateOfferDelivery
-      summary: Registra o riconcilia la consegna simulata
+      summary: "Record or reconcile simulated delivery"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -506,15 +506,15 @@ paths:
             schema: { $ref: '#/components/schemas/SimulatedDelivery' }
       responses:
         '200': { $ref: '#/components/responses/RecoveryResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso del centro richiesto }
-        '404': { description: Elemento o token non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Session required" }
+        '403': { description: "Center permission required" }
+        '404': { description: "Item or token unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/recovery-offers/{id}/response:
     post:
       operationId: simulateOfferReply
-      summary: Acquisisce e correla la prima risposta con l’istante del server
+      summary: "Capture and correlate the first response using the server timestamp"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -527,15 +527,15 @@ paths:
             schema: { $ref: '#/components/schemas/SimulatedReply' }
       responses:
         '200': { $ref: '#/components/responses/RecoveryResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso del centro richiesto }
-        '404': { description: Elemento o token non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Session required" }
+        '403': { description: "Center permission required" }
+        '404': { description: "Item or token unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/recovery-offers/{id}/attendance:
     post:
       operationId: recordRecoveryAttendance
-      summary: Registra l’esito del tentativo prenotato dopo la seduta
+      summary: "Record the outcome of the booked make-up attempt after the session"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -548,15 +548,15 @@ paths:
             schema: { $ref: '#/components/schemas/MarkAttendance' }
       responses:
         '200': { $ref: '#/components/responses/RecoveryResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso del centro richiesto }
-        '404': { description: Elemento o token non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Session required" }
+        '403': { description: "Center permission required" }
+        '404': { description: "Item or token unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/recovery-simulator/advance:
     post:
       operationId: advanceRecoveryClock
-      summary: Avanza il tempo dei recuperi del centro ed elabora le scadenze
+      summary: "Advance the center's make-up session clock and process deadlines"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -568,55 +568,55 @@ paths:
             schema: { $ref: '#/components/schemas/RecoveryClock' }
       responses:
         '200': { $ref: '#/components/responses/RecoveryResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso del centro richiesto }
+        '400': { description: "Invalid data" }
+        '401': { description: "Session required" }
+        '403': { description: "Center permission required" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/recovery-simulator/process:
     post:
       operationId: processRecoveryEvents
-      summary: Elabora risposte ricevute e scadenze raggiunte
+      summary: "Process received responses and elapsed deadlines"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
         - { $ref: '#/components/parameters/Csrf' }
       responses:
         '200': { $ref: '#/components/responses/RecoveryResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso del centro richiesto }
+        '400': { description: "Invalid data" }
+        '401': { description: "Session required" }
+        '403': { description: "Center permission required" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/recovery-simulator/realtime:
     post:
       operationId: resumeRecoveryClock
-      summary: Ripristina il tempo reale dopo la conclusione dei diritti aperti
+      summary: "Restore real time after all open entitlements have closed"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
         - { $ref: '#/components/parameters/Csrf' }
       responses:
         '200': { $ref: '#/components/responses/RecoveryResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso del centro richiesto }
+        '400': { description: "Invalid data" }
+        '401': { description: "Session required" }
+        '403': { description: "Center permission required" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/daily:
     get:
       operationId: readDailyDirectory
-      summary: Anagrafiche, risorse e impegni futuri da verificare
+      summary: "Patient records, resources and future commitments for review"
       security: [{ sessionCookie: [] }]
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/DailyDirectory' }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso richiesto }
+        '401': { description: "Session required" }
+        '403': { description: "Permission required" }
   /api/v1/daily/patients/{id}:
     post:
       operationId: saveDailyPatient
-      summary: Crea o aggiorna il paziente. Versione zero per la creazione
+      summary: "Create or update a patient. Use version zero to create a patient"
       security: [{ sessionCookie: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
@@ -629,19 +629,19 @@ paths:
             schema: { $ref: '#/components/schemas/DailyPatientEdit' }
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso richiesto }
-        '400': { description: Dati non validi }
-        '404': { description: Elemento non disponibile }
+        '401': { description: "Session required" }
+        '403': { description: "Permission required" }
+        '400': { description: "Invalid data" }
+        '404': { description: "Item unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/daily/resources/{id}:
     post:
       operationId: saveDailyResource
-      summary: Aggiorna una risorsa o censisce una stanza o un macchinario del centro
+      summary: "Update a resource or register a room or machine at the center"
       security: [{ sessionCookie: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
@@ -654,19 +654,19 @@ paths:
             schema: { $ref: '#/components/schemas/DailyResourceEdit' }
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso richiesto }
-        '400': { description: Dati non validi }
-        '404': { description: Elemento non disponibile }
+        '401': { description: "Session required" }
+        '403': { description: "Permission required" }
+        '400': { description: "Invalid data" }
+        '404': { description: "Item unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/daily/resources/{id}/blocks:
     post:
       operationId: blockDailyResource
-      summary: Registra un intervallo di indisponibilità nel fuso dell’organizzazione
+      summary: "Record an unavailable period in the organization's time zone"
       security: [{ sessionCookie: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
@@ -679,19 +679,19 @@ paths:
             schema: { $ref: '#/components/schemas/BlockEdit' }
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso richiesto }
-        '400': { description: Dati non validi }
-        '404': { description: Elemento non disponibile }
+        '401': { description: "Session required" }
+        '403': { description: "Permission required" }
+        '400': { description: "Invalid data" }
+        '404': { description: "Item unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/daily/blocks/{id}/revoke:
     post:
       operationId: revokeDailyBlock
-      summary: Revoca l’intervallo conservandone lo storico
+      summary: "Revoke the period and retain its history"
       security: [{ sessionCookie: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
@@ -699,50 +699,50 @@ paths:
         - { $ref: '#/components/parameters/Csrf' }
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso richiesto }
-        '400': { description: Dati non validi }
-        '404': { description: Elemento non disponibile }
+        '401': { description: "Session required" }
+        '403': { description: "Permission required" }
+        '400': { description: "Invalid data" }
+        '404': { description: "Item unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/attendance-corrections:
     get:
       operationId: readAttendanceCases
-      summary: Storico delle rettifiche e pratiche del centro
+      summary: "Correction history and review cases for the center"
       security: [{ sessionCookie: [] }]
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/AttendanceCase' } }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso richiesto }
+        '401': { description: "Session required" }
+        '403': { description: "Permission required" }
   /api/v1/participations/{id}/correction:
     get:
       operationId: previewAttendanceChange
-      summary: Calcola effetti, prenotazioni interessate e impronta dell’anteprima
+      summary: "Calculate effects, affected bookings and the preview fingerprint"
       security: [{ sessionCookie: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
         - { in: query, name: status, required: true, schema: { enum: [PRESENT, ABSENT, EXPECTED] } }
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CorrectionPreview' }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso richiesto }
-        '400': { description: Dati non validi }
-        '404': { description: Elemento non disponibile }
+        '401': { description: "Session required" }
+        '403': { description: "Permission required" }
+        '400': { description: "Invalid data" }
+        '404': { description: "Item unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
     post:
       operationId: correctAttendance
-      summary: Convalida l’anteprima corrente e applica la rettifica o apre la pratica
+      summary: "Validate the current preview and apply the correction or open a review case"
       security: [{ sessionCookie: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
@@ -755,19 +755,19 @@ paths:
             schema: { $ref: '#/components/schemas/AttendanceChange' }
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso richiesto }
-        '400': { description: Dati non validi }
-        '404': { description: Elemento non disponibile }
+        '401': { description: "Session required" }
+        '403': { description: "Permission required" }
+        '400': { description: "Invalid data" }
+        '404': { description: "Item unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/attendance-corrections/{id}/keep:
     post:
       operationId: keepAttendance
-      summary: Chiude la pratica confermando motivatamente l’esito originario
+      summary: "Close the case by confirming the original outcome and recording a reason"
       security: [{ sessionCookie: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { $ref: '#/components/schemas/Id' } }
@@ -780,23 +780,23 @@ paths:
             schema: { $ref: '#/components/schemas/KeepAttendance' }
       responses:
         '200':
-          description: Operazione completata
+          description: "Operation completed"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso richiesto }
-        '400': { description: Dati non validi }
-        '404': { description: Elemento non disponibile }
+        '401': { description: "Session required" }
+        '403': { description: "Permission required" }
+        '400': { description: "Invalid data" }
+        '404': { description: "Item unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/reports/patients:
     get:
       operationId: reportPatients
-      summary: Nominativi dell’organizzazione per la compilazione dei facsimili
+      summary: "Patient names in the organization for filling in sample forms"
       security: [{ sessionCookie: [] }]
       responses:
         '200':
-          description: Elenco ordinato per nome e ID
+          description: "List sorted by name and ID"
           content:
             application/json:
               schema:
@@ -807,18 +807,18 @@ paths:
                   properties:
                     id: { $ref: '#/components/schemas/Id' }
                     name: { type: string }
-        '401': { description: Sessione richiesta }
-        '403': { description: Accesso negato }
+        '401': { description: "Session required" }
+        '403': { description: "Access denied" }
   /api/v1/reports/patients/{id}:
     get:
       operationId: reportFormPatient
-      summary: Dati anagrafici del paziente scelto per privacy e consenso
+      summary: "Selected patient details for privacy and consent forms"
       security: [{ sessionCookie: [] }]
       parameters:
         - { name: id, in: path, required: true, schema: { $ref: '#/components/schemas/Id' } }
       responses:
         '200':
-          description: Anagrafica corrente nell’organizzazione autenticata
+          description: "Current patient record in the authenticated organization"
           content:
             application/json:
               schema:
@@ -829,14 +829,14 @@ paths:
                   name: { type: string }
                   phone: { type: [string, 'null'] }
                   homeLocation: { type: [string, 'null'] }
-        '401': { description: Sessione richiesta }
-        '403': { description: Permesso daily.manage richiesto }
-        '404': { description: Paziente non disponibile nell’organizzazione }
+        '401': { description: "Session required" }
+        '403': { description: "daily.manage permission required" }
+        '404': { description: "Patient unavailable in this organization" }
   /api/v1/admin/report:
     get:
       operationId: financialReport
-      summary: Posizioni economiche, incassi, rettifiche e totali autorizzati per periodo e paziente
-      description: Estremi inclusivi. Le posizioni sono selezionate per data di competenza o data incasso. Importi e residui sono aggiornati alle rettifiche correnti. Il CSV v1 e la stampa usano questo stesso risultato.
+      summary: "Authorized charges, payments, corrections and totals by period and patient"
+      description: "Both dates are inclusive. Entries are selected by accrual or payment date. Amounts and balances reflect current corrections. CSV v1 and printouts use this same result."
       security: [{ sessionCookie: [] }]
       parameters:
         - { name: from, in: query, required: true, schema: { type: string, format: date } }
@@ -844,18 +844,18 @@ paths:
         - { name: patientId, in: query, schema: { type: string, format: uuid } }
       responses:
         '200':
-          description: Riepilogo in EUR nella stessa transazione di lettura
+          description: "EUR summary calculated in the same read transaction"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/FinancialReport' }
-        '400': { description: Intervallo non valido }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permesso richiesto }
-        '404': { description: Paziente non disponibile }
+        '400': { description: "Invalid range" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Permission required" }
+        '404': { description: "Patient unavailable" }
   /api/v1/admin/obligations:
     post:
       operationId: priceSubscription
-      summary: Registra esplicitamente importo e condizioni dell’abbonamento nel centro
+      summary: "Explicitly record the subscription fee and terms at the center"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -867,19 +867,19 @@ paths:
             schema: { $ref: '#/components/schemas/FinancialObligation' }
       responses:
         '200':
-          description: Identificativo del movimento e numero di scritture logiche
+          description: "Transaction ID and logical write count"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permesso o CSRF mancanti }
-        '404': { description: Posizione o incasso non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Missing permission or CSRF token" }
+        '404': { description: "Charge or payment unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/admin/payments:
     post:
       operationId: collectForPosition
-      summary: Registra un incasso positivo entro il residuo della posizione
+      summary: "Record a positive payment up to the outstanding balance"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -891,19 +891,19 @@ paths:
             schema: { $ref: '#/components/schemas/FinancialCollection' }
       responses:
         '200':
-          description: Identificativo del movimento e numero di scritture logiche
+          description: "Transaction ID and logical write count"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permesso o CSRF mancanti }
-        '404': { description: Posizione o incasso non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Missing permission or CSRF token" }
+        '404': { description: "Charge or payment unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/admin/corrections:
     post:
       operationId: correctMovement
-      summary: Rettifica un importo con motivo e versione. Omettere paymentId per correggere il dovuto
+      summary: "Correct an amount with a reason and version. Omit paymentId to correct the amount due"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -915,51 +915,51 @@ paths:
             schema: { $ref: '#/components/schemas/FinancialAdjustment' }
       responses:
         '200':
-          description: Identificativo del movimento e numero di scritture logiche
+          description: "Transaction ID and logical write count"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permesso o CSRF mancanti }
-        '404': { description: Posizione o incasso non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Missing permission or CSRF token" }
+        '404': { description: "Charge or payment unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/communications:
     get:
       operationId: readCommunicationsDesk
-      summary: Leggi permessi, versioni, comunicazioni e decisioni del centro
+      summary: "Read the center's permissions, versions, communications and decisions"
       security: [{ sessionCookie: [] }]
       responses:
         '200':
-          description: Esito della richiesta nel centro autenticato
+          description: "Request outcome for the authenticated center"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CommunicationsBoard' }
-        '400': { description: Dati non validi }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permessi insufficienti }
-        '404': { description: Riferimento non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
   /api/v1/rules/match-preview:
     get:
       operationId: previewMatch
-      summary: Simula la coda corrente per una seduta senza modificare posti o diritti
+      summary: "Simulate the current queue for a session without changing seats or entitlements"
       security: [{ sessionCookie: [] }]
       parameters:
         - { in: query, name: sessionId, required: true, schema: { type: string, format: uuid } }
       responses:
         '200':
-          description: Esito della richiesta nel centro autenticato
+          description: "Request outcome for the authenticated center"
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/MatchCandidate' } }
-        '400': { description: Dati non validi }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permessi insufficienti }
-        '404': { description: Riferimento non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
   /api/v1/rules/drafts:
     post:
       operationId: createRuleDraft
-      summary: Salva i parametri dimostrativi della posturale
+      summary: "Save demo settings for postural exercise"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/Csrf' }
@@ -971,19 +971,19 @@ paths:
             schema: { $ref: '#/components/schemas/RuleDraft' }
       responses:
         '200':
-          description: Esito della richiesta nel centro autenticato
+          description: "Request outcome for the authenticated center"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permessi insufficienti }
-        '404': { description: Riferimento non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/rules/{id}/simulate:
     post:
       operationId: simulateRuleVersion
-      summary: Simula una versione sulla consegna e sul caso indicati
+      summary: "Simulate a policy version using the specified delivery and case"
       security: [{ sessionCookie: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
@@ -995,19 +995,19 @@ paths:
             schema: { $ref: '#/components/schemas/RuleScenario' }
       responses:
         '200':
-          description: Esito della richiesta nel centro autenticato
+          description: "Request outcome for the authenticated center"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RulePreview' }
-        '400': { description: Dati non validi }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permessi insufficienti }
-        '404': { description: Riferimento non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/rules/{id}/publish:
     post:
       operationId: publishRuleVersion
-      summary: Pubblica una bozza per la decorrenza indicata
+      summary: "Publish a draft for the specified effective date"
       security: [{ sessionCookie: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
@@ -1015,19 +1015,19 @@ paths:
         - { $ref: '#/components/parameters/IdempotencyKey' }
       responses:
         '200':
-          description: Esito della richiesta nel centro autenticato
+          description: "Request outcome for the authenticated center"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permessi insufficienti }
-        '404': { description: Riferimento non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/communications/permissions:
     post:
       operationId: setChannelPermission
-      summary: Registra autorizzazione o revoca per destinatario, paziente e canale
+      summary: "Record permission or revocation by recipient, patient and channel"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/Csrf' }
@@ -1039,19 +1039,19 @@ paths:
             schema: { $ref: '#/components/schemas/ContactPermission' }
       responses:
         '200':
-          description: Esito della richiesta nel centro autenticato
+          description: "Request outcome for the authenticated center"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permessi insufficienti }
-        '404': { description: Riferimento non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/communications/inbox:
     post:
       operationId: acquireSimulatedReply
-      summary: Acquisisci un evento simulato con deduplicazione e associazione per riferimento e mittente
+      summary: "Ingest a simulated event with deduplication and correlation by reference and sender"
       security: [{ sessionCookie: [] }]
       parameters:
         - { $ref: '#/components/parameters/Csrf' }
@@ -1063,19 +1063,19 @@ paths:
             schema: { $ref: '#/components/schemas/IncomingMessage' }
       responses:
         '200':
-          description: Esito della richiesta nel centro autenticato
+          description: "Request outcome for the authenticated center"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permessi insufficienti }
-        '404': { description: Riferimento non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/communications/inbox/{id}/review:
     post:
       operationId: reviewSimulatedReply
-      summary: Verifica la proposta o archivia una risposta incerta con motivazione
+      summary: "Review the offer or archive an ambiguous response with a reason"
       security: [{ sessionCookie: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
@@ -1088,19 +1088,19 @@ paths:
             schema: { $ref: '#/components/schemas/InboxReview' }
       responses:
         '200':
-          description: Esito della richiesta nel centro autenticato
+          description: "Request outcome for the authenticated center"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permessi insufficienti }
-        '404': { description: Riferimento non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/communications/{id}/phone-delivery:
     post:
       operationId: confirmPhoneDelivery
-      summary: Conferma comunicazione assistita su canale autorizzato
+      summary: "Confirm assisted contact through an authorized channel"
       security: [{ sessionCookie: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
@@ -1108,19 +1108,19 @@ paths:
         - { $ref: '#/components/parameters/IdempotencyKey' }
       responses:
         '200':
-          description: Esito della richiesta nel centro autenticato
+          description: "Request outcome for the authenticated center"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permessi insufficienti }
-        '404': { description: Riferimento non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/communications/{id}/phone-response:
     post:
       operationId: recordPhoneResponse
-      summary: Registra la risposta telefonica con gli stessi controlli della proposta
+      summary: "Record the phone response using the same offer checks"
       security: [{ sessionCookie: [] }]
       parameters:
         - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
@@ -1133,31 +1133,31 @@ paths:
             schema: { $ref: '#/components/schemas/PhoneReply' }
       responses:
         '200':
-          description: Esito della richiesta nel centro autenticato
+          description: "Request outcome for the authenticated center"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GroupResult' }
-        '400': { description: Dati non validi }
-        '401': { description: Autenticazione richiesta }
-        '403': { description: Permessi insufficienti }
-        '404': { description: Riferimento non disponibile }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
 components:
   parameters:
     AppointmentId: { in: path, name: id, required: true, schema: { type: string, format: uuid } }
-    IdempotencyKey: { in: header, name: Idempotency-Key, required: true, schema: { type: string, format: uuid }, description: Una chiave per comando e attore. Riutilizzarla al retry dello stesso payload. }
+    IdempotencyKey: { in: header, name: Idempotency-Key, required: true, schema: { type: string, format: uuid }, description: "Use one key per command and actor. Reuse it when retrying the same payload." }
     IfMatch: { in: header, name: If-Match, required: true, schema: { type: string }, example: '"1"' }
-    Csrf: { in: header, name: X-CSRF-TOKEN, required: true, schema: { type: string }, description: Token restituito dalla sessione autenticata. }
+    Csrf: { in: header, name: X-CSRF-TOKEN, required: true, schema: { type: string }, description: "Token returned by the authenticated session." }
   responses:
     RecoveryResult:
-      description: Comando del simulatore completato. Il matching restituisce affected uguale a zero se il posto non viene assegnato.
+      description: "Simulator command completed. Matching returns zero for affected if no seat was assigned."
       content:
         application/json:
           schema: { $ref: '#/components/schemas/GroupResult' }
     Recorded:
-      description: Esito del comando riprodotto al retry. Per una visita individuale id identifica appuntamento, erogazione e corrispettivo. L’incasso restituisce anche paymentId.
+      description: "Retries replay the command outcome. For individual visits id identifies the appointment, service and charge. Payment also returns paymentId."
       headers:
-        ETag: { schema: { type: string }, description: Versione tra virgolette }
+        ETag: { schema: { type: string }, description: "Quoted version" }
       content:
         application/json:
           schema:
@@ -1169,7 +1169,7 @@ components:
               status: { enum: [BOOKED, CANCELLED, PERFORMED] }
               paymentId: { $ref: '#/components/schemas/Id' }
     Conflict:
-      description: Conflitto di agenda, stato incompatibile, saldo già registrato o chiave riutilizzata con dati diversi
+      description: "Calendar conflict, incompatible state, balance already paid or key reused with different data"
       content:
         application/problem+json:
           schema:
@@ -1461,7 +1461,7 @@ components:
         therapistId: { $ref: '#/components/schemas/Id' }
         roomId: { $ref: '#/components/schemas/OptionalId' }
         machineId: { $ref: '#/components/schemas/OptionalId' }
-        start: { type: string, example: '2027-02-01T09:00', description: Data e ora locale al minuto nel fuso dell’organizzazione }
+        start: { type: string, example: '2027-02-01T09:00', description: "Local date and time to the minute in the organization's time zone" }
         reason: { type: [string, 'null'] }
     Cancellation:
       type: object
@@ -1480,7 +1480,7 @@ components:
       type: object
       required: [performedAt, therapistId, actualMinutes, amountDue]
       properties:
-        performedAt: { type: string, example: '2026-09-29T09:05', description: Inizio effettivo al minuto nel fuso dell’organizzazione. La visita deve essere terminata. }
+        performedAt: { type: string, example: '2026-09-29T09:05', description: "Actual start time to the minute in the organization's time zone. The visit must have ended." }
         therapistId: { $ref: '#/components/schemas/Id' }
         actualMinutes: { type: integer, minimum: 1, maximum: 1440 }
         amountDue: { $ref: '#/components/schemas/EuroAmount' }
@@ -1488,12 +1488,12 @@ components:
       type: object
       required: [chargeId, amount, currency, paidOn, method]
       properties:
-        chargeId: { type: string, format: uuid, description: Corrisponde all’id della visita svolta. If-Match contiene la sua versione corrente. }
+        chargeId: { type: string, format: uuid, description: "Matches the completed visit ID. If-Match contains its current version." }
         amount:
           allOf: [{ $ref: '#/components/schemas/EuroAmount' }]
-          description: Importo positivo uguale al residuo corrente della visita.
+          description: "Positive amount equal to the current outstanding balance for the visit."
         currency: { const: EUR }
-        paidOn: { type: string, format: date, description: Data effettiva dell’incasso fino al giorno corrente nel fuso dell’organizzazione. }
+        paidOn: { type: string, format: date, description: "Actual payment date up to today in the organization's time zone." }
         method: { type: string, minLength: 1, maxLength: 80 }
     Entry:
       type: object
@@ -1513,15 +1513,15 @@ components:
         performedAt: { type: [string, 'null'], format: date-time }
         performedTherapistId: { $ref: '#/components/schemas/OptionalId' }
         actualMinutes: { type: [integer, 'null'], minimum: 1, maximum: 1440 }
-        amountDue: { type: [string, 'null'], description: Corrispettivo in euro con due decimali. Nullo prima dell’erogazione. }
+        amountDue: { type: [string, 'null'], description: "Charge in euros with two decimal places. Null before the service is provided." }
         paymentId: { $ref: '#/components/schemas/OptionalId' }
-        amountPaid: { type: [string, 'null'], description: Importo in euro con due decimali. Nullo fino alla registrazione dell’incasso. }
+        amountPaid: { type: [string, 'null'], description: "Amount in euros with two decimal places. Null until payment is recorded." }
         paidOn: { type: [string, 'null'], format: date }
         paymentMethod: { type: [string, 'null'] }
-        remaining: { type: [string, 'null'], description: Residuo in euro dopo incassi e rettifiche. }
+        remaining: { type: [string, 'null'], description: "Outstanding balance in euros after payments and corrections." }
     RecoveryAvailability:
       type: object
-      description: Gli estremi sono inclusivi. Le date di prima disponibilità e fine indisponibilità richiedono la rispettiva qualifica. I campi omessi nel comando di aggiornamento vengono azzerati.
+      description: "Both dates are inclusive. The first available date and end of unavailability each require a qualifier. Omitted update fields are cleared."
       properties:
         availableFrom: { type: [string, 'null'], format: date }
         quality: { enum: [CERTAIN, ESTIMATED, null] }
@@ -1537,7 +1537,7 @@ components:
             communicatedAt: { type: string, format: date-time }
     RecoveryMatch:
       type: object
-      description: La versione fissata sul diritto determina i minuti. Solo i diritti precedenti richiedono un valore esplicito per la prova.
+      description: "The policy version stored on the entitlement determines the minutes. Only earlier entitlements require an explicit test value."
       required: [sessionId]
       properties:
         sessionId: { $ref: '#/components/schemas/Id' }
@@ -1549,7 +1549,7 @@ components:
         outcome: { enum: [DELIVERED, FAILED, UNKNOWN] }
     SimulatedReply:
       type: object
-      description: Con defer il simulatore acquisisce subito la risposta e ne rinvia l’elaborazione.
+      description: "With defer the simulator records the response immediately and processes it later."
       required: [token, decision]
       properties:
         token: { $ref: '#/components/schemas/Id' }
@@ -1626,7 +1626,7 @@ components:
         affected:
           type: integer
           minimum: 0
-          description: Numero di righe interessate. Un retry con la stessa chiave riproduce il primo esito.
+          description: "Number of rows affected. Retrying with the same key replays the original outcome."
     WeeklySlot:
       type: object
       required:
@@ -1637,7 +1637,7 @@ components:
           type: integer
           minimum: 1
           maximum: 7
-          description: Giorno ISO da lunedì a domenica.
+          description: "ISO weekday from Monday through Sunday."
         starts:
           type: string
           example: '17:00'
@@ -1927,7 +1927,7 @@ components:
           type: integer
           minimum: 1
           maximum: 7
-          description: Giorno ISO da lunedì a domenica.
+          description: "ISO weekday from Monday through Sunday."
         starts:
           type: string
           example: '17:00'
@@ -2071,7 +2071,7 @@ components:
       properties:
         additionalSessions:
           type: array
-          description: Aggiuntive riferite a sedute originarie del mese richiesto
+          description: "Additional sessions linked to original sessions in the requested month"
           items: { $ref: '#/components/schemas/AdditionalSession' }
         cancellationParticipants:
           type: array

@@ -1,11 +1,11 @@
 import { test, expect, login, go, button, snapshot, fit } from "./helpers";
 
 for (const center of [false, true])
-  test("Settimana, giornata e report " + (center ? "centro" : "studio"), async ({ page: p }) => {
+  test("Week, day and reports " + (center ? "center" : "practice"), async ({ page: p }) => {
     const paths: string[] = [];
     p.on("request", (r) => paths.push(new URL(r.url()).pathname));
     await login(p, center);
-    const id = center ? "centro" : "studio";
+    const id = center ? "center" : "practice";
     await snapshot(p, id);
     await fit(p);
     const room = p.getByLabel("Filtra per stanza");
@@ -20,7 +20,7 @@ for (const center of [false, true])
     await p.locator(".week-grid thead button").first().click();
     await expect(button(p, "Giornaliera")).toHaveAttribute("aria-pressed", "true");
     await expect(p.locator(".week-grid")).toHaveCount(0);
-    await snapshot(p, id + "-giorno");
+    await snapshot(p, id + "-day");
     await button(p, "Stampe PDF").click();
     await expect(button(p, "Scarica PDF")).toBeEnabled();
     if (center) await expect(room.locator("option:checked")).toHaveText("Stanza A");

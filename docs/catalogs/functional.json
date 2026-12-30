@@ -1,0 +1,1595 @@
+{
+  "sections": [
+    {
+      "id": "ORG",
+      "title": "Organizations, access and roles",
+      "requirements": [
+        {
+          "id": "RF-ORG-001",
+          "title": "Profiles of the two pilots",
+          "statement": "Allow the operation of the solo practitioner and the center as two distinct profiles of the same product.",
+          "acceptance": "A single profile and a center are set up. The first offers individual activities; the second also offers group postural activities. The four therapists in the center and the administrator are identifiable as different actors.",
+          "scope": "Both pilots",
+          "status": "Confirmed",
+          "source": "S1 (reused); S2 (two pilots); S3 (ambits).",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-ORG-002",
+          "title": "Isolation of data by organization",
+          "statement": "Restricting consultation and modification of data to the organization for which the operator is authorised.",
+          "acceptance": "A center A operator does not read or modify a patient, appointment, recovery or export of center B, even using a valid B identifier; an access error does not reveal the requested content.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "S1–S2; v0.6 §1 Organizations, proposal needed for reuse.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-ORG-003",
+          "title": "Operators' authorizations",
+          "statement": "Authorize each name transaction by the identity and permissions of the operator.",
+          "acceptance": "Once the role matrix is approved, the therapist without the publication permission does not publish rules. The administrator role does not automatically make the person bookable as a therapist.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "S2 (actors); v0.6 §2 and RT01, proposed.",
+          "decision_ids": [
+            "DEC-001"
+          ]
+        },
+        {
+          "id": "RF-ORG-004",
+          "title": "Consistent operational and administrative views",
+          "statement": "Present consistent views of the same recorded events to operators and administration.",
+          "acceptance": "A presence saved by the therapist is visible in the administrative summary without a second insertion; the solo practitioner can consult both views according to his/her own permissions.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "S1 (administrative and operational feasibility); S2; v0.6 §1, proposed.",
+          "decision_ids": [
+            "DEC-001"
+          ]
+        }
+      ],
+      "intro": "The product serves a single professional and a center with four therapists and an administrator. The organization is proposed as a data boundary; the permission matrix has yet to be approved."
+    },
+    {
+      "id": "PAZ",
+      "title": "Patients and personal availability",
+      "requirements": [
+        {
+          "id": "RF-PAZ-001",
+          "title": "Patient registration",
+          "statement": "Register a patient with their own identity in the organization and contact details separate from the identifier.",
+          "acceptance": "Two patients can share a family member's or operator's phone without being unified. Each patient maintains separate appointments and rights.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "F1 Personal, historical source; S2; v0.6 §3 Patient and contact.",
+          "decision_ids": [
+            "DEC-019"
+          ]
+        },
+        {
+          "id": "RF-PAZ-002",
+          "title": "Anagraphic Update",
+          "statement": "Update the contact and personal data without creating a new patient.",
+          "acceptance": "The replacement of the phone number keeps the bookings and the patient's history; it does not automatically transfer contact permissions from the old recipient to the new one.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "F1 Patient modification, to be validated; v0.6 §3.",
+          "decision_ids": [
+            "DEC-019",
+            "DEC-013"
+          ]
+        },
+        {
+          "id": "RF-PAZ-003",
+          "title": "Patient Research",
+          "statement": "Search for patients in the organization through first and last names.",
+          "acceptance": "By entering the first letters of the surname, the corresponding patients of the organization are obtained; names remain selectable as distinct persons.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "F1 Personal, search by surname; historical function re-proposed.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-PAZ-004",
+          "title": "Deactivation with history",
+          "statement": "Disable a patient from new activities while preserving authorized historical links.",
+          "acceptance": "A disabled patient does not appear on the ordinary list for new enrollments; his previous sessions and records remain available according to the permissions and agreed retention.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "F1 Old patients and F2 00:24:46–00:28:03, historical evidence; v0.6 §3.",
+          "decision_ids": [
+            "DEC-019"
+          ]
+        },
+        {
+          "id": "RF-PAZ-005",
+          "title": "Personal unavailability",
+          "statement": "Record patient indications on unavailability and possible first useful availability, distinguishing dates that are certain and estimated.",
+          "acceptance": "If the patient reports unavailability from 24 November, probable end on 27 and first availability certain from 30, the application retains the three indications and respective qualifications separately. If the first availability is not provided, registration remains possible without inventing its value. A probable end or estimated first availability is not presented as certain; their effect on the candidacy follows the rule still to be agreed in DEC-009.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S6: first available optionally indicated by the patient with certain/estimated qualification, start of unavailability and only likely end. F1 and F2 00:17:02–00:19:28 remain historical references for any further details of availability.",
+          "decision_ids": [
+            "DEC-009"
+          ]
+        }
+      ],
+      "intro": "The registry contains the data necessary to identify and contact the patient in the organization. The historical functions of F1 are resumed as functional proposals; mandatory data and storage must be agreed."
+    },
+    {
+      "id": "PRE",
+      "title": "Individual and group performance",
+      "requirements": [
+        {
+          "id": "RF-PRE-001",
+          "title": "Classification and scope of performance",
+          "statement": "Apply group postural classification exclusively to the center and individual classification to each other's performance.",
+          "acceptance": "In the single profile a performance cannot be configured as a group; in the center a performance other than the postural is individual. No alternative classification enables individual recoveries.",
+          "scope": "Both pilots",
+          "status": "Confirmed",
+          "source": "S3; S5 maintains the perimeter.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-PRE-002",
+          "title": "Performance sheet",
+          "statement": "Describe each performance through an operational card with duration, location and resource needs.",
+          "acceptance": "For two representative performances of the center, different durations and resources are available; the home visit does not require the census of a room in the center. The values come from the pilot, not from presumed clinical values.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "S2 (activities and resources); v0.6 RF16 and D10, proposed.",
+          "decision_ids": [
+            "DEC-002"
+          ]
+        },
+        {
+          "id": "RF-PRE-003",
+          "title": "Registration of the service provided",
+          "statement": "Record the actual delivery of an individual service separately from your reservation.",
+          "acceptance": "A canceled appointment is not provided. Confirming a performance updates the activity you have been using without automatically marking a receipt received.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "S3 (payment as far as used); v0.6 RF25.",
+          "decision_ids": []
+        }
+      ],
+      "intro": "Group postural exercise only exists in the center. All other performance is individual. The operational characteristics of individual service must be collected in the pilots."
+    },
+    {
+      "id": "RIS",
+      "title": "Resources and Availability",
+      "requirements": [
+        {
+          "id": "RF-RIS-001",
+          "title": "Resource Inventory",
+          "statement": "Census the resources of the center with identity, category and usable capacity.",
+          "acceptance": "Two rooms and two specimens of the same machine are distinguishable resources. The pilot's inventory contains four therapists; the administrator is not automatically added to the disbursing resources.",
+          "scope": "Center",
+          "status": "Derived",
+          "source": "S2; v0.6 RF18 e D10.",
+          "decision_ids": [
+            "DEC-002"
+          ]
+        },
+        {
+          "id": "RF-RIS-002",
+          "title": "Availability calendar",
+          "statement": "Record resource availability and unavailability intervals.",
+          "acceptance": "An absent therapist and a maintenance machine are unavailable at their respective intervals; reservations already involved are recognizable and are not silently canceled.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "S2; v0.6 RF18–RF19, proposed.",
+          "decision_ids": [
+            "DEC-002",
+            "DEC-010"
+          ]
+        },
+        {
+          "id": "RF-RIS-003",
+          "title": "Controlling Resource Capacity",
+          "statement": "Prevent assignments that exceed the available capacity of a resource in the same range.",
+          "acceptance": "Two therapists require the same exclusive machinery at the same time: one booking succeeds. Two services with distinct and available resources can be confirmed instead.",
+          "scope": "Single Professional Center and Agenda",
+          "status": "Derived",
+          "source": "S2 (limited and shared resources); v0.6 P02, proposed.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-RIS-004",
+          "title": "Intervals of individual resource use",
+          "statement": "Apply to individual service the agreed employment ranges for each resource.",
+          "acceptance": "Once a sample performance is detected, the machinery is engaged in the expected stage and the therapist in the stated intervals; the app does not assume the free therapist during the use of the machinery.",
+          "scope": "Individual service of the center",
+          "status": "To be defined",
+          "source": "S2; v0.6 §3 Performance and D10: details to collect.",
+          "decision_ids": [
+            "DEC-002"
+          ]
+        }
+      ],
+      "intro": "The center shares therapists, rooms and machinery. The postural occupies a therapist and a room for the entire session; the other durations of use are a decision of the performance catalog."
+    },
+    {
+      "id": "AGE",
+      "title": "Individual agenda and reservations",
+      "requirements": [
+        {
+          "id": "RF-AGE-001",
+          "title": "Complete booking of the service",
+          "statement": "Confirm an individual booking only when all of its necessary commitments can be acquired together.",
+          "acceptance": "If the room is free but the required machinery is occupied, the booking is not confirmed and does not hold the room or the therapist.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "S2; v0.6 RF19 and P02, proposal.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-AGE-002",
+          "title": "Compatibility of patient commitments",
+          "statement": "Prevent the presence of the same patient in temporarily incompatible appointments.",
+          "acceptance": "The patient already booked from 10am to 11am does not receive a second superimposed reservation in the organization, even when they change therapist and performance.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "v0.6 RF19, proposal necessary for the coherence of the calendar.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-AGE-003",
+          "title": "Rescheduling without reservation loss",
+          "statement": "Keep the original reservation when the rescheduling attempt cannot be completed.",
+          "acceptance": "Moving to a busy resource interval fails and the original appointment retains date and resources; a successful move frees up the previous interval.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "v0.6 RF19 and P06, proposal.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-AGE-004",
+          "title": "Cancellation of individual service",
+          "statement": "Cancel an individual service by releasing its agenda commitments without generating a recovery.",
+          "acceptance": "After an individual visit has been canceled, the intervals become available and no make-up entitlement appears. A benefit provided is not automatically recorded.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "S3 (no individual recovery); v0.6 RF25, proposed implementation.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-AGE-005",
+          "title": "Place of the home visit",
+          "statement": "Associate the home visit with the actual place of the appointment without requiring a downtown room.",
+          "acceptance": "The professional book a visit to the home indicated by the patient using himself as the sole supplying resource; the place can be consulted on the calendar of the day.",
+          "scope": "Single professional: individual service",
+          "status": "Derived",
+          "source": "S2 (predominant home activity); v0.6 RF17.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-AGE-006",
+          "title": "Compatibility of transfers",
+          "statement": "Check the feasibility of moving between the home visit and adjacent appointments.",
+          "acceptance": "With the end of the visit prior to 10:00, visit following 10:20 and a declared transfer of 30 minutes, the sequence is reported as incompatible. The check considers both provenance and destination.",
+          "scope": "Single professional: individual service",
+          "status": "To be defined",
+          "source": "S2; v0.6 RF17 and P01; proposed travel rules.",
+          "decision_ids": [
+            "DEC-003"
+          ]
+        },
+        {
+          "id": "RF-AGE-007",
+          "title": "Consultation of the day of operation",
+          "statement": "Show the operator the calendar of the day with appointments and commitments of the relevant resources.",
+          "acceptance": "The professional sees visits and places; the center sees individual services and group sessions, distinguishing reservations, cancellations and activities carried out. A filter for therapist does not change appointments.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "S1–S2; F1 Attendance/Absences, Historical Support; v0.6 §1.",
+          "decision_ids": []
+        }
+      ],
+      "intro": "Individual reservations are common to the two pilots. Functional controls must avoid partial commitments, overlaps and, in the home, sequences incompatible with travel."
+    },
+    {
+      "id": "GRP",
+      "title": "Group Postural Gymnastics",
+      "requirements": [
+        {
+          "id": "RF-GRP-001",
+          "title": "Ordinary group calendar",
+          "statement": "Define for each ordinary group weekly days and recurring times.",
+          "acceptance": "One group may have Wednesday at 18:30 and Saturday at 08:30; the two occurrences maintain the identity of the group without imposing the same time in the two days.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S4 (ordinary calendar confirmed); F2 00:03:07–00:05:53 as description recalled.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-GRP-002",
+          "title": "Configurable seating capacity",
+          "statement": "Apply the seating capacity configured for the center, initially taking 20 seats.",
+          "acceptance": "With 19 seats occupied a reserve brings employment to 20; a competing request does not get the twenty-first. The old exception 8/9 is not applied.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S3 (20 as configurable assumption); v0.6 RF08.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-GRP-003",
+          "title": "Full commitment of the therapist",
+          "statement": "Engage only one therapist for the entire duration of the postural exercise session.",
+          "acceptance": "A session from 09:00 to 10:00 prevents other assignments of the therapist in that interval, regardless of the number of participants present.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S3, explicit requirement.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-GRP-004",
+          "title": "Whole-room commitment",
+          "statement": "Engage one room for the entire duration of the postural exercise session.",
+          "acceptance": "The sitting room from 09:00 to 10:00 is not assignable at the same time as another activity, although in the postural remain free seats.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S3, explicit requirement.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-GRP-005",
+          "title": "Ordinary participations from registration",
+          "statement": "Generate the ordinary participations provided by the group membership during the subscription period.",
+          "acceptance": "A patient enrolled in the Monday/Thursday group for December appears in the actual occurrences during that period; eight fixed monthly holdings are not automatically produced.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "S3–S4; v0.6 RF24 and §3, implementing model.",
+          "decision_ids": [
+            "DEC-004"
+          ]
+        },
+        {
+          "id": "RF-GRP-006",
+          "title": "Absence that only frees the place",
+          "statement": "Making available the place of an ordinary registered participation as absent, while maintaining the common commitments of the session.",
+          "acceptance": "In a 20-seat session with two ordinary absences, two usable seats are found; therapist and room remain engaged for the entire interval.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "S3; F2 00:10:13–00:11:36, historical support; v0.6 P03.",
+          "decision_ids": [
+            "DEC-010"
+          ]
+        },
+        {
+          "id": "RF-GRP-007",
+          "title": "Closing days and calendar",
+          "statement": "Apply to the calendar the closing days agreed by the center.",
+          "acceptance": "The marking of a closure prevents new ordinary sessions on the day concerned. For already booked occurrences, the effect to be managed is shown, without automatically transforming all patients into personal absences.",
+          "scope": "Center: group postural exercise",
+          "status": "To be defined",
+          "source": "F1 Calendar, historical source; S4 on cancellations; v0.6 D01 and D07.",
+          "decision_ids": [
+            "DEC-004",
+            "DEC-015"
+          ]
+        },
+        {
+          "id": "RF-GRP-008",
+          "title": "Recording of group attendance",
+          "statement": "Record the individual participant's presence or absence at the group session.",
+          "acceptance": "For a session held, ordinary present, personal absences and recovering participants are distinguishable; repeating the rescue of the same outcome does not increase the counts.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "F1 Attendance/Absences, Historical; S3–S5 require the distinction of outcomes.",
+          "decision_ids": [
+            "DEC-010"
+          ]
+        }
+      ],
+      "intro": "The center postural uses ordinary groups with a recurring calendar. Capacity 20 and frequency twice a week are distinct parameters. Closures and subsequent changes require explicit rules."
+    },
+    {
+      "id": "ABB",
+      "title": "Monthly Subscriptions",
+      "requirements": [
+        {
+          "id": "RF-ABB-001",
+          "title": "Monthly subscription duration",
+          "statement": "Manage a one-month subscription period, normally coinciding with the calendar month.",
+          "acceptance": "An ordinary December subscription records the period December 1–31. A non-solar period requires the rule explicitly agreed upon, without being calculated by assumption.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S4 (monthly, normally a calendar month duration).",
+          "decision_ids": [
+            "DEC-005"
+          ]
+        },
+        {
+          "id": "RF-ABB-002",
+          "title": "Sign up for the next month",
+          "statement": "Register for the current month for the next month's subscription.",
+          "acceptance": "Registration registered on 20 November normally covers the period 1–31 December and does not make a subscription active in November; the date of collection can be distinguished.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S4, explicit requirement.",
+          "decision_ids": [
+            "DEC-005"
+          ]
+        },
+        {
+          "id": "RF-ABB-003",
+          "title": "Configurable weekly frequency",
+          "statement": "Apply the weekly routine frequency configured for the center program, initially taking two sessions.",
+          "acceptance": "The configuration indicates two weekly ordinary sessions; a cap of two monthly recoveries is not derived nor of two total attendances in the week including recoveries.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S3–S4; S5 keeps the recovery chain separate.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-ABB-004",
+          "title": "Validity and origin of ordinary holdings",
+          "statement": "Keep the link between ordinary participation, subscription and applicable program in the period of origin.",
+          "acceptance": "After the January renewal, an ordinary December session continues to refer to the December subscription and configuration; a change in the schedule does not reassign it to the new period.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "S4–S5; v0.6 §3 and D12, derived tracking.",
+          "decision_ids": [
+            "DEC-016"
+          ]
+        }
+      ],
+      "intro": "Monthly and early registration are acquired decisions. The validity of the subscription is distinct from the date of registration and receipts. Exceptions to the calendar month and renewal methods remain to be defined."
+    },
+    {
+      "id": "REC",
+      "title": "Personal rights and recoveries",
+      "requirements": [
+        {
+          "id": "RF-REC-001",
+          "title": "Scope exclusive to recoveries",
+          "statement": "Allow personal recoveries exclusively for the center group postural.",
+          "acceptance": "A request for a home visit or individual service of the center shall be refused without creating a right, proposal or recovery reservation; the same check shall apply to an imported transaction.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S3; S4–S5 confirm scope.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-REC-002",
+          "title": "Right from ordinary personal absence",
+          "statement": "Generate the make-up entitlement from personal absence to an ordinary participation covered by the subscription.",
+          "acceptance": "Marta's personal absence from a valid ordinary session generates a right linked to that session and to that subscription. A cancellation of the center follows RF-ANN-001 and does not generate personal absences.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S3 (origin of law); S4 (separate annulment); S5.",
+          "decision_ids": [
+            "DEC-010"
+          ]
+        },
+        {
+          "id": "RF-REC-003",
+          "title": "Uniqueness of the original law",
+          "statement": "Maintain a single identifiable right for the same ordinary absence.",
+          "acceptance": "Repeated saving of absence returns the existing right. Absence at the first make-up session retains that right and does not generate a new chain with a zero limit.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "S5; v0.6 §3 and P08/P14, implementation needed.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-REC-004",
+          "title": "FIFO Order",
+          "statement": "Assign make-up seats following order FIFO of eligible rights, with initial priority from the notice of absence and new priority to the possible return provided for by RF-REC-014.",
+          "acceptance": "At the first entry, if A communicates the absence to 09:00 and B to 09:30, A precedes B when both are eligible, even if A is recorded after B. After the first make-up session missed, the reentry moment is used instead according to RF-REC-014. An entitlement excluded by incompatibility retains the priority applicable for the next compatible session. Playoffs are deterministic; Concrete key and management of multiple patient rights remain in DEC-007.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S4: always FIFO. S6: initial priority from communication, deterministic play-offs and preservation for the non-compatible. S7: new priority from the time of re-entry after the first missed make-up session.",
+          "decision_ids": [
+            "DEC-007",
+            "DEC-008"
+          ]
+        },
+        {
+          "id": "RF-REC-005",
+          "title": "Suitability of the host session",
+          "statement": "Select the host sessions by applying the approved compatibility criteria for the patient and the right.",
+          "acceptance": "In the validated case set, a session incompatible with the patient's unavailability is excluded. If the patient is confident about first availability from November 30, a session on November 29 is not compatible with this indication. The only likely end of unavailability or an estimated first availability is not presented as certain availability: their effect on the candidacy remains to be agreed in DEC-009. Cases of ordinary day, early recovery and never-busy seat each maintain an outcome to be agreed before testing.",
+          "scope": "Center: group postural exercise",
+          "status": "To be defined",
+          "source": "S6: The patient can indicate the first useful availability, distinguishing certain and estimated data; the end of unavailability may only be probable. S4: FIFO. F1/F2 and v0.6 D06 remain historical references for the additional eligibility criteria.",
+          "decision_ids": [
+            "DEC-009",
+            "DEC-010"
+          ]
+        },
+        {
+          "id": "RF-REC-006",
+          "title": "Reserve the place for a proposal",
+          "statement": "Reserving a seat temporarily by associating it with a proposal and its right.",
+          "acceptance": "A valid proposal on the last seat makes it unavailable to the other proposals; the same entitlement does not support two competing active reserves. Therapist and room remain those of the session.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "v0.6 §3 Proposal and §5, implementing proposal consistent with S3–S5.",
+          "decision_ids": [
+            "DEC-011"
+          ]
+        },
+        {
+          "id": "RF-REC-007",
+          "title": "Confirmation of the recovery booking",
+          "statement": "Convert valid acceptance of a proposal into a single recovery reservation during the period of the original subscription.",
+          "acceptance": "Valid acceptance confirms the booking by replacing the booking; a duplicate response does not add seats. A January session is not booked for a December right even with an early response. After the end of the proposal without an answer, a late acceptance is refused even if the seat is still free, because proposal and right have lapsed; the right is not reactivated.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "F2 00:44:23–00:48:05, historical target; S4–S5; v0.6 §5, proposed implementation. S7: forfeiture of proposal and right to the unanswered term.",
+          "decision_ids": [
+            "DEC-011",
+            "DEC-012"
+          ]
+        },
+        {
+          "id": "RF-REC-008",
+          "title": "Satisfaction with a single presence",
+          "statement": "Close the right as satisfied when the patient attends a related make-up session.",
+          "acceptance": "If Marta attends the first make-up session, the right is satisfied and does not allow another recovery for the same absence. The reservation alone does not produce this outcome.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S5 (a single replacement service).",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-REC-009",
+          "title": "Single recovery after first missed",
+          "statement": "Allow only one subsequent recovery when the patient is missing for personal reasons at the first make-up session.",
+          "acceptance": "After the personal absence at the first make-up session, the same entitlement allows the second and last recovery within the original deadline. Recording again the first absence does not consume another level.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S5; S4 maintains the original deadline.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-REC-010",
+          "title": "Decadence after last absence",
+          "statement": "To make the right decay when the patient is missing for personal reasons even to the second and last recovery.",
+          "acceptance": "After the absences to the first and second recovery, a third reservation for the same ordinary absence is refused with a reason of forfeiture due to exhaustion of the chain.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S5, explicit rule.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-REC-011",
+          "title": "Expires with the original subscription",
+          "statement": "Deteriorating residual personal rights at the end of the original subscription.",
+          "acceptance": "At the end of the December subscription, an unsatisfied right becomes unusable even if Marta missed the first make-up session and has not yet carried out the last; the historian remains available.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S4; S5 maintains this term.",
+          "decision_ids": [
+            "DEC-005"
+          ]
+        },
+        {
+          "id": "RF-REC-012",
+          "title": "Renewal without reactivation of rights",
+          "statement": "Prevent renewal or change of configuration from reactivating concluded rights or zeroing their chain.",
+          "acceptance": "The January renewal does not reactivate the December expired right. A separate ordinary absence of the new period may have its own right; it is not a restart of the previous one.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "S4–S5; v0.6 D12 and P14, derived implementation.",
+          "decision_ids": [
+            "DEC-016"
+          ]
+        },
+        {
+          "id": "RF-REC-013",
+          "title": "Separation between proposals and absences from recoveries",
+          "statement": "Apply to the outcomes of the proposal the confirmed effects: new proposal compatible after an explicit rejection, forfeiture of proposal and right to the term without response, without consuming the S5 chain.",
+          "acceptance": "If Marta refuses P1, P1 closes and the system searches for a new compatible proposal on the same entitlement; in the absence of compatible posts the right remains pending. The rejection retains the FIFO priority and does not count as an absence to a recovery. If Marta does not respond, before the P1 term it remains unchanged and is not replaced; the term validated without response expires P1 and the right, even if the subscription has not yet ended. The cause remains distinct from the end of the subscription. These outcomes do not consume the S5 chain and apply to both the first make-up session and the last one.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S5: the chain concerns missed make-up sessions. S6: distinct and separate outcomes from the chain. S7: new proposal after rejection; proposal unchanged until the deadline without response and then forfeit both the proposal and the right.",
+          "decision_ids": [
+            "DEC-012",
+            "DEC-011"
+          ]
+        },
+        {
+          "id": "RF-REC-014",
+          "title": "Return to FIFO after first missed recovery",
+          "statement": "Reinsert the still valid right pending the last recovery with a new FIFO priority based on the instant of re-entry into the queue.",
+          "acceptance": "Marta had initial priority at 09:00 and A at 10:00. If Marta returns to 12:00 after absence at the first make-up session and A is still waiting, A precedes Marta; a new right with priority to the 13:00 follows it, with equal fitness. Repeating the same event or restarting the application does not move Marta again. Origin, limit of last recovery and expiration of the subscription remain unchanged; Any draws follow DEC-007.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S4–S5: FIFO, same right and one last recovery. S7: Marta takes on a new priority based on the instant of re-entry into the queue.",
+          "decision_ids": [
+            "DEC-008",
+            "DEC-007"
+          ]
+        },
+        {
+          "id": "RF-REC-015",
+          "title": "Correction of attendance and absences of recovery",
+          "statement": "Managing the rectification of a make-up session outcome in accordance with an explicit procedure that exposes the effects on the right.",
+          "acceptance": "Before correcting a registered presence by mistake, the operator sees the bookings and the states concerned; the validated outcome does not duplicate the right nor hides a previous assignment.",
+          "scope": "Center: group postural exercise",
+          "status": "To be defined",
+          "source": "v0.6 D02, D07 and §3: fixes not yet defined.",
+          "decision_ids": [
+            "DEC-010",
+            "DEC-001"
+          ]
+        }
+      ],
+      "intro": "Personal right arises from a single ordinary absence covered by subscription and a recovery presence satisfies it. After the first make-up session missed, the same still valid right falls under new priority for a second and last recovery. The refusal initiates a new offer without consuming the chain; Failure to respond at the end of the proposal makes the right to be revoked. This lawsuit is distinct from the end of the subscription and absence to the last recovery."
+    },
+    {
+      "id": "ANN",
+      "title": "Centre cancellations and additional seating",
+      "requirements": [
+        {
+          "id": "RF-ANN-001",
+          "title": "Automatic creation of additional seat",
+          "statement": "Automatically create an additional seat outside of existing subscriptions when the center cancels a postural seat.",
+          "acceptance": "The cancellation of the group session produces a new attached additional session; it does not produce a series of personal absences or FIFO rights for all participants.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S4, explicit decision.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-ANN-002",
+          "title": "Uniqueness and origin of the additional session",
+          "statement": "Keep one additional session for the same original cancellation.",
+          "acceptance": "Two repeated requests or competitors for cancellation of the same occurrence identify the same additional session; the historian allows to trace the canceled session.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "S4; v0.6 RF26 and P12, derived implementation.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-ANN-003",
+          "title": "Additional sitting schedule",
+          "statement": "Manage the additional session as planned until an interval and the necessary resources are assigned.",
+          "acceptance": "The additional session is created without a date; it becomes scheduled only after the verification of a therapist, a room for the entire duration and compatible capacity. A timetable is not automatically deducted and the end of the original subscriptions does not automatically cause the session to be scheduled to decay. Responsibility, any autonomous limits and subsequent cancellations remain in DEC-015.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S4: Additional sitting outside existing subscriptions. S3: Postural resources. S6: Immediate creation to be planned and subsequent assignment verified, without automatic application of personal deadline.",
+          "decision_ids": [
+            "DEC-015"
+          ]
+        },
+        {
+          "id": "RF-ANN-004",
+          "title": "Conservation of original participants",
+          "statement": "Retain the situation of attendance at the session at the time of its cancellation.",
+          "acceptance": "If the group changes members before the additional session, the expected ordinary, absent persons already declared and the guest recoveries of the canceled session remain identifiable.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S6: use of the situation of the holdings at the time of cancellation and separate assessment by category. S4: separation of the additional session from personal recoveries.",
+          "decision_ids": [
+            "DEC-014"
+          ]
+        },
+        {
+          "id": "RF-ANN-005",
+          "title": "Attribution of additional session benefits",
+          "statement": "Attribute attendance to the additional session according to an approved rule that avoids duplicate benefits for the same event.",
+          "acceptance": "The benefit decision uses the situation preserved at the time of cancellation. For expected ordinary, absent ordinary and recovering guest, separately agreed outcomes are needed before automatic assignment; no category is allowed or excluded by assumption. No one automatically receives both a new personal right and an unscheduled additional benefit.",
+          "scope": "Center: group postural exercise",
+          "status": "To be defined",
+          "source": "S4: extra distinct from subscriptions. S6: snapshot, decision by category and no double implicit benefit confirmed; category outcomes, next cycle and economic conditions yet to be specified.",
+          "decision_ids": [
+            "DEC-014",
+            "DEC-015",
+            "DEC-006"
+          ]
+        }
+      ],
+      "intro": "A cancellation of the center produces an additional session distinct from existing personal recoveries and subscriptions. Beneficiaries, especially in the presence of absentees already declared or guest recoveries, are not yet defined."
+    },
+    {
+      "id": "COM",
+      "title": "Communications and Responses",
+      "requirements": [
+        {
+          "id": "RF-COM-001",
+          "title": "Sending of make-up offers",
+          "statement": "Send the system-generated valid make-up offer to the relevant recipient.",
+          "acceptance": "A ready proposal produces a message containing session and reference to the proposal; the sending is not made for an expired right or for a recipient not enabled to the channel.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "F1 Recovery; F2 00:44:23–00:48:05, historical target; v0.6 §6.",
+          "decision_ids": [
+            "DEC-013"
+          ]
+        },
+        {
+          "id": "RF-COM-002",
+          "title": "Association of the response to the proposal",
+          "statement": "Associate any acquired response to the proposal and the patient to whom it relates.",
+          "acceptance": "A response to the P1 proposal does not modify P2, although the same phone is used for two patients; an ambiguous response is shown as being handled and not interpreted as certain acceptance.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "F2 00:46:58–00:50:36; v0.6 §3 Message and §6, proposal.",
+          "decision_ids": [
+            "DEC-013"
+          ]
+        },
+        {
+          "id": "RF-COM-003",
+          "title": "Assisted response management",
+          "statement": "Allow the authorized operator to record the response obtained by manual assistance or contact.",
+          "acceptance": "For the patient without WhatsApp, the operator records the telephone response on the correct proposal; the same place, right and expiry controls as the automatic acceptance are applied and the operator is identified.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "F2 00:49:20–00:50:36, historical requirement; v0.6 RF11.",
+          "decision_ids": [
+            "DEC-001",
+            "DEC-013"
+          ]
+        },
+        {
+          "id": "RF-COM-004",
+          "title": "Response and release of the reserve",
+          "statement": "Determine the response time and the release of the reserve according to the validated time window.",
+          "acceptance": "On a validated time window, the original proposal remains unchanged before the unanswered deadline; at the end of the proposal and the right according to RF-REC-013 expire and the reserve is released. The test distinguishes this term from the end of the subscription, delivery and cases 18:59, 19:00, after 7 pm and sitting at 08:30 the next day. Initial event and duration remain DEC-011: they are not automatically deduced from the historical rule.",
+          "scope": "Center: group postural exercise",
+          "status": "To be defined",
+          "source": "F1 General criteria (two hours and derogation 19–10); v0.6 D04: Time details still open in DEC-011. S7: Unanswered term effects confirmed in DEC-012.",
+          "decision_ids": [
+            "DEC-011",
+            "DEC-012"
+          ]
+        },
+        {
+          "id": "RF-COM-005",
+          "title": "Handling delivery errors",
+          "statement": "Report undelivered messages to the operator by distinguishing them from the patient's waste.",
+          "acceptance": "A failed submission appears as a miscommunication; in itself it does not become a recovery absence and does not satisfy or void the right. If and when the deadline in case of non-delivery remains in DEC-011. When a validly applicable deadline runs unanswered, the forfeiture of proposal and right provided for in RF-REC-013 shall apply.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "v0.6 §6, D04 and event table, proposal. S7: forfeiture for failure to respond to qualified deadline; term conditions in case of failure to deliver yet to be defined.",
+          "decision_ids": [
+            "DEC-011",
+            "DEC-013",
+            "DEC-012"
+          ]
+        },
+        {
+          "id": "RF-COM-006",
+          "title": "Preferences and Contact Permission",
+          "statement": "Manage the explicit status of the contact authorization and its possible revocation by recipient and channel.",
+          "acceptance": "The telephone number or subscription alone does not make a recipient authorized. A revocation prevents new automatic mailings on the channel; the operator sees the case and only uses permitted methods.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "v0.6 §6 WhatsApp integration, derivative requirement; channel conditions to verify.",
+          "decision_ids": [
+            "DEC-013",
+            "DEC-019"
+          ]
+        }
+      ],
+      "intro": "The goal is to propose recoveries and acquire answers without losing control of exceptions. Response times, actual channel and contact conditions must be validated; the demo uses a simulation."
+    },
+    {
+      "id": "PAG",
+      "title": "Disbursement and receipts",
+      "requirements": [
+        {
+          "id": "RF-PAG-001",
+          "title": "Performance compensation",
+          "statement": "Associate individual consideration with the patient's actual benefits.",
+          "acceptance": "The individual benefit recorded as paid enters the summary of the benefits enjoyed; an canceled benefit does not automatically generate the same charge. Any penalties require a separate requirement.",
+          "scope": "Both pilots",
+          "status": "Confirmed",
+          "source": "S3 (payment as far as used).",
+          "decision_ids": [
+            "DEC-006"
+          ]
+        },
+        {
+          "id": "RF-PAG-002",
+          "title": "Separate collection recording",
+          "statement": "Register the payment as an event distinct from the registration and delivery of the service.",
+          "acceptance": "A collection records the amount, date and relevant reference; providing a service does not automatically create that event. A December payment may have a different registration date than the period covered.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "S3–S4; F1 Payments, historical support; v0.6 RF25.",
+          "decision_ids": [
+            "DEC-006"
+          ]
+        },
+        {
+          "id": "RF-PAG-003",
+          "title": "Subscription economic bonds",
+          "statement": "Determine the sums due for the subscription under the approved economic conditions.",
+          "acceptance": "After the tariff and deadline is defined, the summary separates due and cashed. Neither an unagreed morosity block is automatically applied on the historical day 10.",
+          "scope": "Center: group postural exercise",
+          "status": "To be defined",
+          "source": "S3–S4; F1 Payments (historical); v0.6 D09.",
+          "decision_ids": [
+            "DEC-006"
+          ]
+        },
+        {
+          "id": "RF-PAG-004",
+          "title": "Correction of economic movements",
+          "statement": "Allow the authorized rectification of an economic movement while preserving its retreadability.",
+          "acceptance": "Correcting an amount entered by mistake shows the previous value, the correct value and the author; the summary reflects the validated effect only once.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "F1 Insertion and modification of payments, historical function; v0.6 RT04, proposal.",
+          "decision_ids": [
+            "DEC-001",
+            "DEC-006"
+          ]
+        }
+      ],
+      "intro": "Individual benefits are paid for as much as they are used; the postural uses a monthly subscription. Amount due, disbursement and collection are made separately. Rates, deadlines and treatment of additional sessions remain to be defined."
+    },
+    {
+      "id": "REP",
+      "title": "Consultation, reporting and export",
+      "requirements": [
+        {
+          "id": "RF-REP-001",
+          "title": "Consultation of historical periods",
+          "statement": "Consult historical events by filtering them by period without restoring an archive instead of the current data.",
+          "acceptance": "Selecting December of the previous year shows the events of that period without canceling or replacing those of the current year.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "F2 00:24:46–00:28:03, historical orientation; v0.6 RF15.",
+          "decision_ids": [
+            "DEC-019"
+          ]
+        },
+        {
+          "id": "RF-REP-002",
+          "title": "Patient's recovery situation",
+          "statement": "Show the patient the situation of each entitlement and related make-up sessions.",
+          "acceptance": "The card distinguishes original absence, first recovery, eventual last, proposals, reservations, presence and reason for conclusion. An expired right is not shown as still available.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "F1 Situation recoveries; S3–S5; v0.6 §3 and §5.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-REP-003",
+          "title": "Activity Counts",
+          "statement": "Produce activity counts by distinguishing planned sessions, sessions performed, therapist's attendance and time.",
+          "acceptance": "On two scheduled sessions of which a turn with 20 present, the report shows a turn and 20 appearances, without confusing them. A second rescue does not double the therapist's activity.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "F1 Calendar and Utility, historical; v0.6 D01 and RT04.",
+          "decision_ids": [
+            "DEC-004",
+            "DEC-020"
+          ]
+        },
+        {
+          "id": "RF-REP-004",
+          "title": "Data export and printing",
+          "statement": "Produce exportable or printable copies of the authorized views while maintaining the necessary references to interpret them.",
+          "acceptance": "In the agreed format, the situation of the exported patient retains a link between absence, entitlement and recovery and agrees with the current view; it does not include data from another organization.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "F1 prints; F2 00:28:03, export; v0.6 RT10.",
+          "decision_ids": [
+            "DEC-020",
+            "DEC-019"
+          ]
+        }
+      ],
+      "intro": "Consultation and reporting must use the same events as operations. Counts distinguish planned, performed, patient presence, professional hours and rule of law. Formats and final indicators require agreement."
+    },
+    {
+      "id": "CFG",
+      "title": "Rules Configuration",
+      "requirements": [
+        {
+          "id": "RF-CFG-001",
+          "title": "Application of configured parameters",
+          "statement": "Apply the configured parameters for the center to operations within the confirmed domain constraints.",
+          "acceptance": "An authorized change in seating capacity for new seats changes the control of the seats of the center concerned without changing the ordinary frequency, chain of recoveries or configuration of another center.",
+          "scope": "Center: group postural exercise",
+          "status": "Confirmed",
+          "source": "S2 (configurable rules applied); S3–S5 (parameters and invariants).",
+          "decision_ids": [
+            "DEC-016"
+          ]
+        },
+        {
+          "id": "RF-CFG-002",
+          "title": "Validation before publication",
+          "statement": "Prevent the publication of an incomplete, inconsistent or incompatible configuration with the operational profile.",
+          "acceptance": "A draft that enables recoveries for individual service, uses ineligible capacity, or omits a necessary rule is rejected with a readable pattern; the previous valid configuration remains applicable.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "S2–S5; v0.6 RF21–RF22 and §6, proposed implementation.",
+          "decision_ids": [
+            "DEC-016"
+          ]
+        },
+        {
+          "id": "RF-CFG-003",
+          "title": "Version and the rules run",
+          "statement": "Associate any operational decision with the applicable version of the rules and its effective.",
+          "acceptance": "A new version does not automatically rewrite the outcome of a previous proposal; the operator can identify the version used. Any migrations follow the explicit DEC-016 decision.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "S2; v0.6 D12 and §6, proposal.",
+          "decision_ids": [
+            "DEC-016"
+          ]
+        },
+        {
+          "id": "RF-CFG-004",
+          "title": "Simulation without operational effects",
+          "statement": "Simulate a configuration on test cases without producing bookings or operational communications.",
+          "acceptance": "Simulation of the same case and version returns the same outcome as the operating evaluator, but does not take up seats and does not send real messages.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "S1 (demonstration); S2 (rules applied); v0.6 RF22, proposal.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-CFG-005",
+          "title": "Explanation and tracking of decisions",
+          "statement": "Make the motivations of automatic decisions and authorized changes re-constructable.",
+          "acceptance": "For a recovery the operator sees origin, version, reason for compatibility or exclusion and its outcome; for a derogation or correction he sees who performed it, when and with what motivation.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "S1 (evidence); v0.6 CS04 and RT04, proposal.",
+          "decision_ids": [
+            "DEC-001",
+            "DEC-019"
+          ]
+        }
+      ],
+      "intro": "The center configures the rules and the application executes them. The supported parameters are distinct from the domain boundaries already acquired: a configuration does not enable individual recoveries nor does it transform the chain into two sessions enjoyed."
+    },
+    {
+      "id": "OPS",
+      "title": "Exercise requirements",
+      "requirements": [
+        {
+          "id": "RF-OPS-001",
+          "title": "Restoring Service and Data",
+          "statement": "Make the operational data necessary to resume the pilots' work re-establishable.",
+          "acceptance": "A restore test reconstructs appointments, subscriptions, rights, proposals, and consistent configurations; maximum data loss and recovery time are compared with the approved targets in DEC-018.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "v0.6 RT06 and §8, proposed need for continuity.",
+          "decision_ids": [
+            "DEC-018"
+          ]
+        },
+        {
+          "id": "RF-OPS-002",
+          "title": "Automations without open screen",
+          "statement": "Perform the intended automations in service windows even when no screen is open.",
+          "acceptance": "With all screens closed, a proposal reaches its own deadline and is managed according to the approved rule; upon reopening the operator sees the outcome without having to manually start the process.",
+          "scope": "Center: group postural exercise",
+          "status": "Derived",
+          "source": "S2 (rules applied); v0.6 §8, derivative requirement.",
+          "decision_ids": [
+            "DEC-017",
+            "DEC-018"
+          ]
+        },
+        {
+          "id": "RF-OPS-003",
+          "title": "Use from a fixed location and phone",
+          "statement": "Allow the main flows from a fixed location and phone with understandable states to take place.",
+          "acceptance": "On the agreed devices an operator records an absence and consults the relative outcome; presence, absence and recovery remain distinguishable even without relying only on colors.",
+          "scope": "Both pilots",
+          "status": "Derived",
+          "source": "F1 General rules, historical source; v0.6 RT07, proposal to be verified in pilots.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-OPS-004",
+          "title": "Continuity during interruptions",
+          "statement": "Manage connection interruptions according to an agreed operational profile for each pilot.",
+          "acceptance": "For the trial interruption it is explicit which activities are available, deferred or prevented and how they resume; no interface shows how definitively confirmed an unacquired reservation.",
+          "scope": "Both pilots",
+          "status": "To be defined",
+          "source": "F1 stand alone, ambiguous and historical; S2; v0.6 D08.",
+          "decision_ids": [
+            "DEC-017"
+          ]
+        },
+        {
+          "id": "RF-OPS-005",
+          "title": "Retention and management of personal data",
+          "statement": "Apply an approved policy of storing and managing personal data for the different categories of records.",
+          "acceptance": "On trial data with agreed terms, the authorized operator distinguishes stored, limited or deleteable data; no subscription expiration automatically erases the history. Requests on the data follow an identified procedure.",
+          "scope": "Both pilots",
+          "status": "To be defined",
+          "source": "v0.6 §7; specific purposes and terms not confirmed by project sources.",
+          "decision_ids": [
+            "DEC-019"
+          ]
+        }
+      ],
+      "intro": "This section expresses observable operational needs, without choosing technology or hosting. Service levels and retention are still open decisions; restoration is distinct from export for the user."
+    },
+    {
+      "id": "DEMO",
+      "title": "Public demonstration and verification in pilots",
+      "requirements": [
+        {
+          "id": "RF-DEMO-001",
+          "title": "Reproducible demonstration start",
+          "statement": "Allow an evaluator to start and use the demo by following reproducible instructions.",
+          "acceptance": "From a clean copy of the project, with the documented prerequisites, the evaluator starts the demo and completes the scenario driven without real WhatsApp accounts.",
+          "scope": "Public Portfolio and Demo",
+          "status": "Derived",
+          "source": "S1 (public portfolio); v0.6 CS01, derived criterion.",
+          "decision_ids": [
+            "DEC-021"
+          ]
+        },
+        {
+          "id": "RF-DEMO-002",
+          "title": "Two synthetic demonstration organizations",
+          "statement": "Provide two demonstration organizations with people, contact details and synthetic activities consistent with pilots.",
+          "acceptance": "The demo includes a single professional and a center with four therapists and an administrator; the data is not copied from the real data and allows to verify the separation of organizations.",
+          "scope": "Public Portfolio and Demo",
+          "status": "Derived",
+          "source": "S1–S3; v0.6 §1 Public prototype, proposed.",
+          "decision_ids": [
+            "DEC-021"
+          ]
+        },
+        {
+          "id": "RF-DEMO-003",
+          "title": "Restoring Demonstration Scenarios",
+          "statement": "Restore demonstration scenarios to a known initial situation.",
+          "acceptance": "After a recovery has been made and a booking canceled in the demo, the restoration recreates the declared situation and allows to repeat cases; it does not modify any real operational data.",
+          "scope": "Public Portfolio and Demo",
+          "status": "Derived",
+          "source": "S1; v0.6 CS01 and §1, proposed.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-DEMO-004",
+          "title": "Simulation of the communication channel",
+          "statement": "Simulate the communication channel while maintaining the same functional outcomes as the proposals.",
+          "acceptance": "The scenario reproduces acceptance, rejection, failure to respond, error and duplicated response without sending real messages; the booking follows the same functional controls as the operating path.",
+          "scope": "Public Portfolio and Demo",
+          "status": "Derived",
+          "source": "S1; v0.6 §1 and §6, proposal.",
+          "decision_ids": []
+        },
+        {
+          "id": "RF-DEMO-005",
+          "title": "Verifiable professional evidence",
+          "statement": "Provide evidence linking professional goals, requirements, decisions, and product verifications.",
+          "acceptance": "An evaluator follows a scenario from the guide, identifies the requirement and finds the corresponding design decision and verification; limits and assumptions of the demo are stated.",
+          "scope": "Public Portfolio",
+          "status": "Derived",
+          "source": "S1 (demonstrating skills to companies); v0.6 CS06.",
+          "decision_ids": [
+            "DEC-021"
+          ]
+        },
+        {
+          "id": "RF-DEMO-006",
+          "title": "Operational evaluation in the two pilots",
+          "statement": "Gather validation outcomes and operational measures from the two pilots to assess utility and reuse.",
+          "acceptance": "On agreed cases, the professional and the administrative/operational contact persons of the center record outcome, time, manual steps and problems; the comparison with the current procedure uses initial values and declared thresholds.",
+          "scope": "Tests in the two pilots",
+          "status": "Derived",
+          "source": "S1 (feasibility and reuse); S2; v0.6 CS02–CS03, proposed method.",
+          "decision_ids": [
+            "DEC-022"
+          ]
+        }
+      ],
+      "intro": "The project has three simultaneous objectives: publishable professional evidence, verification in the two pilots and reuse between organizations. The demo must show real product behavior with synthetic data; publication of the code and online hosting have been distinct."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-001",
+      "title": "Roles, Authorisations and Derogations",
+      "question": "What can each role accomplish, including corrections, derogations, economic data and publication of rules?",
+      "proposed_resolution": "Proposal to be validated: matrix by role and operation with individual identities; the administrator is not a therapist unless explicitly assigned. The derogations do not exceed the capacity and availability constraints.",
+      "impact": "It determines authorizations, views, assisted management and attribution of responsibilities in the two pilots.",
+      "rf_ids": [
+        "RF-ORG-003",
+        "RF-ORG-004",
+        "RF-REC-015",
+        "RF-COM-003",
+        "RF-PAG-004",
+        "RF-CFG-005"
+      ]
+    },
+    {
+      "id": "DEC-002",
+      "title": "Performance, resources and usage intervals",
+      "question": "What were the duration, resources, required skills and intervals of preparation, use and restoration of individual service?",
+      "proposed_resolution": "Proposal to be validated: describe two or three sample performances per pilot. Full employment as an explicit hypothesis only where no details are available, without inferring that the therapist is free during a machine.",
+      "impact": "It determines availability and conflicts; it does not change the confirmed constraint of a therapist and a room for the whole postural.",
+      "rf_ids": [
+        "RF-PRE-002",
+        "RF-RIS-001",
+        "RF-RIS-002",
+        "RF-RIS-004"
+      ]
+    },
+    {
+      "id": "DEC-003",
+      "title": "Transfers and margins in the home",
+      "question": "How do you determine travel times, margins, place of departure/return and breaks for the home-visit practitioner?",
+      "proposed_resolution": "Proposal to be validated: declared times or matrix of zones, controlling both adjacent appointments; no assumed initial dependence on a cartographic service.",
+      "impact": "Determines whether a home sequence is viable and what intervals are bookable.",
+      "rf_ids": [
+        "RF-AGE-006"
+      ]
+    },
+    {
+      "id": "DEC-004",
+      "title": "Calendar, closures and annual counts",
+      "question": "What periods, closures, group modification rules and annual counts are needed today, including the eventual historic 72-session threshold?",
+      "proposed_resolution": "Proposal to be validated: real calendar with explicit occurrences and closures; separate scheduled and performed. Do not automatically activate September/October or threshold 72 of the historical material.",
+      "impact": "It affects ordinary holdings, reports and the consequences of closures; the recurring model of groups is already confirmed.",
+      "rf_ids": [
+        "RF-GRP-005",
+        "RF-GRP-007",
+        "RF-REP-003"
+      ]
+    },
+    {
+      "id": "DEC-005",
+      "title": "Exceptions to the calendar month and renewals",
+      "question": "How do non-calendar months work, enrollment in exceptional cases, and manual or automatic renewal work?",
+      "proposed_resolution": "Proposal to be validated: keep actual dates and periods distinct; for the ordinary case enrollment in the current month to the next calendar month. Any exception requires an explicit rule.",
+      "impact": "It determines the operating dates of the subscription and therefore expiry of the entitlements, without reopening monthly duration and confirmed forfeiture.",
+      "rf_ids": [
+        "RF-ABB-001",
+        "RF-ABB-002",
+        "RF-REC-011"
+      ]
+    },
+    {
+      "id": "DEC-006",
+      "title": "Economic conditions and receipts",
+      "question": "What fees, deadlines, collection arrangements, partial payments and adjustments are to be handled, and what economic treatment does the additional session have?",
+      "proposed_resolution": "Proposal to be validated: distinguish due, enjoyed and cashed; do not infer immediate payment, day 10, gratuity of the additional session, penalties or blocks for morosity.",
+      "impact": "Complete economic summaries and administrative flows without introducing tax billing or unsolicited conditions.",
+      "rf_ids": [
+        "RF-ANN-005",
+        "RF-PAG-001",
+        "RF-PAG-002",
+        "RF-PAG-003",
+        "RF-PAG-004"
+      ]
+    },
+    {
+      "id": "DEC-007",
+      "title": "FIFO: instant, granularity and play-off",
+      "question": "How do you order the draws concretely and how do you treat more rights than the same patient, using the absence communication for the first entry and the instant of re-entry provided by DEC-008?",
+      "proposed_resolution": "To be specified: stable key of playoff and granularity in the presence of more rights of the same patient. The technical choice can be proposed separately; it is not attributed to the user by S6.",
+      "impact": "It makes the FIFO order always executable already confirmed and prevents random differences between processing.",
+      "rf_ids": [
+        "RF-REC-004",
+        "RF-REC-014"
+      ],
+      "previous_proposal_v1_0": "Proposal to be validated: instant of the communication of absence as in F1, separated from the registration, with deterministic ordering of draws and preservation of the priority of the incompatible.",
+      "confirmed_resolution": "S6–S7 — For the first entry, the moment of the absence communication determines the priority FIFO and is distinct from the instant of recording. After the first make-up session missed the priority is updated at the time of re-entry, according to DEC-008. The playoffs must produce a deterministic order. An entitlement not compatible with a session retains the applicable priority for subsequent compatible occasions.",
+      "resolution_status": "Partially confirmed",
+      "source_ids": [
+        "S6",
+        "S7"
+      ],
+      "remaining_undetermined": [
+        "The proposal does not specify the concrete key to the tie.",
+        "It remains to be specified how to manage more than one patient's rights: the initial question asked it, but the approved proposal did not solve it."
+      ],
+      "confirmed_aspects": [
+        "Initial priority from the notice of absence, distinct from registration.",
+        "New priority to re-entry after the first missed make-up session, as decided in DEC-008.",
+        "Deterministic playoffs.",
+        "Retention of the priority applicable when a session is incompatible."
+      ],
+      "keep_open": true
+    },
+    {
+      "id": "DEC-008",
+      "title": "FIFO: re-entry after first missed recovery",
+      "question": "What priority does the same entitlement take when it comes to the queue after the first missed make-up session?",
+      "proposed_resolution": "Solved by S7: priority is determined by the queue re-entry instant; the original priority for this re-entry is not retained.",
+      "impact": "Determines who receives a place contested between rights already pending and rights admitted at the last recovery.",
+      "rf_ids": [
+        "RF-REC-004",
+        "RF-REC-014"
+      ],
+      "previous_proposal_v1_0": "No default assumed: compare with the referents the maintenance of the original priority and the entry according to the return event, maintaining FIFO, origin and expiration of the right.",
+      "confirmed_resolution": "S7 — After personal absence at the first make-up session, the same still valid right takes on a new FIFO priority based on the instant of return to the queue. Origin, expiration of the original subscription and limit of the second and last recovery remain unchanged.",
+      "resolution_status": "Confirmed",
+      "source_ids": [
+        "S6",
+        "S7"
+      ],
+      "remaining_undetermined": [],
+      "confirmed_aspects": [
+        "New FIFO priority based on the instant of re-entry after the first missed make-up session.",
+        "Preservation of the same entitlement, its origin and original expiry.",
+        "The reentry only allows the second and final recovery of the S5 chain."
+      ],
+      "keep_open": false,
+      "dependent_decision_ids": [
+        "DEC-007"
+      ],
+      "application_note": "Reentry updates the priority of the same still valid right only once; technical repetitions do not produce any other shifts. Multiple play-offs and rights remain in DEC-007. The rejection of a proposal is not this re-entry."
+    },
+    {
+      "id": "DEC-009",
+      "title": "Suitability of make-up sessions",
+      "question": "How do you assess an unavailability end or estimated first availability and what further constraints on days, groups, advance and free seats determine suitability?",
+      "proposed_resolution": "Acquire any first available use declared by the patient, keeping it separate from the beginning and the end of the unavailability and qualifying certain and estimated dates. Keep the FIFO between rights. To be agreed whether and how the estimated data allow conditional proposals or require prior confirmation; none of these policies are assumed as already approved.",
+      "impact": "Complete the selection of candidates without confusing free capacity and patient right.",
+      "rf_ids": [
+        "RF-PAZ-005",
+        "RF-REC-005"
+      ],
+      "previous_proposal_v1_0": "Proposal to be validated: availability/unavailability represented without ambiguity and verified compatibility for the entire interval. The historical exclusion of ordinary days is not extended to new exceptions by assumption.",
+      "confirmed_resolution": "S6 — The patient may optionally provide an indication of their first useful availability; the application acquires it by distinguishing whether it is certain or estimated. Unavailability has a declared start; The end can only be probable and must retain this qualification. The indication of first availability remains distinct from the end of unavailability and is not a mandatory field automatically obtained from it.",
+      "resolution_status": "Partially confirmed",
+      "source_ids": [
+        "S6"
+      ],
+      "remaining_undetermined": [
+        "The likely end of unavailability or an estimated first availability alone does not determine whether a subsequent session is eligible, can be proposed subject to confirmation or excluded until an update.",
+        "The days and groups allowed, any early recovery and the use of seats never occupied by members remain to be determined.",
+        "The new indication does not automatically confirm all historical details about recurring time slots or the exclusion of ordinary days.",
+        "A chronological search of the first compatible session is a possible application detail to be motivated separately: S6 describes a data provided by the patient, does not impose such an ordering on the matcher."
+      ],
+      "confirmed_aspects": [
+        "The patient can optionally provide an indication of their first useful availability; the application acquires it distinguishing whether it is certain or estimated.",
+        "Unavailability has a stated beginning; the end may be only probable and must retain this qualification.",
+        "The indication of first availability remains distinct from the end of unavailability and is not a mandatory field automatically obtained from it."
+      ],
+      "keep_open": true
+    },
+    {
+      "id": "DEC-010",
+      "title": "Notice, corrections and personal revocations",
+      "question": "What forewarnings, future absences, outcome adjustments and personal revocations are allowed and with what effect on places already allocated?",
+      "proposed_resolution": "Proposal to be validated: event classification and correction tracked with preview of the affected links. A corrected error does not generate new rights; conflict resolutions are approved on a case-by-case basis in the model.",
+      "impact": "It affects availability, chain counts, and reliability of already recorded outcomes.",
+      "rf_ids": [
+        "RF-RIS-002",
+        "RF-GRP-006",
+        "RF-GRP-008",
+        "RF-REC-002",
+        "RF-REC-005",
+        "RF-REC-015"
+      ]
+    },
+    {
+      "id": "DEC-011",
+      "title": "Response Terms and Evening Window",
+      "question": "When does the response deadline start and how do the duration, evening window, minimum notice, non-delivery and expiration of the subscription work?",
+      "proposed_resolution": "Proposal to be validated: explicit and limited term from the session and subscription. Initial event, duration, evening window and treatment of non-delivery remain to be defined. The two historical hours 19 and 10 and the two hours are not automatically approved values. S7 confirms in DEC-012 the effect of the term without response, not its calculation; the end of the subscription remains a cause of distinct forfeiture.",
+      "impact": "Determines when the reserve is released and the forfeiture for non-response confirmed by DEC-012 applies, in addition to the treatment of late responses. It does not change the S5 chain or extend the original subscription.",
+      "rf_ids": [
+        "RF-REC-006",
+        "RF-REC-007",
+        "RF-REC-013",
+        "RF-COM-004",
+        "RF-COM-005"
+      ]
+    },
+    {
+      "id": "DEC-012",
+      "title": "Waste effects and lack of response",
+      "question": "What effects do explicit rejection and failure to respond to the proposal and the right have?",
+      "proposed_resolution": "Resolved from S7: rejection with new proposal compatible on the same entitlement; failure to respond without replacement before the deadline and with forfeiture of proposal and right to the validated term.",
+      "impact": "It defines continuation after rejection and closure for failure to respond, keeping them separate from the outcomes of the S5 chain.",
+      "rf_ids": [
+        "RF-REC-007",
+        "RF-REC-013",
+        "RF-COM-004",
+        "RF-COM-005"
+      ],
+      "previous_proposal_v1_0": "Proposal to be validated: distinguish the management of proposals from the S5 chain and maintain the FIFO criterion. Do not apply implicitly loss of the right after two proposals or two wastes.",
+      "confirmed_resolution": "S7 — Explicit rejection produces a new, compatible proposal on the same entitlement, without changing the FIFO priority or consuming the S5 chain; If there is no compatible place, the right is on hold. In the absence of a response, the original proposal remains unchanged until the end: both the proposal and the right decay to its unanswered course. This forfeiture is distinct from the end of the subscription and absences to the make-up sessions booked.",
+      "resolution_status": "Confirmed",
+      "source_ids": [
+        "S6",
+        "S7"
+      ],
+      "remaining_undetermined": [],
+      "confirmed_aspects": [
+        "Explicit refusal results in a new, compatible proposal on the same entitlement.",
+        "The rejection does not modify FIFO and does not consume the first or last S5 recovery.",
+        "The mere waiting for a response does not produce a new offer before the deadline.",
+        "Upon completion of the qualifying term without reply, proposal and entitlement shall expire, with a reason distinct from the end of the subscription."
+      ],
+      "keep_open": false,
+      "dependent_decision_ids": [
+        "DEC-011"
+      ],
+      "application_note": "Initial event, duration and terms of the term remain in DEC-011. The expiration of the terms is interpreted as the expiry of the response deadline validly applicable to the proposal. The end of the subscription remains a distinct limit and is not extended. A communication error does not amount to a failure to reply alone."
+    },
+    {
+      "id": "DEC-013",
+      "title": "Channel, recipients and contact authorization",
+      "question": "Which real channel, number/account, response format and contact authorization or revocation procedure will be used?",
+      "proposed_resolution": "Proposal to be validated: responses to the proposal, patient-separated recipient and human assistance for ambiguity. Check the current condition of the channel; the enabler of contact does not equate to the legal basis of the health data.",
+      "impact": "Condition real mailings, shared contact management, errors and service costs; demo remains simulated.",
+      "rf_ids": [
+        "RF-PAZ-002",
+        "RF-COM-001",
+        "RF-COM-002",
+        "RF-COM-003",
+        "RF-COM-005",
+        "RF-COM-006"
+      ]
+    },
+    {
+      "id": "DEC-014",
+      "title": "Additional sitting beneficiaries",
+      "question": "What benefit does each category receive — expected ordinary, absent ordinary, recovering guest — and what state retains the right of the guest?",
+      "proposed_resolution": "Use the approved snapshot as a basis; complete the results table by category before automatic assignment. Method confirmation is not equivalent to admitting or excluding a category.",
+      "impact": "It determines the recipients, posts and treatment of the rights already committed; the automatic creation of the session is already confirmed.",
+      "rf_ids": [
+        "RF-ANN-004",
+        "RF-ANN-005"
+      ],
+      "previous_proposal_v1_0": "Proposal to be validated: use the situation of the holdings at the time of cancellation and a decision for each category, avoiding new personal right and additional session as an implicit double benefit.",
+      "confirmed_resolution": "S6 — The assessment uses the situation of the holdings at the time of cancellation. The decision must be distinguished by category of participant. New personal right and additional session are not assigned as an implied double benefit for the same event.",
+      "resolution_status": "Partially confirmed",
+      "source_ids": [
+        "S6"
+      ],
+      "remaining_undetermined": [
+        "The outcomes for expected ordinary, absent ordinary and recovering guest are not yet specified.",
+        "The treatment of the already committed right and the replacement participation is not yet established for the guest.",
+        "The economic consequences remain subject to DEC-006."
+      ],
+      "confirmed_aspects": [
+        "The assessment uses the situation of the holdings at the time of cancellation.",
+        "The decision must be distinguished by category of participant.",
+        "New personal right and additional session are not assigned as an implied double benefit for the same event."
+      ],
+      "keep_open": true
+    },
+    {
+      "id": "DEC-015",
+      "title": "Planning and further cancellations of the center",
+      "question": "Who plans and authorizes the additional session, what possible autonomous term applies and how do I handle revocation or a further cancellation of it?",
+      "proposed_resolution": "Apply immediate creation to be planned and subsequent assignment verified. Complete responsibilities, any self-contained limits and manage subsequent cancellations without inferring them from personal expiration or unlimited replacement.",
+      "impact": "Complete the additional session cycle and the closures management without confusing it with personal recoveries.",
+      "rf_ids": [
+        "RF-GRP-007",
+        "RF-ANN-003",
+        "RF-ANN-005"
+      ],
+      "previous_proposal_v1_0": "Proposal to be validated: immediate creation to be planned and subsequent assignment verified; do not infer a personal deadline from the end of subscriptions or automatically create an unlimited chain of additional sessions.",
+      "confirmed_resolution": "S6 — The additional session is created immediately as to be scheduled. Date, time and resources are assigned later after verification. The expiration of personal rights at the end of subscriptions is not automatically applied to the additional session. No unlimited automatic chain of additional additional sessions is deducted.",
+      "resolution_status": "Partially confirmed",
+      "source_ids": [
+        "S6"
+      ],
+      "remaining_undetermined": [
+        "No one is identified who chooses and authorizes the planning or its modifications.",
+        "The full policy for revocation or further cancellation of the additional session is not defined.",
+        "The absence of a deadline deducted from the subscription does not establish a possible maximum autonomous term or all subsequent conditions of use."
+      ],
+      "confirmed_aspects": [
+        "The additional session is created immediately as to be planned.",
+        "Date, time and resources are assigned later after verification.",
+        "The expiration of personal rights at the end of subscriptions is not automatically applied to the additional session.",
+        "No unlimited automatic chain of additional seating is deducted."
+      ],
+      "keep_open": true
+    },
+    {
+      "id": "DEC-016",
+      "title": "Publication and enforcement of rules",
+      "question": "Who publishes the configurations, what time frame does it apply and how do you manage pending practices and migrations?",
+      "proposed_resolution": "Proposal to be validated: unchangeable versions with explicit effect; preview of the practices concerned for a migration. Changes do not reactivate expired rights or reset the original chain.",
+      "impact": "It determines responsibilities and uniform behavior in the transition between versions and programs.",
+      "rf_ids": [
+        "RF-ABB-004",
+        "RF-REC-012",
+        "RF-CFG-001",
+        "RF-CFG-002",
+        "RF-CFG-003"
+      ]
+    },
+    {
+      "id": "DEC-017",
+      "title": "Installation and operation without connection",
+      "question": "What installation modes and tasks must be available during a connection interruption?",
+      "proposed_resolution": "No hosting choice taken: collect needs of the two pilots and operational responsibilities. Distinguish local consultation, deferred registration and confirmation of reservations; do not infer offline from the word stand alone.",
+      "impact": "Conditional service availability, remote use, and reconciliation of operations; does not choose a stack.",
+      "rf_ids": [
+        "RF-OPS-002",
+        "RF-OPS-004"
+      ]
+    },
+    {
+      "id": "DEC-018",
+      "title": "Continuity, Load, RPO and RTO",
+      "question": "What are acceptable service windows, volumes, response times, maximum data loss, and maximum recovery time?",
+      "proposed_resolution": "Proposal to be validated: measure a sample day and agree on RPO/RTO and thresholds; try a full reset and assign an alarm manager. No numeric value is already approved.",
+      "impact": "It makes operational continuity, performance and recovery verifiable without inventing service levels.",
+      "rf_ids": [
+        "RF-OPS-001",
+        "RF-OPS-002"
+      ]
+    },
+    {
+      "id": "DEC-019",
+      "title": "Retention and protection of personal data",
+      "question": "What data is needed, for what purposes, in what regulatory context and with what retention times and procedures?",
+      "proposed_resolution": "Proposal to be validated with the relevant managers: minimization by agenda and recoveries, distinct retention categories and authorized procedures. Do not invent legal terms or equate expiration of the data cancellation subscription.",
+      "impact": "Conditional data, history, records, exports and data requests; does not constitute a final legal assessment.",
+      "rf_ids": [
+        "RF-PAZ-001",
+        "RF-PAZ-002",
+        "RF-PAZ-004",
+        "RF-COM-006",
+        "RF-REP-001",
+        "RF-REP-004",
+        "RF-CFG-005",
+        "RF-OPS-005"
+      ]
+    },
+    {
+      "id": "DEC-020",
+      "title": "Reports, exports and initial data",
+      "question": "What reports, prints, export formats, and initial data must be available in pilots?",
+      "proposed_resolution": "Proposal to be validated: report samples and table formats with stable references; separate the exported data from the backup. Sources and quality of any initial import require a reconnaissance before adding a procedure.",
+      "impact": "Complete outputs and reconciliation criteria without taking the stampa_gruppi.xls file or unexamined external systems available.",
+      "rf_ids": [
+        "RF-REP-003",
+        "RF-REP-004"
+      ]
+    },
+    {
+      "id": "DEC-021",
+      "title": "Public material and demo conditions",
+      "question": "What material can be public and what conditions govern repositories, licenses and a possible online demo?",
+      "proposed_resolution": "Proposal to be validated: code and synthetic cases with reproducible instructions; confidential sources and credentials excluded. Separate publication of the repository from the management of a demonstration service on the Internet.",
+      "impact": "Defines the publishable perimeter and the portfolio prerequisites, without ascribing permissions to disclose real data.",
+      "rf_ids": [
+        "RF-DEMO-001",
+        "RF-DEMO-002",
+        "RF-DEMO-005"
+      ]
+    },
+    {
+      "id": "DEC-022",
+      "title": "Successful test measurements in pilots",
+      "question": "What cases, initial measures and thresholds allow the two pilots to declare the first increment useful?",
+      "proposed_resolution": "Proposal to be validated: compare the same cases in time, manual steps, errors and exceptions, recording the evaluation of the professional and the administrative/operational contact persons of the center.",
+      "impact": "It makes feasibility and reuse observable, avoiding savings percentages without an initial measure.",
+      "rf_ids": [
+        "RF-DEMO-006"
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Organization",
+      "definition": "Scope proposed operational to separate data, users and configurations; corresponds to the solo practitioner or center."
+    },
+    {
+      "term": "Pilot",
+      "definition": "One of the two real contexts used to verify feasibility; its demonstration representation uses synthetic data."
+    },
+    {
+      "term": "Individual service",
+      "definition": "Activity related to a single patient, paid for as much as it has been used; it does not generate make-up entitlements."
+    },
+    {
+      "term": "Group Postural",
+      "definition": "The only planned group activity, only in the center; use a therapist and a room throughout the session."
+    },
+    {
+      "term": "Ordinary Group",
+      "definition": "Together organized with days and recurring times to which patient enrollments are connected."
+    },
+    {
+      "term": "Sitting",
+      "definition": "Concrete occurrence of a performance at a date and interval; it is distinct from the recurrence rule."
+    },
+    {
+      "term": "Participation",
+      "definition": "Patient's connection to the session, with ordinary role, recovery or additional benefit and related outcome."
+    },
+    {
+      "term": "Resource Allocation",
+      "definition": "Resource commitment for an interval; in the postural therapist and room they are allocated to the session only once."
+    },
+    {
+      "term": "Capacity",
+      "definition": "Maximum number of participants allowed in the session; working value 20, configurable by center and distinct from weekly attendance."
+    },
+    {
+      "term": "Subscription",
+      "definition": "A one-month period, normally a calendar month, that connects the patient to the postural program; the ordinary inscription occurs in the previous month."
+    },
+    {
+      "term": "Ordinary Frequency",
+      "definition": "Number of weekly sessions of the programme, initially two; it is not a monthly share of recoveries nor a fixed number of monthly sessions."
+    },
+    {
+      "term": "Personal absence",
+      "definition": "Failure to participate in the treatment of the patient according to the modalities to be agreed; it is distinct from cancellation by the center."
+    },
+    {
+      "term": "Right to recovery",
+      "definition": "The only position generated by a specific ordinary absence covered by the subscription; it allows only one replacement service used and retains the origin."
+    },
+    {
+      "term": "Chain of Recovery",
+      "definition": "First recovery and, only if missed for personal reasons, a second and final recovery on the same entitlement."
+    },
+    {
+      "term": "Satisfied law",
+      "definition": "Right concluded because the patient attended one of the admitted make-up sessions."
+    },
+    {
+      "term": "Deceased law",
+      "definition": "Right no longer usable for the end of the original subscription, absence even at the last recovery or failure to respond within the qualified term of the proposal; the three causes remain distinguishable."
+    },
+    {
+      "term": "FIFO",
+      "definition": "Priority award criterion for eligible rights: first entry from the moment of the notice of absence; return after the first make-up session missed from the time of re-entry into the queue. Play-offs and granularity remain in DEC-007; re-entry is confirmed in DEC-008."
+    },
+    {
+      "term": "Proposal",
+      "definition": "Offer of a session to the patient with a response deadline; it does not amount to an accepted reservation or a attended session."
+    },
+    {
+      "term": "Reserve",
+      "definition": "Temporary commitment of the place and the right for the proposal; confirmation converts it without duplicating employment."
+    },
+    {
+      "term": "Additional sitting",
+      "definition": "New group session automatically generated by cancellation by the center, external to existing subscriptions; beneficiaries and conditions are to be detailed."
+    },
+    {
+      "term": "Reprogramming",
+      "definition": "Moving an appointment; for individual service it is not a recovery and does not generate rights."
+    },
+    {
+      "term": "Recessed",
+      "definition": "Payment actually received and recorded; distinct from service provided, amount due and subscription period."
+    },
+    {
+      "term": "Rule confirmed",
+      "definition": "Adjust directly acquired by user S1–S7 clarifications; added implementation aspects do not automatically inherit this qualification."
+    },
+    {
+      "term": "Derivative requirement",
+      "definition": "Responsibility proposed and necessary to implement the acquired needs, distinct from a decision already expressed by the user."
+    },
+    {
+      "term": "Open decision",
+      "definition": "Appearance requiring choice or additional data before setting a final behavior; the DEC register retains proposal and impact."
+    },
+    {
+      "term": "RPO e RTO",
+      "definition": "Objectives, still to be agreed, of maximum data loss and maximum operational recovery time respectively."
+    }
+  ],
+  "out_of_scope": [
+    "S3 confirmed exclusion: groups and recoveries for the solo practitioner; recoveries for any individual service.",
+    "Historical rules passed: capacity 8/9, roof of two monthly recoveries and automatic recoverability until the following month.",
+    "Interpretation superseded by S5: chain forfeiture for two proposals or two wastes; two replacement sessions actually enjoyed for the same entitlement.",
+    "Proposed initial perimeter: full clinical record, diagnosis, individual clinical plans, reporting and health integrations are not specified by the sources.",
+    "Proposed initial perimeter: tax billing, tax returns and insurance agreements require a separate analysis; the recording of receipts does not automatically include them.",
+    "Proposed initial perimeter: Complete patient portal and automatic acquisition of free speech absences or voice messages are not confirmed prerequisites.",
+    "Initial proposed perimeter: automatic optimization of home paths and automatic choice of the additional session time are not acquired requirements.",
+    "Proposed initial perimeter: sales, software service billing and complete commercial customer management remain a phase to be assessed by pilots.",
+    "This catalog does not approve service thresholds, legal retention times, details of response terms or additional beneficiaries still present in the DEC register. The effects of rejection and failure to respond are confirmed by S7 in DEC-012.",
+    "The public demo does not require real patient data or sending real messages; the proof of the operating channel remains separate."
+  ]
+}

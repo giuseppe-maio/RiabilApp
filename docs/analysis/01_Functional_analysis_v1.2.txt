@@ -1,0 +1,592 @@
+RiabilApp Functional analysis
+Version 1.2   23 November 2026
+This document describes what RiabilApp must support for a solo practitioner who mainly makes home visits and a center with four therapists and one administrator. It distinguishes confirmed decisions, proposed design implications and outstanding rules. Each requirement has a stable ID and acceptance criteria. The separate matrix links each requirement to the proposed technical solution.
+Project documents: Functional analysis; Technical analysis; Requirements matrix.
+Starting reference: preliminary analysis v0.6. Folder RiabilApp
+AF INTRO Frame of reference
+The project has three objectives: to demonstrate skills through a reproducible public repository, to verify the operational utility in the two pilots and to evaluate the reuse between centers. The demo uses synthetic data; testing in the pilots must produce evidence of their own.
+Profile
+Services and resources
+Make-up sessions
+Solo practitioner
+Individual services, especially at home; the practitioner is the only resource.
+Not applicable.
+Center
+Individual service with shared resources; group postural exercise with a therapist and a room throughout the session.
+Group postural exercise only with subscription.
+
+The center uses a reference capacity of 20 and two regular sessions per week. Both parameters are independently configurable. Subscriptions cover one month, usually a calendar month, with registration in the previous month. One entitlement allows one substitute attendance. A missed first make-up session permits one further attempt. Any open entitlements expire with the original subscription. When the center cancels, it creates a separate additional session outside existing subscriptions.
+AF MET Reading Method
+Status
+Meaning
+Confirmed
+It comes from an explicit S1–S7 clarification. Application verification is still to be performed.
+Derived
+Proposed behavior to make the request concretely usable or verifiable; it is not presented as an agreement already acquired.
+To be defined
+A domain or operational decision is needed. The requirement identifies the behavior to be completed and retains its traceability.
+
+The catalog contains 85 requirements in 15 areas. ID RFs are permanent: revisions can modify content and status, but they do not reuse an deleted ID for a different requirement. Acceptance criteria were expected, not tests already passed.
+Areas OPS and DEMO also include operational and deliverable project needs. For example, the payment of pilot outcomes can be done by means of a documented testing protocol; it does not require building an additional application module dedicated to evaluation.
+AF ORG Organizations, access and roles
+The product serves a single professional and a center with four therapists and an administrator. The organization is proposed as a data boundary; the permission matrix has yet to be approved.
+RF-ORG-001 Profiles of the two pilots
+Allow the operation of the solo practitioner and the center as two distinct profiles of the same product.
+Acceptance A single profile and a center are set up. The first offers individual activities; the second also offers group postural activities. The four therapists in the center and the administrator are identifiable as different actors.
+Status Confirmed. Scope Both pilots. Source S1 (reused); S2 (two pilots); S3 (ambits).
+RF-ORG-002 Isolation of data by organization
+Restricting consultation and modification of data to the organization for which the operator is authorised.
+Acceptance A center A operator does not read or modify a patient, appointment, recovery or export of center B, even using a valid B identifier; an access error does not reveal the requested content.
+Status Derived. Scope Both pilots. Source S1–S2; v0.6 §1 Organizations, proposal needed for reuse.
+RF-ORG-003 Operators' authorizations
+Authorize each name transaction by the identity and permissions of the operator.
+Acceptance Once the role matrix is approved, the therapist without the publication permission does not publish rules. The administrator role does not automatically make the person bookable as a therapist.
+Status Derived. Scope Both pilots. Source S2 (actors); v0.6 §2 and RT01, proposal. Decisions DEC-001.
+RF-ORG-004 Consistent operational and administrative views
+Present consistent views of the same recorded events to operators and administration.
+Acceptance A presence saved by the therapist is visible in the administrative summary without a second insertion; the solo practitioner can consult both views according to his/her own permissions.
+Status Derived. Scope Both pilots. Source S1 (administrative and operational feasibility); S2; v0.6 §1, proposal. Decisions DEC-001.
+AF PAZ Patients and personal availability
+The registry contains the data necessary to identify and contact the patient in the organization. The historical functions of F1 are resumed as functional proposals; mandatory data and storage must be agreed.
+RF-PAZ-001 Patient registration
+Register a patient with their own identity in the organization and contact details separate from the identifier.
+Acceptance Two patients can share a family member's or operator's phone without being unified. Each patient maintains separate appointments and rights.
+Status Derived. Scope Both pilots. Source F1 Anagrafa, historical source; S2; v0.6 §3 Patient and contact. Decisions DEC-019.
+RF-PAZ-002 Anagraphic Update
+Update the contact and personal data without creating a new patient.
+Acceptance The replacement of the phone number keeps the bookings and the patient's history; it does not automatically transfer contact permissions from the old recipient to the new one.
+Status Derived. Scope Both pilots. Source F1 Patient modification, to be validated; v0.6 §3. Decisions DEC-019, DEC-013.
+RF-PAZ-003 Patient Research
+Search for patients in the organization through first and last names.
+Acceptance By entering the first letters of the surname, the corresponding patients of the organization are obtained; names remain selectable as distinct persons.
+Status Derived. Scope Both pilots. Source F1 Personal, search by surname; historical function re-proposed.
+RF-PAZ-004 Deactivation with history
+Disable a patient from new activities while preserving authorized historical links.
+Acceptance A disabled patient does not appear on the ordinary list for new enrollments; his previous sessions and records remain available according to the permissions and agreed retention.
+Status Derived. Scope Both pilots. Source F1 Old patients and F2 00:24:46–00:28:03, historical evidence; v0.6 §3. Decisions DEC-019.
+RF-PAZ-005 Personal unavailability
+Record patient indications on unavailability and possible first useful availability, distinguishing dates that are certain and estimated.
+Acceptance If the patient reports unavailability from 24 November, probable end on 27 and first availability certain from 30, the application retains the three indications and respective qualifications separately. If the first availability is not provided, registration remains possible without inventing its value. A probable end or estimated first availability is not presented as certain; their effect on the candidacy follows the rule still to be agreed in DEC-009.
+Status Confirmed. Center scope: group postural exercise. Source S6: first available optionally indicated by the patient with certain/estimated qualification, beginning of unavailability and only likely end. F1 and F2 00:17:02–00:19:28 remain historical references for any further details of availability. Decisions DEC-009.
+AF PRE Individual and group performance
+Group postural exercise only exists in the center. All other performance is individual. The operational characteristics of individual service must be collected in the pilots.
+RF-PRE-001 Classification and scope of performance
+Apply group postural classification exclusively to the center and individual classification to each other's performance.
+Acceptance In the single profile a performance cannot be configured as a group; in the center a performance other than the postural is individual. No alternative classification enables individual recoveries.
+Status Confirmed. Scope Both pilots. Source S3; S5 maintains perimeter.
+RF-PRE-002 Performance sheet
+Describe each performance through an operational card with duration, location and resource needs.
+Acceptance For two representative performances of the center, different durations and resources are available; the home visit does not require the census of a room in the center. The values come from the pilot, not from presumed clinical values.
+Status Derived. Scope Both pilots. Source S2 (activities and resources); v0.6 RF16 and D10, proposal. Decisions DEC-002.
+RF-PRE-003 Registration of the service provided
+Record the actual delivery of an individual service separately from your reservation.
+Acceptance A canceled appointment is not provided. Confirming a performance updates the activity you have been using without automatically marking a receipt received.
+Status Derived. Scope Both pilots. Source S3 (payment as far as used); v0.6 RF25.
+AF RIS Resources and Availability
+The center shares therapists, rooms and machinery. The postural occupies a therapist and a room for the entire session; the other durations of use are a decision of the performance catalog.
+RF-RIS-001 Resource Inventory
+Census the resources of the center with identity, category and usable capacity.
+Acceptance Two rooms and two specimens of the same machine are distinguishable resources. The pilot's inventory contains four therapists; the administrator is not automatically added to the disbursing resources.
+Status Derived. Center Scope. Source S2; v0.6 RF18 and D10. Decisions DEC-002.
+RF-RIS-002 Availability calendar
+Record resource availability and unavailability intervals.
+Acceptance An absent therapist and a maintenance machine are unavailable at their respective intervals; reservations already involved are recognizable and are not silently canceled.
+Status Derived. Scope Both pilots. Source S2; v0.6 RF18–RF19, proposal. Decisions DEC-002, DEC-010.
+RF-RIS-003 Controlling Resource Capacity
+Prevent assignments that exceed the available capacity of a resource in the same range.
+Acceptance Two therapists require the same exclusive machinery at the same time: one booking succeeds. Two services with distinct and available resources can be confirmed instead.
+Status Derived. Single Professional's Center and Agenda Scope. Source S2 (limited and shared resources); v0.6 P02, proposal.
+RF-RIS-004 Intervals of individual resource use
+Apply to individual service the agreed employment ranges for each resource.
+Acceptance Once a sample performance is detected, the machinery is engaged in the expected stage and the therapist in the stated intervals; the app does not assume the free therapist during the use of the machinery.
+Status To be defined. Scope Individual service of the center. Source S2; v0.6 §3 Performance and D10: details to be collected. Decisions DEC-002.
+AF AGE Individual agenda and reservations
+Individual reservations are common to the two pilots. Functional controls must avoid partial commitments, overlaps and, in the home, sequences incompatible with travel.
+RF-AGE-001 Complete booking of the service
+Confirm an individual booking only when all of its necessary commitments can be acquired together.
+Acceptance If the room is free but the required machinery is occupied, the booking is not confirmed and does not hold the room or the therapist.
+Status Derived. Scope Both pilots. Source S2; v0.6 RF19 and P02, proposal.
+RF-AGE-002 Compatibility of patient commitments
+Prevent the presence of the same patient in temporarily incompatible appointments.
+Acceptance The patient already booked from 10am to 11am does not receive a second superimposed reservation in the organization, even when they change therapist and performance.
+Status Derived. Scope Both pilots. Source v0.6 RF19, proposal necessary for the consistency of the calendar.
+RF-AGE-003 Rescheduling without reservation loss
+Keep the original reservation when the rescheduling attempt cannot be completed.
+Acceptance Moving to a busy resource interval fails and the original appointment retains date and resources; a successful move frees up the previous interval.
+Status Derived. Scope Both pilots. Source v0.6 RF19 and P06, proposal.
+RF-AGE-004 Cancellation of individual service
+Cancel an individual service by releasing its agenda commitments without generating a recovery.
+Acceptance After an individual visit has been canceled, the intervals become available and no make-up entitlement appears. A benefit provided is not automatically recorded.
+Status Derived. Scope Both pilots. Source S3 (no individual recovery); v0.6 RF25, proposed implementation.
+RF-AGE-005 Place of the home visit
+Associate the home visit with the actual place of the appointment without requiring a downtown room.
+Acceptance The professional book a visit to the home indicated by the patient using himself as the sole supplying resource; the place can be consulted on the calendar of the day.
+Status Derived. Single Professional Scope: Individual Benefits. Source S2 (predominant home activity); v0.6 RF17.
+RF-AGE-006 Compatibility of transfers
+Check the feasibility of moving between the home visit and adjacent appointments.
+Acceptance With the end of the visit prior to 10:00, visit following 10:20 and a declared transfer of 30 minutes, the sequence is reported as incompatible. The check considers both provenance and destination.
+Status To be defined. Single Professional Scope: Individual Performance. Source S2; v0.6 RF17 and P01; proposed travel rules. Decisions DEC-003.
+RF-AGE-007 Consultation of the day of operation
+Show the operator the calendar of the day with appointments and commitments of the relevant resources.
+Acceptance The professional sees visits and places; the center sees individual services and group sessions, distinguishing reservations, cancellations and activities carried out. A filter for therapist does not change appointments.
+Status Derived. Scope Both pilots. Source S1–S2; F1 Attendance/Absences, Historical Support; v0.6 §1.
+AF GRP Group Postural Gymnastics
+The center postural uses ordinary groups with a recurring calendar. Capacity 20 and frequency twice a week are distinct parameters. Closures and subsequent changes require explicit rules.
+RF-GRP-001 Ordinary group calendar
+Define for each ordinary group weekly days and recurring times.
+Acceptance One group may have Wednesday at 18:30 and Saturday at 08:30; the two occurrences maintain the identity of the group without imposing the same time in the two days.
+Status Confirmed. Center scope: group postural exercise. Source S4 (ordinary calendar confirmed); F2 00:03:07–00:05:53 as description recalled.
+RF-GRP-002 Configurable seating capacity
+Apply the seating capacity configured for the center, initially taking 20 seats.
+Acceptance With 19 seats occupied a reserve brings employment to 20; a competing request does not get the twenty-first. The old exception 8/9 is not applied.
+Status Confirmed. Center scope: group postural exercise. Source S3 (20 as configurable intake); v0.6 RF08.
+RF-GRP-003 Full commitment of the therapist
+Engage only one therapist for the entire duration of the postural exercise session.
+Acceptance A session from 09:00 to 10:00 prevents other assignments of the therapist in that interval, regardless of the number of participants present.
+Status Confirmed. Center scope: group postural exercise. Source S3, explicit requirement.
+RF-GRP-004 Whole-room commitment
+Engage one room for the entire duration of the postural exercise session.
+Acceptance The sitting room from 09:00 to 10:00 is not assignable at the same time as another activity, although in the postural remain free seats.
+Status Confirmed. Center scope: group postural exercise. Source S3, explicit requirement.
+RF-GRP-005 Ordinary participations from registration
+Generate the ordinary participations provided by the group membership during the subscription period.
+Acceptance A patient enrolled in the Monday/Thursday group for December appears in the actual occurrences during that period; eight fixed monthly holdings are not automatically produced.
+Status Derived. Center scope: group postural exercise. Source S3–S4; v0.6 RF24 and §3, implementation model. Decisions DEC-004.
+RF-GRP-006 Absence that only frees the place
+Making available the place of an ordinary registered participation as absent, while maintaining the common commitments of the session.
+Acceptance In a 20-seat session with two ordinary absences, two usable seats are found; therapist and room remain engaged for the entire interval.
+Status Derived. Center scope: group postural exercise. Source S3; F2 00:10:13–00:11:36, historical support; v0.6 P03. Decisions DEC-010.
+RF-GRP-007 Closing days and calendar
+Apply to the calendar the closing days agreed by the center.
+Acceptance The marking of a closure prevents new ordinary sessions on the day concerned. For already booked occurrences, the effect to be managed is shown, without automatically transforming all patients into personal absences.
+Status To be defined. Center scope: group postural exercise. Source F1 Calendar, historical source; S4 on cancellations; v0.6 D01 and D07. Decisions DEC-004, DEC-015.
+RF-GRP-008 Recording of group attendance
+Record the individual participant's presence or absence at the group session.
+Acceptance For a session held, ordinary present, personal absences and recovering participants are distinguishable; repeating the rescue of the same outcome does not increase the counts.
+Status Derived. Center scope: group postural exercise. Source F1 Attendance/absences, historical; S3–S5 require the distinction of outcomes. Decisions DEC-010.
+AF ABB Monthly Subscriptions
+Monthly and early registration are acquired decisions. The validity of the subscription is distinct from the date of registration and receipts. Exceptions to the calendar month and renewal methods remain to be defined.
+RF-ABB-001 Monthly subscription duration
+Manage a one-month subscription period, normally coinciding with the calendar month.
+Acceptance An ordinary December subscription records the period December 1–31. A non-solar period requires the rule explicitly agreed upon, without being calculated by assumption.
+Status Confirmed. Center scope: group postural exercise. Source S4 (monthly, normally a calendar month). Decisions DEC-005.
+RF-ABB-002 Sign up for the next month
+Register for the current month for the next month's subscription.
+Acceptance Registration registered on 20 November normally covers the period 1–31 December and does not make a subscription active in November; the date of collection can be distinguished.
+Status Confirmed. Center scope: group postural exercise. Source S4, explicit requirement. Decisions DEC-005.
+RF-ABB-003 Configurable weekly frequency
+Apply the weekly routine frequency configured for the center program, initially taking two sessions.
+Acceptance The configuration indicates two weekly ordinary sessions; a cap of two monthly recoveries is not derived nor of two total attendances in the week including recoveries.
+Status Confirmed. Center scope: group postural exercise. Source S3–S4; S5 keeps the recovery chain separate.
+RF-ABB-004 Validity and origin of ordinary holdings
+Keep the link between ordinary participation, subscription and applicable program in the period of origin.
+Acceptance After the January renewal, an ordinary December session continues to refer to the December subscription and configuration; a change in the schedule does not reassign it to the new period.
+Status Derived. Center scope: group postural exercise. Source S4–S5; v0.6 §3 and D12, derived tracking. Decisions DEC-016.
+AF REC Personal rights and recoveries
+Personal right arises from a single ordinary absence covered by subscription and a recovery presence satisfies it. After the first make-up session missed, the same still valid right falls under new priority for a second and last recovery. The refusal initiates a new offer without consuming the chain; Failure to respond at the end of the proposal makes the right to be revoked. This lawsuit is distinct from the end of the subscription and absence to the last recovery.
+RF-REC-001 Scope exclusive to recoveries
+Allow personal recoveries exclusively for the center group postural.
+Acceptance A request for a home visit or individual service of the center shall be refused without creating a right, proposal or recovery reservation; the same check shall apply to an imported transaction.
+Status Confirmed. Center scope: group postural exercise. Source S3; S4–S5 confirm scope.
+RF-REC-002 Right from ordinary personal absence
+Generate the make-up entitlement from personal absence to an ordinary participation covered by the subscription.
+Acceptance Marta's personal absence from a valid ordinary session generates a right linked to that session and to that subscription. A cancellation of the center follows RF-ANN-001 and does not generate personal absences.
+Status Confirmed. Center scope: group postural exercise. Source S3 (origin of law); S4 (separate annulment); S5. Decisions DEC-010.
+RF-REC-003 Uniqueness of the original law
+Maintain a single identifiable right for the same ordinary absence.
+Acceptance Repeated saving of absence returns the existing right. Absence at the first make-up session retains that right and does not generate a new chain with a zero limit.
+Status Derived. Center scope: group postural exercise. Source S5; v0.6 §3 and P08/P14, implementation needed.
+RF-REC-004 FIFO Order
+Assign make-up seats following order FIFO of eligible rights, with initial priority from the notice of absence and new priority to the possible return provided for by RF-REC-014.
+Acceptance At the first entry, if A communicates the absence to 09:00 and B to 09:30, A precedes B when both are eligible, even if A is recorded after B. After the first make-up session missed, the reentry moment is used instead according to RF-REC-014. An entitlement excluded by incompatibility retains the priority applicable for the next compatible session. Playoffs are deterministic; Concrete key and management of multiple patient rights remain in DEC-007.
+Status Confirmed. Center scope: group postural exercise. Source S4: always FIFO. S6: initial priority from communication, deterministic play-offs and preservation for the non-compatible. S7: new priority from the time of re-entry after the first make-up session missed. Decisions DEC-007, DEC-008.
+RF-REC-005 Suitability of the host session
+Select the host sessions by applying the approved compatibility criteria for the patient and the right.
+Acceptance In the validated case set, a session incompatible with the patient's unavailability is excluded. If the patient is confident about first availability from November 30, a session on November 29 is not compatible with this indication. The only likely end of unavailability or an estimated first availability is not presented as certain availability: their effect on the candidacy remains to be agreed in DEC-009. Cases of ordinary day, early recovery and never-busy seat each maintain an outcome to be agreed before testing.
+Status To be defined. Center scope: group postural exercise. Source S6: the patient can indicate the first useful availability, distinguishing certain and estimated data; the end of unavailability may only be probable. S4: FIFO. F1/F2 and v0.6 D06 remain historical references for the additional eligibility criteria. Decisions DEC-009, DEC-010.
+RF-REC-006 Reserve the place for a proposal
+Reserving a seat temporarily by associating it with a proposal and its right.
+Acceptance A valid proposal on the last seat makes it unavailable to the other proposals; the same entitlement does not support two competing active reserves. Therapist and room remain those of the session.
+Status Derived. Center scope: group postural exercise. Source v0.6 §3 Proposal and §5, implementation proposal consistent with S3–S5. Decisions DEC-011.
+RF-REC-007 Confirmation of the recovery booking
+Convert valid acceptance of a proposal into a single recovery reservation during the period of the original subscription.
+Acceptance Valid acceptance confirms the booking by replacing the booking; a duplicate response does not add seats. A January session is not booked for a December right even with an early response. After the end of the proposal without an answer, a late acceptance is refused even if the seat is still free, because proposal and right have lapsed; the right is not reactivated.
+Status Derived. Center scope: group postural exercise. Source F2 00:44:23–00:48:05, historical objective; S4–S5; v0.6 §5, proposed implementation. S7: decay of proposal and right to the unanswered term. Decisions DEC-011, DEC-012.
+RF-REC-008 Satisfaction with a single presence
+Close the right as satisfied when the patient attends a related make-up session.
+Acceptance If Marta attends the first make-up session, the right is satisfied and does not allow another recovery for the same absence. The reservation alone does not produce this outcome.
+Status Confirmed. Center scope: group postural exercise. Source S5 (a single performance substitute used).
+RF-REC-009 Single recovery after first missed
+Allow only one subsequent recovery when the patient is missing for personal reasons at the first make-up session.
+Acceptance After the personal absence at the first make-up session, the same entitlement allows the second and last recovery within the original deadline. Recording again the first absence does not consume another level.
+Status Confirmed. Center scope: group postural exercise. Source S5; S4 maintains the original deadline.
+RF-REC-010 Decadence after last absence
+To make the right decay when the patient is missing for personal reasons even to the second and last recovery.
+Acceptance After the absences to the first and second recovery, a third reservation for the same ordinary absence is refused with a reason of forfeiture due to exhaustion of the chain.
+Status Confirmed. Center scope: group postural exercise. Source S5, explicit rule.
+RF-REC-011 Expires with the original subscription
+Deteriorating residual personal rights at the end of the original subscription.
+Acceptance At the end of the December subscription, an unsatisfied right becomes unusable even if Marta missed the first make-up session and has not yet carried out the last; the historian remains available.
+Status Confirmed. Center scope: group postural exercise. Source S4; S5 maintains this term. Decisions DEC-005.
+RF-REC-012 Renewal without reactivation of rights
+Prevent renewal or change of configuration from reactivating concluded rights or zeroing their chain.
+Acceptance The January renewal does not reactivate the December expired right. A separate ordinary absence of the new period may have its own right; it is not a restart of the previous one.
+Status Derived. Center scope: group postural exercise. Source S4–S5; v0.6 D12 and P14, derived implementation. Decisions DEC-016.
+RF-REC-013 Separation between proposals and absences from recoveries
+Apply to the outcomes of the proposal the confirmed effects: new proposal compatible after an explicit rejection, forfeiture of proposal and right to the term without response, without consuming the S5 chain.
+Acceptance If Marta refuses P1, P1 closes and the system searches for a new compatible proposal on the same entitlement; in the absence of compatible posts the right remains pending. The rejection retains the FIFO priority and does not count as an absence to a recovery. If Marta does not respond, before the P1 term it remains unchanged and is not replaced; the term validated without response expires P1 and the right, even if the subscription has not yet ended. The cause remains distinct from the end of the subscription. These outcomes do not consume the S5 chain and apply to both the first make-up session and the last one.
+Status Confirmed. Center scope: group postural exercise. Source S5: the chain concerns missed make-up sessions. S6: distinct and separate outcomes from the chain. S7: new proposal after rejection; proposal unchanged until the end without response and then forfeit both the proposal and the right. Decisions DEC-012, DEC-011.
+RF-REC-014 Return to FIFO after first missed recovery
+Reinsert the still valid right pending the last recovery with a new FIFO priority based on the instant of re-entry into the queue.
+Acceptance Marta had initial priority at 09:00 and A at 10:00. If Marta returns to 12:00 after absence at the first make-up session and A is still waiting, A precedes Marta; a new right with priority to the 13:00 follows it, with equal fitness. Repeating the same event or restarting the application does not move Marta again. Origin, limit of last recovery and expiration of the subscription remain unchanged; Any draws follow DEC-007.
+Status Confirmed. Center scope: group postural exercise. Source S4–S5: FIFO, same right and one last recovery. S7: Marta takes on a new priority based on the instant of re-entry into the queue. Decisions DEC-008, DEC-007.
+RF-REC-015 Correction of attendance and absences of recovery
+Managing the rectification of a make-up session outcome in accordance with an explicit procedure that exposes the effects on the right.
+Acceptance Before correcting a registered presence by mistake, the operator sees the bookings and the states concerned; the validated outcome does not duplicate the right nor hides a previous assignment.
+Status To be defined. Center scope: group postural exercise. Source v0.6 D02, D07 and §3: corrections not yet defined. Decisions DEC-010, DEC-001.
+AF ANN Centre cancellations and additional seating
+A cancellation of the center produces an additional session distinct from existing personal recoveries and subscriptions. Beneficiaries, especially in the presence of absentees already declared or guest recoveries, are not yet defined.
+RF-ANN-001 Automatic creation of additional seat
+Automatically create an additional seat outside of existing subscriptions when the center cancels a postural seat.
+Acceptance The cancellation of the group session produces a new attached additional session; it does not produce a series of personal absences or FIFO rights for all participants.
+Status Confirmed. Center scope: group postural exercise. Source S4, explicit decision.
+RF-ANN-002 Uniqueness and origin of the additional session
+Keep one additional session for the same original cancellation.
+Acceptance Two repeated requests or competitors for cancellation of the same occurrence identify the same additional session; the historian allows to trace the canceled session.
+Status Derived. Center scope: group postural exercise. Source S4; v0.6 RF26 and P12, derived implementation.
+RF-ANN-003 Additional sitting schedule
+Manage the additional session as planned until an interval and the necessary resources are assigned.
+Acceptance The additional session is created without a date; it becomes scheduled only after the verification of a therapist, a room for the entire duration and compatible capacity. A timetable is not automatically deducted and the end of the original subscriptions does not automatically cause the session to be scheduled to decay. Responsibility, any autonomous limits and subsequent cancellations remain in DEC-015.
+Status Confirmed. Center scope: group postural exercise. Source S4: additional session outside existing subscriptions. S3: postural resources. S6: immediate creation to be planned and subsequent assignment verified, without automatic application of personal deadline. Decisions DEC-015.
+RF-ANN-004 Conservation of original participants
+Retain the situation of attendance at the session at the time of its cancellation.
+Acceptance If the group changes members before the additional session, the expected ordinary, absent persons already declared and the guest recoveries of the canceled session remain identifiable.
+Status Confirmed. Center scope: group postural exercise. Source S6: use of the situation of the holdings at the time of cancellation and separate assessment by category. S4: separation of the additional session from the personal recoveries. Decisions DEC-014.
+RF-ANN-005 Attribution of additional session benefits
+Attribute attendance to the additional session according to an approved rule that avoids duplicate benefits for the same event.
+Acceptance The benefit decision uses the situation preserved at the time of cancellation. For expected ordinary, absent ordinary and recovering guest, separately agreed outcomes are needed before automatic assignment; no category is allowed or excluded by assumption. No one automatically receives both a new personal right and an unscheduled additional benefit.
+Status To be defined. Center scope: group postural exercise. Source S4: extra distinct from subscriptions. S6: snapshot, decision by category and no double implicit benefit confirmed; category outcomes, next cycle and economic conditions yet to be specified. Decisions DEC-014, DEC-015, DEC-006.
+AF COM Communications and Responses
+The goal is to propose recoveries and acquire answers without losing control of exceptions. Response times, actual channel and contact conditions must be validated; the demo uses a simulation.
+RF-COM-001 Sending of make-up offers
+Send the system-generated valid make-up offer to the relevant recipient.
+Acceptance A ready proposal produces a message containing session and reference to the proposal; the sending is not made for an expired right or for a recipient not enabled to the channel.
+Status Derived. Center scope: group postural exercise. Source F1 Recoverys; F2 00:44:23–00:48:05, historical target; v0.6 §6. Decisions DEC-013.
+RF-COM-002 Association of the response to the proposal
+Associate any acquired response to the proposal and the patient to whom it relates.
+Acceptance A response to the P1 proposal does not modify P2, although the same phone is used for two patients; an ambiguous response is shown as being handled and not interpreted as certain acceptance.
+Status Derived. Center scope: group postural exercise. Source F2 00:46:58–00:50:36; v0.6 §3 Message and §6, proposal. Decisions DEC-013.
+RF-COM-003 Assisted response management
+Allow the authorized operator to record the response obtained by manual assistance or contact.
+Acceptance For the patient without WhatsApp, the operator records the telephone response on the correct proposal; the same place, right and expiry controls as the automatic acceptance are applied and the operator is identified.
+Status Derived. Center scope: group postural exercise. Source F2 00:49:20–00:50:36, historical requirement; v0.6 RF11. Decisions DEC-001, DEC-013.
+RF-COM-004 Response and release of the reserve
+Determine the response time and the release of the reserve according to the validated time window.
+Acceptance On a validated time window, the original proposal remains unchanged before the unanswered deadline; at the end of the proposal and the right according to RF-REC-013 expire and the reserve is released. The test distinguishes this term from the end of the subscription, delivery and cases 18:59, 19:00, after 7 pm and sitting at 08:30 the next day. Initial event and duration remain DEC-011: they are not automatically deduced from the historical rule.
+Status To be defined. Center scope: group postural exercise. Source F1 General criteria (two hours and derogation 19–10); v0.6 D04: still open time details in DEC-011. S7: unanswered term effects confirmed in DEC-012. Decisions DEC-011, DEC-012.
+RF-COM-005 Handling delivery errors
+Report undelivered messages to the operator by distinguishing them from the patient's waste.
+Acceptance A failed submission appears as a miscommunication; in itself it does not become a recovery absence and does not satisfy or void the right. If and when the deadline in case of non-delivery remains in DEC-011. When a validly applicable deadline runs unanswered, the forfeiture of proposal and right provided for in RF-REC-013 shall apply.
+Status Derived. Center scope: group postural exercise. Source v0.6 §6, D04 and event table, proposal. S7: forfeiture for failure to respond to qualified deadline; term conditions in case of failure to deliver yet to be defined. Decisions DEC-011, DEC-013, DEC-012.
+RF-COM-006 Preferences and Contact Permission
+Manage the explicit status of the contact authorization and its possible revocation by recipient and channel.
+Acceptance The telephone number or subscription alone does not make a recipient authorized. A revocation prevents new automatic mailings on the channel; the operator sees the case and only uses permitted methods.
+Status Derived. Center scope: group postural exercise. Source v0.6 §6 WhatsApp integration, derived requirement; channel conditions to be verified. Decisions DEC-013, DEC-019.
+AF PAG Disbursement and receipts
+Individual benefits are paid for as much as they are used; the postural uses a monthly subscription. Amount due, disbursement and collection are made separately. Rates, deadlines and treatment of additional sessions remain to be defined.
+RF-PAG-001 Performance compensation
+Associate individual consideration with the patient's actual benefits.
+Acceptance The individual benefit recorded as paid enters the summary of the benefits enjoyed; an canceled benefit does not automatically generate the same charge. Any penalties require a separate requirement.
+Status Confirmed. Scope Both pilots. Source S3 (payment as far as used). Decisions DEC-006.
+RF-PAG-002 Separate collection recording
+Register the payment as an event distinct from the registration and delivery of the service.
+Acceptance A collection records the amount, date and relevant reference; providing a service does not automatically create that event. A December payment may have a different registration date than the period covered.
+Status Derived. Scope Both pilots. Source S3–S4; F1 Payments, historical support; v0.6 RF25. Decisions DEC-006.
+RF-PAG-003 Subscription economic bonds
+Determine the sums due for the subscription under the approved economic conditions.
+Acceptance After the tariff and deadline is defined, the summary separates due and cashed. Neither an unagreed morosity block is automatically applied on the historical day 10.
+Status To be defined. Center scope: group postural exercise. Source S3–S4; F1 Payments (historical); v0.6 D09. Decisions DEC-006.
+RF-PAG-004 Correction of economic movements
+Allow the authorized rectification of an economic movement while preserving its retreadability.
+Acceptance Correcting an amount entered by mistake shows the previous value, the correct value and the author; the summary reflects the validated effect only once.
+Status Derived. Scope Both pilots. Source F1 Insertion and modification of payments, historical function; v0.6 RT04, proposal. Decisions DEC-001, DEC-006.
+AF REP Consultation, reporting and export
+Consultation and reporting must use the same events as operations. Counts distinguish planned, performed, patient presence, professional hours and rule of law. Formats and final indicators require agreement.
+RF-REP-001 Consultation of historical periods
+Consult historical events by filtering them by period without restoring an archive instead of the current data.
+Acceptance Selecting December of the previous year shows the events of that period without canceling or replacing those of the current year.
+Status Derived. Scope Both pilots. Source F2 00:24:46–00:28:03, historical orientation; v0.6 RF15. Decisions DEC-019.
+RF-REP-002 Patient's recovery situation
+Show the patient the situation of each entitlement and related make-up sessions.
+Acceptance The card distinguishes original absence, first recovery, eventual last, proposals, reservations, presence and reason for conclusion. An expired right is not shown as still available.
+Status Derived. Center scope: group postural exercise. Source F1 Situation recoveries; S3–S5; v0.6 §3 and §5.
+RF-REP-003 Activity Counts
+Produce activity counts by distinguishing planned sessions, sessions performed, therapist's attendance and time.
+Acceptance On two scheduled sessions of which a turn with 20 present, the report shows a turn and 20 appearances, without confusing them. A second rescue does not double the therapist's activity.
+Status Derived. Scope Both pilots. Source F1 Calendar and Utility, historical; v0.6 D01 and RT04. Decisions DEC-004, DEC-020.
+RF-REP-004 Data export and printing
+Produce exportable or printable copies of the authorized views while maintaining the necessary references to interpret them.
+Acceptance In the agreed format, the situation of the exported patient retains a link between absence, entitlement and recovery and agrees with the current view; it does not include data from another organization.
+Status Derived. Scope Both pilots. Source F1 prints; F2 00:28:03, export; v0.6 RT10. Decisions DEC-020, DEC-019.
+AF CFG Rules Configuration
+The center configures the rules and the application executes them. The supported parameters are distinct from the domain boundaries already acquired: a configuration does not enable individual recoveries nor does it transform the chain into two sessions enjoyed.
+RF-CFG-001 Application of configured parameters
+Apply the configured parameters for the center to operations within the confirmed domain constraints.
+Acceptance An authorized change in seating capacity for new seats changes the control of the seats of the center concerned without changing the ordinary frequency, chain of recoveries or configuration of another center.
+Status Confirmed. Center scope: group postural exercise. Source S2 (configurable rules applied); S3–S5 (parameters and invariants). Decisions DEC-016.
+RF-CFG-002 Validation before publication
+Prevent the publication of an incomplete, inconsistent or incompatible configuration with the operational profile.
+Acceptance A draft that enables recoveries for individual service, uses ineligible capacity, or omits a necessary rule is rejected with a readable pattern; the previous valid configuration remains applicable.
+Status Derived. Center scope: group postural exercise. Source S2–S5; v0.6 RF21–RF22 and §6, implementation proposal. Decisions DEC-016.
+RF-CFG-003 Version and the rules run
+Associate any operational decision with the applicable version of the rules and its effective.
+Acceptance A new version does not automatically rewrite the outcome of a previous proposal; the operator can identify the version used. Any migrations follow the explicit DEC-016 decision.
+Status Derived. Center scope: group postural exercise. Source S2; v0.6 D12 and §6, proposal. Decisions DEC-016.
+RF-CFG-004 Simulation without operational effects
+Simulate a configuration on test cases without producing bookings or operational communications.
+Acceptance Simulation of the same case and version returns the same outcome as the operating evaluator, but does not take up seats and does not send real messages.
+Status Derived. Center scope: group postural exercise. Source S1 (demonstration); S2 (applied rules); v0.6 RF22, proposed.
+RF-CFG-005 Explanation and tracking of decisions
+Make the motivations of automatic decisions and authorized changes re-constructable.
+Acceptance For a recovery the operator sees origin, version, reason for compatibility or exclusion and its outcome; for a derogation or correction he sees who performed it, when and with what motivation.
+Status Derived. Scope Both pilots. Source S1 (evidence); v0.6 CS04 and RT04, proposal. Decisions DEC-001, DEC-019.
+AF OPS Exercise requirements
+This section expresses observable operational needs, without choosing technology or hosting. Service levels and retention are still open decisions; restoration is distinct from export for the user.
+RF-OPS-001 Restoring Service and Data
+Make the operational data necessary to resume the pilots' work re-establishable.
+Acceptance A restore test reconstructs appointments, subscriptions, rights, proposals, and consistent configurations; maximum data loss and recovery time are compared with the approved targets in DEC-018.
+Status Derived. Scope Both pilots. Source v0.6 RT06 and §8, proposed need for continuity. Decisions DEC-018.
+RF-OPS-002 Automations without open screen
+Perform the intended automations in service windows even when no screen is open.
+Acceptance With all screens closed, a proposal reaches its own deadline and is managed according to the approved rule; upon reopening the operator sees the outcome without having to manually start the process.
+Status Derived. Center scope: group postural exercise. Source S2 (applied rules); v0.6 §8, derived requirement. Decisions DEC-017, DEC-018.
+RF-OPS-003 Use from a fixed location and phone
+Allow the main flows from a fixed location and phone with understandable states to take place.
+Acceptance On the agreed devices an operator records an absence and consults the relative outcome; presence, absence and recovery remain distinguishable even without relying only on colors.
+Status Derived. Scope Both pilots. Source F1 General rules, historical source; v0.6 RT07, proposal to be verified in pilots.
+RF-OPS-004 Continuity during interruptions
+Manage connection interruptions according to an agreed operational profile for each pilot.
+Acceptance For the trial interruption it is explicit which activities are available, deferred or prevented and how they resume; no interface shows how definitively confirmed an unacquired reservation.
+Status To be defined. Scope Both pilots. Source F1 stand alone, ambiguous and historical; S2; v0.6 D08. Decisions DEC-017.
+RF-OPS-005 Retention and management of personal data
+Apply an approved policy of storing and managing personal data for the different categories of records.
+Acceptance On trial data with agreed terms, the authorized operator distinguishes stored, limited or deleteable data; no subscription expiration automatically erases the history. Requests on the data follow an identified procedure.
+Status To be defined. Scope Both pilots. Source v0.6 §7; specific purposes and terms not confirmed by project sources. Decisions DEC-019.
+AF DEMO Public demonstration and verification in pilots
+The project has three simultaneous objectives: publishable professional evidence, verification in the two pilots and reuse between organizations. The demo must show real product behavior with synthetic data; publication of the code and online hosting have been distinct.
+RF-DEMO-001 Reproducible demonstration start
+Allow an evaluator to start and use the demo by following reproducible instructions.
+Acceptance From a clean copy of the project, with the documented prerequisites, the evaluator starts the demo and completes the scenario driven without real WhatsApp accounts.
+Status Derived. Scope Public portfolio and demo. Source S1 (public port); v0.6 CS01, derived criterion. Decisions DEC-021.
+RF-DEMO-002 Two synthetic demonstration organizations
+Provide two demonstration organizations with people, contact details and synthetic activities consistent with pilots.
+Acceptance The demo includes a single professional and a center with four therapists and an administrator; the data is not copied from the real data and allows to verify the separation of organizations.
+Status Derived. Scope Public Portfolio and Demo. Source S1–S3; v0.6 §1 Public Prototype, Proposed. Decisions DEC-021.
+RF-DEMO-003 Restoring Demonstration Scenarios
+Restore demonstration scenarios to a known initial situation.
+Acceptance After a recovery has been made and a booking canceled in the demo, the restoration recreates the declared situation and allows to repeat cases; it does not modify any real operational data.
+Status Derived. Scope Public Portfolio and Demo. Source S1; v0.6 CS01 and §1, proposal.
+RF-DEMO-004 Simulation of the communication channel
+Simulate the communication channel while maintaining the same functional outcomes as the proposals.
+Acceptance The scenario reproduces acceptance, rejection, failure to respond, error and duplicated response without sending real messages; the booking follows the same functional controls as the operating path.
+Status Derived. Scope Public portfolio and demo. Source S1; v0.6 §1 and §6, proposal.
+RF-DEMO-005 Verifiable professional evidence
+Provide evidence linking professional goals, requirements, decisions, and product verifications.
+Acceptance An evaluator follows a scenario from the guide, identifies the requirement and finds the corresponding design decision and verification; limits and assumptions of the demo are stated.
+Status Derived. Scope Public Portfolio. Source S1 (demonstrating skills to companies); v0.6 CS06. Decisions DEC-021.
+RF-DEMO-006 Operational evaluation in the two pilots
+Gather validation outcomes and operational measures from the two pilots to assess utility and reuse.
+Acceptance On agreed cases, the professional and the administrative/operational contact persons of the center record outcome, time, manual steps and problems; the comparison with the current procedure uses initial values and declared thresholds.
+Status Derived. Trials in the two pilots. Source S1 (feasibility and reuse); S2; v0.6 CS02–CS03, proposed method. Decisions DEC-022.
+AF DEC Register of Decisions
+The register distinguishes confirmed decisions from details yet to be agreed upon. S7 closes DEC-008 and DEC-012; DEC-011 retains the definition of response terms. The other entries report confirmation and residual queries where relevant. A confirmed decision remains tracked, but is no longer an open condition in the matrix.
+DEC-001 Roles, Authorisations and Derogations
+What can each role accomplish, including corrections, derogations, economic data and publication of rules?
+Proposal Proposal to be validated: matrix by role and operation with individual identities; the administrator is not a therapist unless explicitly assigned. The derogations do not exceed the capacity and availability constraints.
+Effect Determines permissions, views, assisted management and attribution of responsibilities in the two pilots.
+Affected requirements RF-ORG-003, RF-ORG-004, RF-REC-015, RF-COM-003, RF-PAG-004, RF-CFG-005
+DEC-002 Performance, resources and usage intervals
+What were the duration, resources, required skills and intervals of preparation, use and restoration of individual service?
+Proposal Proposal to be validated: describe two or three sample performances per pilot. Full employment as an explicit hypothesis only where no details are available, without inferring that the therapist is free during a machine.
+Effect Determines availability and conflicts; does not change the confirmed constraint of a therapist and a room for the whole postural.
+Affected requirements RF-PRE-002, RF-RIS-001, RF-RIS-002, RF-RIS-004
+DEC-003 Transfers and margins in the home
+How do you determine travel times, margins, place of departure/return and breaks for the home-visit practitioner?
+Proposal Proposal to be validated: declared times or matrix of zones, controlling both adjacent appointments; no assumed initial dependence on a cartographic service.
+Effect Determines whether a home sequence is viable and what intervals are bookable.
+Affected Requirements RF-AGE-006
+DEC-004 Calendar, closures and annual counts
+What periods, closures, group modification rules and annual counts are needed today, including the eventual historic 72-session threshold?
+Proposal Proposal to be validated: real calendar with explicit occurrences and closures; separate scheduled and performed. Do not automatically activate September/October or threshold 72 of the historical material.
+Effect on ordinary holdings, reports and consequences of closures; the recurring model of groups is already confirmed.
+Affected requirements RF-GRP-005, RF-GRP-007, RF-REP-003
+DEC-005 Exceptions to the calendar month and renewals
+How do non-calendar months work, enrollment in exceptional cases, and manual or automatic renewal work?
+Proposal Proposal to be validated: keep actual dates and periods distinct; for the ordinary case enrollment in the current month to the next calendar month. Any exception requires an explicit rule.
+Effect Determines the operating dates of the subscription and therefore expiry of the entitlements, without reopening the confirmed monthly duration and forfeiture.
+Affected requirements RF-ABB-001, RF-ABB-002, RF-REC-011
+DEC-006 Economic conditions and receipts
+What fees, deadlines, collection arrangements, partial payments and adjustments are to be handled, and what economic treatment does the additional session have?
+Proposal Proposal to be validated: distinguish due, enjoyed and cashed; do not infer immediate payment, day 10, gratuity of the additional session, penalties or blocks for morosity.
+Complete effect economic summaries and administrative flows without introducing tax billing or unsolicited conditions.
+Affected requirements RF-ANN-005, RF-PAG-001, RF-PAG-002, RF-PAG-003, RF-PAG-004
+DEC-007 FIFO: instant, granularity and play-off
+Status Partially confirmed. S7 of 23 November 2026. How do you order the draws concretely and how do you treat more rights than the same patient, using the communication of absence for the first entry and the instant of re-entry provided by DEC-008?
+Confirmed For the first entry, the moment of the absence communication determines the priority FIFO and is distinct from the instant of registration. After the first make-up session missed the priority is updated at the moment of return, according to DEC-008. The play-offs must produce a deterministic order. An entitlement not compatible with a session retains the applicable priority for subsequent compatible occasions.
+To be completed The proposal does not specify the concrete key to the tie-breaker. It remains to be specified the management of more rights of the same patient: the initial question asked it, but the approved proposal did not solve it.
+Affected requirements RF-REC-004, RF-REC-014. Source S7.
+DEC-008 FIFO: re-entry after first missed recovery
+Status Confirmed. S7 of 23 November 2026. What priority does the same entitlement take when it comes back to the queue after the first missed make-up session?
+Confirmed After the personal absence at the first make-up session, the same still valid right assumes a new FIFO priority based on the instant of return to the queue. Origin, expiration of the original subscription and limit of the second and last recovery remain unchanged.
+Implementation Reentry updates the priority of the same still valid right only once; technical repetitions do not produce any other moves. Multiple play-offs and rights remain in DEC-007. The rejection of a proposal is not this re-entry.
+Affected requirements RF-REC-004, RF-REC-014. Source S7.
+DEC-009 Suitability of make-up sessions
+Status Partly confirmed. S6 of November 23, 2026. How are an end to unavailability or first availability assessed only estimated and what further constraints on days, groups, advance and free seats determine the suitability?
+Confirmed The patient can optionally provide an indication of their first useful availability; the application acquires it by distinguishing whether it is certain or estimated. Unavailability has a declared start; The end can only be probable and must retain this qualification. The indication of first availability remains distinct from the end of unavailability and is not a mandatory field automatically obtained from it.
+To be completed The likely end of unavailability or only estimated first availability does not determine for themselves whether a subsequent session is candidateable, possible subject to confirmation or excluded until an update. The days and groups allowed, any early recovery and the use of seats never occupied by members remain to be determined. The new indication does not automatically confirm all historical details about recurring time slots or the exclusion of ordinary days. A chronological search of the first compatible session is a possible application detail to be motivated separately: S6 describes a data provided by the patient, does not impose such an ordering on the matcher.
+Affected requirements RF-PAZ-005, RF-REC-005. Source S6.
+DEC-010 Notice, corrections and personal revocations
+What forewarnings, future absences, outcome adjustments and personal revocations are allowed and with what effect on places already allocated?
+Proposal Proposal to be validated: event classification and correction tracked with preview of the affected links. A corrected error does not generate new rights; conflict resolutions are approved on a case-by-case basis in the model.
+Effect Incidence on availability, chain counts, and reliability of already recorded outcomes.
+Affected requirements RF-RIS-002, RF-GRP-006, RF-GRP-008, RF-REC-002, RF-REC-005, RF-REC-015
+DEC-011 Response Terms and Evening Window
+When does the response deadline start and how do the duration, evening window, minimum notice, non-delivery and expiration of the subscription work?
+Proposal Proposal to be validated: explicit and limited term from the session and subscription. Initial event, duration, evening window and treatment of non-delivery remain to be defined. The two historical hours 19 and 10 and the two hours are not automatically approved values. S7 confirms in DEC-012 the effect of the term without response, not its calculation; the end of the subscription remains a cause of distinct forfeiture.
+Effect Determines when the reserve is released and forfeiture for non-response confirmed by DEC-012 applies, in addition to the treatment of late responses. It does not change the S5 chain or extend the original subscription.
+Affected requirements RF-REC-006, RF-REC-007, RF-REC-013, RF-COM-004, RF-COM-005
+DEC-012 Waste effects and lack of response
+Status Confirmed. S7 of 23 November 2026. What are the effects of explicit refusal and failure to respond to the proposal and the right?
+Confirmed Explicit rejection produces a new, compatible proposal on the same entitlement, without changing the FIFO priority or consuming the S5 chain; If there is no compatible place, the right is on hold. In the absence of a response, the original proposal remains unchanged until the end: both the proposal and the right decay to its unanswered course. This forfeiture is distinct from the end of the subscription and absences to the make-up sessions booked.
+Implementation Initial event, duration and terms of the term remain in DEC-011. The term term run time is interpreted as the deadline for the validly applicable response period to the proposal. The end of the subscription remains a distinct limit and is not extended. A communication error does not amount to a failure to reply alone.
+Affected requirements RF-REC-007, RF-REC-013, RF-COM-004, RF-COM-005. Source S7.
+DEC-013 Channel, recipients and contact authorization
+Which real channel, number/account, response format and contact authorization or revocation procedure will be used?
+Proposal Proposal to be validated: responses to the proposal, patient-separated recipient and human assistance for ambiguity. Check the current condition of the channel; the enabler of contact does not equate to the legal basis of the health data.
+Condition effect real mailings, shared contact management, errors and service costs; demo remains simulated.
+Affected requirements RF-PAZ-002, RF-COM-001, RF-COM-002, RF-COM-003, RF-COM-005, RF-COM-006
+DEC-014 Additional sitting beneficiaries
+Status Partly confirmed. S6 of 23 November 2026. What benefit does each category receive — expected ordinary, absent ordinary, recovering guest — and what state retains the right of the guest?
+Confirmed The assessment uses the situation of the participations at the time of cancellation. The decision must be distinguished by category of participant. New personal right and additional session are not assigned as implicit double benefit for the same event.
+To be completed The results for expected ordinary, absent ordinary and recovering guest are not yet specified. For the guest the treatment of the already committed right and the replacement participation is not yet established. The economic consequences remain subject to DEC-006.
+Affected requirements RF-ANN-004, RF-ANN-005. Source S6.
+DEC-015 Planning and further cancellations of the center
+Status Partly confirmed. S6 of 23 November 2026. Who plans and authorizes the additional session, what eventual autonomous term applies and how do I handle revocation or a further cancellation of it?
+Confirmed The additional session is created immediately as to be scheduled. Date, time and resources are assigned later after verification. The expiration of personal rights at the end of subscriptions is not automatically applied to the additional session. An unlimited automatic chain of additional additional sessions is not deducted.
+To be completed No one chooses and authorizes the planning or its changes. The complete policy for revocation or further cancellation of the additional session is defined. The absence of a deadline deducted from the subscription does not establish a possible maximum autonomous term or all subsequent conditions of use.
+Affected requirements RF-GRP-007, RF-ANN-003, RF-ANN-005. Source S6.
+DEC-016 Publication and enforcement of rules
+Who publishes the configurations, what time frame does it apply and how do you manage pending practices and migrations?
+Proposal Proposal to be validated: unchangeable versions with explicit effect; preview of the practices concerned for a migration. Changes do not reactivate expired rights or reset the original chain.
+Effect Determines responsibility and uniform behavior when switching between versions and programs.
+Affected requirements RF-ABB-004, RF-REC-012, RF-CFG-001, RF-CFG-002, RF-CFG-003
+DEC-017 Installation and operation without connection
+What installation modes and tasks must be available during a connection interruption?
+Proposal No hosting choice taken: collect needs of the two pilots and operational responsibilities. Distinguish local consultation, deferred registration and confirmation of reservations; do not infer offline from the word stand alone.
+Conditional effect service availability, remote use and reconciliation of operations; does not choose a stack.
+Affected requirements RF-OPS-002, RF-OPS-004
+DEC-018 Continuity, Load, RPO and RTO
+What are acceptable service windows, volumes, response times, maximum data loss, and maximum recovery time?
+Proposal Proposal to be validated: measure a sample day and agree on RPO/RTO and thresholds; try a full reset and assign an alarm manager. No numeric value is already approved.
+Effect Makes continuity, performance and recovery operational verifiable without inventing service levels.
+Affected requirements RF-OPS-001, RF-OPS-002
+DEC-019 Retention and protection of personal data
+What data is needed, for what purposes, in what regulatory context and with what retention times and procedures?
+Proposal Proposal to be validated with the relevant managers: minimization by agenda and recoveries, distinct retention categories and authorized procedures. Do not invent legal terms or equate expiration of the data cancellation subscription.
+Personal, historical, records, exports and data requests Conditional effect; does not constitute a final legal assessment.
+Affected requirements RF-PAZ-001, RF-PAZ-002, RF-PAZ-004, RF-COM-006, RF-REP-001, RF-REP-004, RF-CFG-005, RF-OPS-005
+DEC-020 Reports, exports and initial data
+What reports, prints, export formats, and initial data must be available in pilots?
+Proposal Proposal to be validated: report samples and table formats with stable references; separate the exported data from the backup. Sources and quality of any initial import require a reconnaissance before adding a procedure.
+Complete effect outputs and reconciliation criteria without assuming available stampa_gruppi.xls file or unexamined external systems.
+Affected requirements RF-REP-003, RF-REP-004
+DEC-021 Public material and demo conditions
+What material can be public and what conditions govern repositories, licenses and a possible online demo?
+Proposal Proposal to be validated: code and synthetic cases with reproducible instructions; confidential sources and credentials excluded. Separate publication of the repository from the management of a demonstration service on the Internet.
+Effect Defines the publishable perimeter and portfolio prerequisites, without ascribing permissions to disclose real data.
+Affected requirements RF-DEMO-001, RF-DEMO-002, RF-DEMO-005
+DEC-022 Successful test measurements in pilots
+What cases, initial measures and thresholds allow the two pilots to declare the first increment useful?
+Proposal Proposal to be validated: compare the same cases in time, manual steps, errors and exceptions, recording the evaluation of the professional and the administrative/operational contact persons of the center.
+Effect Makes feasibility and reuse observable, avoiding savings percentages without an initial measure.
+Affected Requirements RF-DEMO-006
+AF LIM Perimeter Next
+S3 confirmed exclusion: groups and recoveries for the solo practitioner; recoveries for any individual service.
+Historical rules passed: capacity 8/9, roof of two monthly recoveries and automatic recoverability until the following month.
+Interpretation superseded by S5: chain forfeiture for two proposals or two wastes; two replacement sessions actually enjoyed for the same entitlement.
+Proposed initial perimeter: full clinical record, diagnosis, individual clinical plans, reporting and health integrations are not specified by the sources.
+Proposed initial perimeter: tax billing, tax returns and insurance agreements require a separate analysis; the recording of receipts does not automatically include them.
+Proposed initial perimeter: Complete patient portal and automatic acquisition of free speech absences or voice messages are not confirmed prerequisites.
+Initial proposed perimeter: automatic optimization of home paths and automatic choice of the additional session time are not acquired requirements.
+Proposed initial perimeter: sales, software service billing and complete commercial customer management remain a phase to be assessed by pilots.
+This catalog does not approve service thresholds, legal retention times, details of response terms or additional beneficiaries still present in the DEC register. The effects of rejection and failure to respond are confirmed by S7 in DEC-012.
+The public demo does not require real patient data or sending real messages; the proof of the operating channel remains separate.
+AF GLO Glossary
+Deadline
+Meaning
+Organization
+Scope proposed operational to separate data, users and configurations; corresponds to the solo practitioner or center.
+Pilot
+One of the two real contexts used to verify feasibility; its demonstration representation uses synthetic data.
+Individual service
+Activity related to a single patient, paid for as much as it has been used; it does not generate make-up entitlements.
+Group Postural
+The only planned group activity, only in the center; use a therapist and a room throughout the session.
+Ordinary Group
+Together organized with days and recurring times to which patient enrollments are connected.
+Sitting
+Concrete occurrence of a performance at a date and interval; it is distinct from the recurrence rule.
+Participation
+Patient's connection to the session, with ordinary role, recovery or additional benefit and related outcome.
+Resource Allocation
+Resource commitment for an interval; in the postural therapist and room they are allocated to the session only once.
+Capacity
+Maximum number of participants allowed in the session; working value 20, configurable by center and distinct from weekly attendance.
+Subscription
+A one-month period, normally a calendar month, that connects the patient to the postural program; the ordinary inscription occurs in the previous month.
+Ordinary Frequency
+Number of weekly sessions of the programme, initially two; it is not a monthly share of recoveries nor a fixed number of monthly sessions.
+Personal absence
+Failure to participate in the treatment of the patient according to the modalities to be agreed; it is distinct from cancellation by the center.
+Right to recovery
+The only position generated by a specific ordinary absence covered by the subscription; it allows only one replacement service used and retains the origin.
+Chain of Recovery
+First recovery and, only if missed for personal reasons, a second and final recovery on the same entitlement.
+Satisfied law
+Right concluded because the patient attended one of the admitted make-up sessions.
+Deceased law
+Right no longer usable for the end of the original subscription, absence even at the last recovery or failure to respond within the qualified term of the proposal; the three causes remain distinguishable.
+FIFO
+Priority award criterion for eligible rights: first entry from the moment of the notice of absence; return after the first make-up session missed from the time of re-entry into the queue. Play-offs and granularity remain in DEC-007; re-entry is confirmed in DEC-008.
+Proposal
+Offer of a session to the patient with a response deadline; it does not amount to an accepted reservation or a attended session.
+Reserve
+Temporary commitment of the place and the right for the proposal; confirmation converts it without duplicating employment.
+Additional sitting
+New group session automatically generated by cancellation by the center, external to existing subscriptions; beneficiaries and conditions are to be detailed.
+Reprogramming
+Moving an appointment; for individual service it is not a recovery and does not generate rights.
+Recessed
+Payment actually received and recorded; distinct from service provided, amount due and subscription period.
+Rule confirmed
+Adjust directly acquired by user S1–S7 clarifications; added implementation aspects do not automatically inherit this qualification.
+Derivative requirement
+Responsibility proposed and necessary to implement the acquired needs, distinct from a decision already expressed by the user.
+Open decision
+Appearance requiring choice or additional data before setting a final behavior; the DEC register retains proposal and impact.
+RPO e RTO
+Objectives, still to be agreed, of maximum data loss and maximum operational recovery time respectively.
+
+AF FONTI Sources of project
+F1 Initial analysis APP Customer recoveries and screens
+Source 2025 historical. S1–S7 decisions prevail where they modify the model; F3 summarizes the same meeting as F2 and is not an independent confirmation.
+F2 Transcript of the CFMC comparison of June 7, 2025
+Source 2025 historical. S1–S7 decisions prevail where they modify the model; F3 summarizes the same meeting as F2 and is not an independent confirmation.
+F3 Notes from the same CFMC comparison of June 7, 2025
+Source 2025 historical. S1–S7 decisions prevail where they modify the model; F3 summarizes the same meeting as F2 and is not an independent confirmation.
+S1 Professional portfolio goals, pilot utility and re-use between centers
+S2 Two pilots, shared resources and rules applied by configuration
+S3 Exclusive group post-hours of the center, subscription and personal absences
+S4 Monthly, next month registrations, FIFO, deadline and additional sessions
+S5 One recovery after missed make-up session
+S1–S5 are the user's details recorded in the preliminary analysis v0.6. S6 identifies the clarifications of November 23, 2026 on DEC-007, DEC-008, DEC-009, DEC-012, DEC-014 and DEC-015. S7, of the same day, defines new priority at reentry and rejection and failure to respond effects, closing DEC-008 and DEC-012 in the 1.2 revision. Matrix links use formal IDs; the old RF01–RF26 remain in the preliminary reconstruction.

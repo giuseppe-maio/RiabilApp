@@ -1,319 +1,162 @@
 # RiabilApp
 
-Demo locale **0.11.0** per Windows. Baseline delle analisi **v1.2** del 23 novembre 2026.
+RiabilApp is a rehabilitation scheduling and billing demo for a **home-visit practice** and a **rehabilitation center**. This checkout targets demo 0.11.0 and the November 23, 2026 v1.2 requirements baseline. Developer documentation and commands are in English. The application, sample records, reports and button labels are in Italian.
 
-## Stato effettivo
+## Run a populated demo on Windows
 
-La demo consente di prenotare, spostare e annullare prestazioni individuali
-nello studio domiciliare e nel centro. Dall’agenda si registrano anche la visita svolta,
-la durata effettiva e il corrispettivo. Un secondo comando registra l’incasso.
-Nel centro si pianificano anche le sedute ricorrenti di posturale, si sottoscrivono
-gli abbonamenti mensili, si assegnano i posti e si registrano le presenze.
-Dal registro si comunica un’assenza personale. La coda FIFO assegna i posti di
-recupero disponibili e il simulatore gestisce consegna, risposte e scadenze.
-Quando il centro annulla una seduta, libera stanza, terapista e posti, conserva
-il registro originario e crea una seduta aggiuntiva da pianificare.
-In **Gestione quotidiana** entrambi i profili gestiscono pazienti, recapiti,
-disponibilità e risorse. Il centro può rettificare il registro dopo aver visto
-gli effetti su posti, proposte e diritti di recupero.
-In **Amministrazione** si consultano dovuto, incassi e residui per paziente e periodo,
-si registrano le quote mensili del centro e si esporta o stampa il riepilogo.
-In **Regole e comunicazioni** il centro prepara e simula le versioni della posturale,
-registra i permessi per canale e gestisce consegne, risposte incerte e contatti assistiti.
-Il server assegna l'organizzazione alla sessione e
-PostgreSQL applica Row Level Security. Nel centro sono presenti quattro terapisti
-e un amministratore distinto. Identità e prestazioni sono sintetiche.
-
-## Interfaccia React nei sorgenti
-
-L’accesso apre l’Agenda. Seleziona il nome dell’organizzazione per vedere organico e prestazioni. Sul telefono apri **Menu** per cambiare area o profilo. Le schede in modifica chiedono conferma prima di scartare i dati.
-
-Per ripetere i controlli su una nuova istanza con dati sintetici consulta [Collaudo dell’interfaccia](docs/VERIFICA_UI.md).
-
-## Provare la demo locale 0.11.0
-
-Estrai il pacchetto **RiabilApp-demo-0.11.0.zip**. Apri PowerShell 7.3 o successivo nella cartella che contiene questo README, con Docker Desktop avviato in modalità container Linux. Dalla stessa cartella puoi avviare la prova anche se lavori sui sorgenti.
+Open PowerShell 7.3 or later in this checkout and start Docker Desktop in Linux container mode. The first build needs internet access.
 
 ```powershell
-$prova = ./scripts/avvia-prova.ps1
-$prova.URL
-$prova.Scenari
+$demo = ./scripts/start-demo.ps1
+$demo.URL
+$demo.Scenarios
 ```
 
-Apri l’URL stampato sul computer che esegue Docker. **Entra nello studio** apre l’agenda domiciliare con 12 pazienti sintetici prenotati su cinque giorni. **Entra nel centro** apre l’agenda con altri 12 pazienti, quattro terapisti, stanze e macchinari. Entrambi i profili hanno anche una visita svolta con un incasso nel mese di avvio.
+Open the URL on the computer running Docker. **Entra nello studio** opens the home-visit calendar. **Entra nel centro** opens the center calendar with four therapists, a separate administrator, rooms and equipment. Each profile has 12 synthetic patients scheduled over five weekdays and a completed visit with a payment recorded in the launch month. Use **Cambia profilo** to switch. Select the organization name to see staff and services. On phones, use **Menu** to navigate. Unsaved forms ask for confirmation before you leave.
 
-Premi **+** per inserire una visita o **Sposta** per riprogrammarla. In **Report** puoi scaricare il riepilogo settimanale, i facsimili privacy e consenso, oppure consultare il riepilogo economico. **Cambia profilo** riapre la scelta tra studio e centro.
+Every run creates a separate project and volume. Keep `$demo.Project` to resume it. Use `./scripts/start-demo.ps1 -Port 18081` to select a port. The scenario data includes the following dates.
 
-**SettimanaAgenda** è il lunedì della settimana preparata, quella corrente nei giorni lavorativi e la successiva nel weekend. **GiornoVisite** indica il giorno degli esempi guidati di Alba e Celeste e **MesePosturale** il mese dei gruppi. Ogni esecuzione dello script crea una prova con volume proprio. La prima build richiede una connessione Internet. Per scegliere la porta, ad esempio 18081, usa `./scripts/avvia-prova.ps1 -Porta 18081`.
+| Property | Meaning |
+| --- | --- |
+| `CalendarWeek` | Monday of the populated week, this week on weekdays and next week on weekends |
+| `VisitDay` | Day of the guided visits for Alba and Celeste |
+| `GroupMonth` | Month of the postural exercise groups |
 
-[Guida del pacchetto locale](docs/DEMO_LOCALE.md) · [Prova dello studio](docs/piloti/STUDIO.md) · [Prova del centro](docs/piloti/CENTRO.md) · [Guida al collaudo e alle copie](docs/PILOTI_E_PUBBLICAZIONE.md)
+[Local demo](docs/LOCAL_DEMO.md) · [Practice walkthrough](docs/pilots/PRACTICE.md) · [Center walkthrough](docs/pilots/CENTER.md) · [Pilot testing and backups](docs/PILOTS_AND_DISTRIBUTION.md) · [UI checks](docs/UI_TESTING.md)
 
-## Avviare la demo
+## Publish an update to Aruba
 
-Da PowerShell nella radice del progetto, con Docker Desktop acceso in modalità
-container Linux e Compose disponibile, eseguire il comando seguente. Il primo
-avvio scarica immagini e dipendenze e crea il volume locale.
+A push to `develop` runs the [GitHub checks](https://github.com/giuseppe-maio/RiabilApp/actions/workflows/demo.yml). Publishing is a separate step. After [setting up SSH](docs/VPS_UPDATES.md#set-up-your-existing-ssh-key-once), start Docker Desktop and check a clean checkout in PowerShell.
+
+```powershell
+./scripts/update-vps.ps1 -Action Check
+```
+
+After the check passes, arrange a short interruption and run `./scripts/update-vps.ps1 -Action Update`. The script backs up the database, configuration and old image, then replaces and checks only the app. Use `./scripts/update-vps.ps1 -Action Rollback` to return to the previous image while keeping current data. See [Aruba deployment, testing and recovery](docs/VPS_UPDATES.md#publish-to-aruba) for image pinning, local changes and failure handling.
+
+## Start the base services
+
+To start with the base records only, run the following command from the project root.
 
 ```powershell
 docker compose -f infra/compose/compose.yaml up --build --wait
 ```
 
-Aprire [RiabilApp locale](http://127.0.0.1:18080/). Selezionare **Entra nello
-studio** per vedere la fisioterapia domiciliare. Con **Cambia profilo** si torna
-alla selezione. **Entra nel centro** mostra fisioterapia in studio e ginnastica
-posturale. Il browser riceve gli asset dal backend Java. Il database è accessibile
-sulla rete privata di Compose. Per scegliere un'altra porta impostare ad esempio
-`$env:RIABIL_PORT = '18081'` prima dell'avvio.
+Open [the local app](http://127.0.0.1:18080/). The Java backend serves the compiled UI. PostgreSQL is accessible on the private Compose network. Set `$env:RIABIL_PORT = '18081'` before startup to use another port. The server associates each session with an organization and PostgreSQL enforces row-level security.
 
-Il comando Compose qui sopra avvia i servizi con le anagrafiche di base. Per la settimana popolata e gli esempi di incasso usa lo script della prova.
+## Try the workflows
 
-### Provare l'agenda
+### Individual appointments
 
-1. Nel centro aprire **Nuova prenotazione**, scegliere paziente, ora, terapista,
-   stanza e macchinario, quindi **Conferma prenotazione**. La giornata mostra luogo e risorse.
-2. Provare a prenotare allo stesso orario con l'altro paziente, un altro terapista
-   e un'altra stanza, mantenendo il macchinario già occupato. Il server segnala
-   il conflitto. Scegliere il secondo macchinario per confermare.
-3. Usare **Sposta** o **Annulla** su una voce dell'agenda e indicare il motivo.
-   L'annullamento libera gli impegni e conserva la voce nello storico della giornata.
-4. Nello studio la visita usa il domicilio sintetico del paziente. Una visita di
-   45 minuti alle 09:15 termina alle 10:00. Per l'altro domicilio provare le
-   10:20 e poi le 10:30. La fixture demo prevede 30 minuti tra indirizzi diversi.
+1. In the center choose **Nuova prenotazione**, select the patient, time, therapist, room and machine, then choose **Conferma prenotazione**. The day view shows the location and resources.
+2. Book another patient at the same time with a different therapist and room but the same machine. The server reports a conflict. Select the second machine and confirm.
+3. Choose **Sposta** or **Annulla** and enter a reason. Canceling releases the resources and retains the booking in the day's history.
+4. In the practice, a 45-minute home visit at 09:15 ends at 10:00. Try a visit at a different address at 10:20, then at 10:30. This fixture allows 30 minutes for travel. The pilot travel policy is still open.
 
-### Agenda settimanale e stampe PDF
+### Weekly calendar and PDF reports
 
-All’accesso la demo apre **Agenda → Settimanale**. Con **Giornaliera** puoi consultare anche sabato e domenica.
-La griglia mostra dal lunedì al venerdì della data scelta. Premi **+** nella
-fascia desiderata per prenotare. Per riprogrammare una visita, trascinala sulla
-nuova fascia oppure scegli **Sposta**. Puoi precisare i minuti e confermare il
-motivo del cambio. Il nome del giorno apre la relativa agenda giornaliera.
+The default view is **Agenda → Settimanale**, Monday through Friday. **Giornaliera** also covers weekends. Press **+** in a time slot to book. To reschedule, drag a visit or choose **Sposta**, adjust the minutes and confirm the reason. Select a weekday to open its day view.
 
-Nel centro ogni giorno ha una colonna per stanza. Le fasce occupate mostrano
-visite e gruppi fino all’ora di fine. **Filtra per stanza** si combina con il
-terapista e vale anche per la giornata. Il **+** e il trascinamento propongono
-la stanza della cella scelta.
+In the center each day has a column per room. Visits and group sessions occupy their full time intervals. **Filtra per stanza** works together with the therapist filter in both views. The selected cell supplies the room when adding or dragging a visit.
 
-Nel modulo **Report** scegli il riepilogo della settimana, l’informativa
-privacy con presa visione o il consenso informato alla fisioterapia. Il riepilogo
-si apre anche da **Agenda → Stampe PDF** con la settimana e i filtri selezionati. Nel centro il PDF presenta una sezione per stanza. Per privacy e consenso scegli
-il paziente e verifica nome, domicilio e telefono prima di stampare. I dati provengono da **Gestione quotidiana → Pazienti**.
-Per ottenere una scheda da compilare a mano scegli **Modello vuoto da compilare a mano**. **Stampa** apre la
-stampa del PDF e **Scarica PDF** salva il documento.
+In **Report**, choose a weekly summary, a privacy acknowledgment or consent to physiotherapy. **Agenda → Stampe PDF** carries over the week and filters. The center PDF has a section for each room. For privacy and consent forms, confirm the patient's name, address and phone from **Gestione quotidiana → Pazienti**. Choose **Modello vuoto da compilare a mano** for a blank form. Use **Stampa** to print or **Scarica PDF** to download.
 
-[Modelli e fonti dei facsimili](docs/REPORT.md) · [Verifiche dell’agenda settimanale](docs/AGENDA.md#agenda-settimanale-e-stampe)
+[Sample forms and sources](docs/REPORT.md) · [Calendar tests](docs/CALENDAR.md#weekly-calendar-and-printing)
 
-### Dalla visita svolta all’incasso
+### From visit to payment
 
-1. Entra in uno dei due profili e prenota una visita per **ieri alle 09:00**.
-2. Nell’agenda di ieri scegli **Registra visita svolta**. Indica l’inizio effettivo,
-   il terapista, **50 minuti** e un importo dimostrativo di **65,50 €**. Conferma.
-   La visita compare come **Svolta**, con **65,50 € dovuti** e **0,00 € incassati**.
-3. Quando ricevi il saldo, scegli **Registra incasso**, indica la data di oggi
-   e la modalità (per esempio «Bonifico»). Conferma e riapri la stessa giornata.
-   L’agenda conserva la durata effettiva e mostra **65,50 € incassati** con la data del saldo.
+1. Book a center visit for yesterday at 09:00.
+2. In yesterday's calendar choose **Registra visita svolta**. Enter the actual start, therapist, 50 minutes and a sample fee of €65.50. Confirm. The visit shows **Svolta**, €65.50 due and €0.00 paid.
+3. Select **Registra incasso**, today's date and a payment method such as **Bonifico**. Reopen the day to check the duration, payment and date.
 
-Dall’agenda si salda il residuo in euro della visita. In **Amministrazione** si possono
-registrare anche acconti e rettifiche. L’operatore inserisce
-l’importo e la modalità. Le condizioni economiche dei piloti restano aperte in DEC-006.
+The calendar accepts the full outstanding balance in euros. **Amministrazione** also supports partial payments and corrections. Pilot payment terms remain open under DEC-006.
 
-### Provare la posturale di gruppo
+### Group postural exercise
 
-1. Scegli **Entra nel centro → Posturale di gruppo**. Come **Mese di attività**
-   seleziona **giugno 2026** per provare anche le presenze di sedute già concluse.
-2. Scegli **Nuovo gruppo**, assegna un nome e una stanza, imposta **2 posti** per
-   questa prova e salva il programma con martedì alle 17:00 e giovedì alle 18:00.
-   **Genera sedute del mese** crea le nove sedute di giugno. Ripetere il comando
-   conserva le stesse sedute. Ogni seduta compare anche nell’agenda del giorno.
-3. Scegli **Nuovo abbonamento**, seleziona un paziente e indica **20 maggio 2026**
-   come data di sottoscrizione. Conferma, poi premi **Iscrivi al gruppo**.
-   Il paziente ora compare nel registro di tutte e nove le sedute.
-4. Ripeti per un secondo paziente. Puoi sottoscrivere un terzo abbonamento,
-   ma l’iscrizione segnala i posti esauriti e lascia il paziente da iscrivere.
-5. Seleziona una seduta conclusa e registra un presente e un assente. Il registro
-   mostra un posto libero in quella seduta. Le altre conservano entrambi i posti occupati.
+1. Choose **Entra nel centro → Posturale di gruppo**. Set **Mese di attività** to June 2026 to include past sessions.
+2. Select **Nuovo gruppo**, enter a name and a room, set capacity to two and schedule Tuesdays at 17:00 and Thursdays at 18:00. Save and select **Genera sedute del mese**. The nine sessions also appear in the calendar. Repeating the operation keeps the same nine sessions.
+3. Choose **Nuovo abbonamento**, select a patient and May 20, 2026 as the registration date. Confirm, then choose **Iscrivi al gruppo**. The patient appears on all nine attendance lists.
+4. Repeat for a second patient. A third patient can subscribe, but enrollment reports that the group is full.
+5. For a completed session, mark one patient present and the other absent. That session now has one free seat. Other sessions still have two occupied seats.
 
-La [verifica dei gruppi](docs/GRUPPI.md) descrive concorrenza, isolamento e
-ipotesi del centro. Le migrazioni V6 e V7 si applicano al volume esistente all’avvio.
+The [group checks](docs/GROUPS.md) cover concurrency, isolation and pilot assumptions. On normal startup, migrations V6 and V7 apply to existing volumes that need them.
 
-### Provare i recuperi nel centro
+### Make-up sessions at the center
 
-1. Entra nel centro e apri **Posturale di gruppo**. Scegli un mese futuro con due
-   gruppi dello stesso servizio, almeno un paziente iscritto al primo e un posto
-   libero nel secondo. Genera le sedute di entrambi.
-2. In **Programmi e presenze** scegli una seduta del primo gruppo. Nel registro,
-   premi **Comunica assenza** e conferma l’ora effettiva della comunicazione.
-   Per provare la FIFO, registra anche una seconda assenza con un orario diverso.
-3. Apri **Recuperi e simulatore**. Scegli una seduta successiva compatibile nel
-   mese dell’abbonamento. Per un diritto precedente alla pubblicazione indica i minuti
-   di questa prova. **Simula abbinamento FIFO** mostra i candidati. Premi **Cerca il
-   primo diritto idoneo**. Il simulatore mostra a chi è stato riservato il posto.
-4. In **Regole e comunicazioni → Permessi** registra per il paziente il destinatario
-   sintetico, il permesso per **Messaggio simulato** e la sua evidenza. Torna alla
-   proposta e premi **Simula consegna** e poi **Simula rifiuto**. Se esiste un altro posto
-   compatibile, compare una nuova proposta per lo stesso diritto. Consegnala e
-   accettala. Con **Avanza a fine seduta** puoi poi registrare l’esito.
-5. Per provare il silenzio, consegna un’altra proposta e premi **Avanza al termine
-   della proposta**. Il diritto riporta *Mancata risposta* e il posto torna libero.
-   L’avanzamento interessa tutti i recuperi del centro. Dopo averli conclusi, da
-   **Orologio del simulatore** puoi scegliere **Riprendi tempo reale**.
+1. For a future month, create two groups for the same service. Enroll at least one patient in the first group and leave a seat free in the second. Generate sessions for both.
+2. Under **Programmi e presenze**, open a session and select **Comunica assenza**. Enter when the patient actually notified the center. For a FIFO test, record a second absence with a different notification time.
+3. Open **Recuperi e simulatore**, select a later compatible session in the subscription month and enter test minutes if the entitlement predates the policy. **Simula abbinamento FIFO** previews eligible patients. **Cerca il primo diritto idoneo** holds the seat.
+4. Under **Regole e comunicazioni → Permessi**, record the synthetic recipient, permission for **Messaggio simulato** and supporting evidence. Return to the offer, choose **Simula consegna**, then **Simula rifiuto**. If an alternative exists, deliver and accept the new offer for the same entitlement. After **Avanza a fine seduta**, record attendance.
+5. For a no-response case, deliver another offer and choose **Avanza al termine della proposta**. The offer shows **Mancata risposta** and releases the seat. The simulated clock affects the whole center. Once open entitlements close, use **Orologio del simulatore → Riprendi tempo reale**.
 
-Durata e decorrenza del termine sono parametri di collaudo. DEC-011 resta aperta
-per i piloti. Scenari verificati e condizioni di ammissibilità sono descritti
-nella [verifica dei recuperi](docs/RECUPERI.md).
+The duration and start of the response window are test parameters. DEC-011 remains open. See [eligibility and make-up tests](docs/MAKE_UP_SESSIONS.md).
 
-### Annullare una seduta del centro
+### Center cancellations
 
-In **Posturale di gruppo → Programmi e presenze** seleziona mese, gruppo e seduta.
-Scegli **Annulla seduta del centro**, inserisci un motivo facoltativo e conferma.
-Il registro mostra chi era atteso, chi aveva già comunicato l’assenza e chi era
-ospite in recupero. **Sedute aggiuntive da pianificare** elenca le aggiuntive del
-gruppo per mese della seduta originaria. L’agenda conserva l’occorrenza annullata
-e permette di riutilizzarne le risorse.
+Under **Posturale di gruppo → Programmi e presenze**, select a month, group and session. Choose **Annulla seduta del centro**, optionally enter a reason and confirm. The original register keeps expected participants, notified absences and make-up guests. **Sedute aggiuntive da pianificare** lists the additional sessions by group and original month. The calendar retains the canceled session and releases its resources.
 
-Nella demo locale collaudata, seleziona **dicembre 2026**, gruppo **Posturale
-pomeriggio · annullamento centro**, seduta del **1 dicembre alle 15:00**. L’agenda
-dello stesso giorno contiene anche la visita prenotata dopo il rilascio di stanza
-e terapista. Per ripetere la prova su un volume nuovo basta generare un gruppo
-e annullare una sua occorrenza. [Esiti del collaudo](docs/ANNULLAMENTI.md).
+On the previously tested volume, select **Posturale pomeriggio · annullamento centro** on December 1, 2026 at 15:00. That day also shows a visit booked after the room and therapist were released. On a new volume, create a group and cancel one occurrence. See [cancellation tests](docs/CANCELLATIONS.md).
 
-### Gestione quotidiana
+### Daily operations
 
-- In **Pazienti** cerca un nominativo, oppure scegli **Nuovo paziente**. Puoi
-  aggiornare recapito, domicilio, stato e indicazioni di disponibilità. La
-  scheda elenca gli impegni futuri che richiedono verifica.
-- In **Risorse** seleziona un terapista oppure, nel centro, una stanza o un
-  macchinario. Modifica gli orari o scegli **Aggiungi indisponibilità**. Il
-  centro può anche censire stanze e macchinari. Nella demo collaudata, **Sala
-  quotidiana demo** mostra la visita coinvolta dalla manutenzione del 10 febbraio 2027.
-- Per correggere il registro apri **Posturale di gruppo → Programmi e presenze**,
-  scegli la seduta e premi **Rettifica esito** sul partecipante. Controlla
-  l’anteprima e indica il motivo. **Gestione quotidiana → Rettifiche** raccoglie
-  gli esiti applicati e le pratiche da riesaminare. Nella demo locale il gruppo
-  **Posturale · registro quotidiano** di ottobre 2026 mostra entrambi i casi.
+- In **Pazienti**, search for a patient or choose **Nuovo paziente**. Update contact details, address, active status and availability. The form lists future commitments requiring review.
+- In **Risorse**, select a therapist or, in the center, a room or machine. Change the schedule or choose **Aggiungi indisponibilità**. The center can also register rooms and equipment. On the tested volume, **Sala quotidiana demo** shows a visit affected by maintenance on February 10, 2027.
+- To correct attendance, choose **Posturale di gruppo → Programmi e presenze → Rettifica esito**. Review the effects on seats, offers and entitlements, then enter a reason. **Gestione quotidiana → Rettifiche** shows applied corrections and cases needing review. On the tested volume, **Posturale · registro quotidiano** in October 2026 contains both cases.
 
-Regole dimostrative, concorrenza e risultati sono nella [verifica della gestione quotidiana](docs/GESTIONE_QUOTIDIANA.md).
+[Daily workflow rules, concurrency and results](docs/DAILY_OPERATIONS.md)
 
-### Amministrazione
+### Administration
 
-1. Entra nel centro, apri **Amministrazione** e seleziona **novembre 2026** con i
-   campi **Dal** e **Al**. Filtra per **Elia Serra demo**. Nella demo collaudata
-   trovi la quota di **90 €**, l’acconto di **50 €** del 28 ottobre e il saldo
-   di **40 €** del 10 novembre. Il residuo è **0 €**. Selezionando ottobre,
-   l’acconto compare nel totale incassato di quel mese.
-2. Su un nuovo abbonamento scegli il mese di competenza e premi **Registra dovuto**.
-   Indica importo, condizioni e l’eventuale scadenza. Con **Registra incasso** puoi
-   imputare un acconto o il saldo con data e modalità. Per correggere un importo
-   scegli **Rettifica dovuto** o **Rettifica incasso** e indica il motivo.
-3. Nello studio, per lo stesso novembre, **Viola Neri demo** mostra la visita
-   svolta, la rettifica e il saldo ricevuto dall’agenda. **Esporta CSV** e
-   **Stampa riepilogo** usano i dati e i filtri visualizzati.
+1. In the center, open **Amministrazione** and use **Dal** and **Al** for November 2026. On the tested volume, **Elia Serra demo** has a €90 fee, a €50 payment on October 28 and a €40 payment on November 10. The balance is zero. Select October to see the first payment in October receipts.
+2. On a new subscription choose the accrual month and **Registra dovuto**. Enter the amount, terms and optional due date. Use **Registra incasso** for partial or full payments. Use **Rettifica dovuto** or **Rettifica incasso** to change an amount with a reason.
+3. In the practice, **Viola Neri demo** in November 2026 shows a visit, a correction and a payment from the calendar. **Esporta CSV** and **Stampa riepilogo** use the displayed data and filters.
 
-Gli esempi nominativi sono sul volume locale collaudato. Su un volume nuovo
-crea una visita svolta o un abbonamento per provare il percorso.
-[Regole di calcolo e collaudo](docs/AMMINISTRAZIONE.md).
+These named examples belong to the tested volume. Create a completed visit or subscription to repeat the workflow on a fresh instance. See [calculation rules and tests](docs/ADMINISTRATION.md).
 
-### Regole e comunicazioni
+### Rules and communications
 
-1. Nel **Centro → Regole e comunicazioni → Regole** scegli la versione da provare,
-   oppure **Nuova bozza**. Indica decorrenza, limite posti, minuti dalla consegna,
-   eventuale fascia serale e motivo. **Simula regole** mostra posti e termine del
-   caso inserito. **Pubblica versione demo** rende la versione applicabile dalla
-   decorrenza ai nuovi diritti e alle sedute ancora da generare.
-2. In **Permessi** scegli il paziente e il canale. Registra il destinatario sintetico
-   e l’evidenza per autorizzare o revocare il contatto. Il telefono assistito ha un
-   permesso proprio. In **Proposte e risposte** scegli la proposta per simulare la
-   consegna, registrare un esito tecnico o confermare il contatto telefonico.
-3. Per simulare una risposta inserisci mittente e riferimento della proposta. Senza
-   riferimento la risposta va in verifica. L’operatore può associarla a una proposta
-   compatibile con il mittente, indicando il motivo, oppure archiviarla.
-4. Sul volume locale trovi la **bozza v1** e le proposte del **4 dicembre 2026 alle
-   13:00**. **Alba Fonti demo** mostra un invio fallito, uno incerto, la consegna e
-   una risposta associata dall’operatore. **Bruno Fonti demo** mostra revoca del
-   canale messaggi e accettazione telefonica. La pubblicazione è stata provata su
-   una seconda istanza isolata.
+1. In **Centro → Regole e comunicazioni → Regole**, select a version or **Nuova bozza**. Set the effective date, seat limit, minutes from delivery, optional evening window and reason. **Simula regole** shows available seats and the deadline. **Pubblica versione demo** applies the version from its effective date to new entitlements and sessions yet to be generated.
+2. Under **Permessi**, select a patient and channel. Record the synthetic recipient and evidence for a grant or revocation. Assisted phone contact has its own permission. In **Proposte e risposte**, simulate delivery, record a technical outcome or confirm a phone contact.
+3. Enter a sender and offer reference to simulate a response. An unreferenced response goes to review. An operator can associate it with a compatible offer from that sender or archive it with a reason.
+4. The tested volume contains **bozza v1** and offers for December 4, 2026 at 13:00. **Alba Fonti demo** illustrates failed and uncertain delivery, successful delivery and a manually matched response. **Bruno Fonti demo** illustrates revoked messaging permission and phone acceptance. Publication was tested on a second isolated instance.
 
-[Comportamenti verificati e decisioni dei piloti](docs/REGOLE_COMUNICAZIONI.md).
+[Verified behavior and open pilot decisions](docs/RULES_AND_COMMUNICATIONS.md)
 
-### Verificare e arrestare
+## Verify and stop the base services
 
 ```powershell
 docker compose -f infra/compose/compose.yaml ps -a
 Invoke-RestMethod http://127.0.0.1:18080/actuator/health
-.\scripts\verifica-demo.ps1
+./scripts/verify-demo.ps1
 docker compose -f infra/compose/compose.yaml down
 ```
 
-Lo script richiede PowerShell 7 e accetta `-BaseUrl` per una porta diversa.
-L'esito atteso è `healthy` per app e db, `Exited (0)` per migrate e due righe
-`OK` per lo smoke test. Il comando `down` conserva il volume e la cronologia Flyway.
+Expect healthy app and database services, a migration exit code of zero and two successful profile checks. Use `-BaseUrl` for another port. For a populated demo, use the [project-specific commands](docs/LOCAL_DEMO.md). The standard `down` command retains the volume and Flyway history.
 
-### Sviluppo e test
+## Development and testing
 
-Per Maven nativo selezionare Temurin 25 in `JAVA_HOME` e aggiungere la sua
-cartella `bin` all'inizio del PATH della sessione. Testcontainers richiede il
-motore Docker attivo. Dalla radice:
+For native Maven builds, set `JAVA_HOME` to Temurin 25 and put its `bin` directory first on the session PATH. Testcontainers requires Docker.
 
 ```powershell
 Push-Location backend
-.\mvnw.cmd -B -ntp verify
+./mvnw.cmd -B -ntp verify
 Pop-Location
 ```
 
-Per modificare l'interfaccia con aggiornamento immediato, avviare prima la demo
-sulla porta 18080. Con Node 26.13.1 e npm 11.20.0 selezionati, eseguire questi
-comandi nella cartella `frontend`. Vite inoltra API, login e logout alla demo.
+For hot reload, first start the demo on port 18080. Select Node 26.13.1 and npm 11.20.0, then run `npm.cmd ci` and `npm.cmd run dev` in `frontend`. Vite proxies API, login and logout requests. For full UI checks follow [UI testing](docs/UI_TESTING.md).
 
-```powershell
-npm.cmd ci
-npm.cmd run dev
-```
+Maven tests cover module boundaries, isolation and HTTP commands on PostgreSQL 18.7. Chrome tests covered booking through payment at widths of 1280 and 360 pixels for both profiles. See [calendar results](docs/CALENDAR.md), [environment notes](docs/ENVIRONMENT.md) and [the build and identity ADR](docs/adr/0001-build-and-demo-identity.md).
 
-La suite Maven verifica i confini dei moduli, l'isolamento e i comandi HTTP su
-PostgreSQL 18.7. Chrome ha completato il percorso di agenda nei due profili a
-1280 e 360 pixel, dalla prenotazione al saldo. Gli esiti e le ipotesi demo sono nel [rapporto dell'agenda](docs/AGENDA.md).
-Per la fondazione 0.1.0 consultare il [rapporto ambiente](docs/AMBIENTE.md) e
-l'[ADR sulla build e sull'identità](docs/adr/0001-build-e-identita-demo.md).
+## Scope and requirements
 
-## Obiettivi
+The project supports a reproducible public portfolio, pilot evaluation and a shared product with organization-specific settings and capabilities. The current modules are identity, catalog, scheduling, billing, groups, recovery, daily and reporting. See the [HTTP contract](contracts/openapi.yaml). OIDC, a live messaging channel and agreement on the pilots' operational parameters remain outstanding.
 
-- Prototipo riproducibile per un portfolio professionale pubblico.
-- Verifica delle necessità di due piloti: professionista individuale domiciliare
-  e centro con quattro terapisti e un amministratore distinto.
-- Prodotto comune a più organizzazioni, con configurazioni e capacità distinte.
+| v1.2 document | English reading copy | Original PDF | Original text |
+| --- | --- | --- | --- |
+| Functional analysis | [TXT](docs/analysis/01_Functional_analysis_v1.2.txt) | [PDF](docs/analisi/01_Analisi_funzionale_v1.2.pdf) | [TXT](docs/analisi/01_Analisi_funzionale_v1.2.txt) |
+| Technical analysis | [TXT](docs/analysis/02_Technical_analysis_v1.2.txt) | [PDF](docs/analisi/02_Analisi_tecnica_v1.2.pdf) | [TXT](docs/analisi/02_Analisi_tecnica_v1.2.txt) |
+| Requirements matrix | [TXT](docs/analysis/03_Requirements_matrix_v1.2.txt) | [PDF](docs/analisi/03_Matrice_requisiti_v1.2.pdf) | [TXT](docs/analisi/03_Matrice_requisiti_v1.2.txt) |
 
-## Analisi incluse
+The [English catalogs](docs/catalogs/) include 85 RF requirements, 68 RT elements, 235 D/S/V links, decisions and Mermaid diagrams. The [Italian originals](docs/cataloghi/) and original PDFs preserve the verified baseline. Use them for authoritative wording and table layout. See [provenance](docs/PROVENANCE.md) and [the original manifest](docs/manifesto.json).
 
-| Documento | Copia completa per lettura | Testo per strumenti di sviluppo |
-| --- | --- | --- |
-| Analisi funzionale | [PDF](docs/analisi/01_Analisi_funzionale_v1.2.pdf) | [TXT](docs/analisi/01_Analisi_funzionale_v1.2.txt) |
-| Analisi tecnica | [PDF](docs/analisi/02_Analisi_tecnica_v1.2.pdf) | [TXT](docs/analisi/02_Analisi_tecnica_v1.2.txt) |
-| Matrice dei requisiti | [PDF](docs/analisi/03_Matrice_requisiti_v1.2.pdf) | [TXT](docs/analisi/03_Matrice_requisiti_v1.2.txt) |
-
-Le copie PDF provengono dai tre Google Docs v1.2 verificati nella conversazione.
-I TXT contengono tutto il testo del corpo, già confrontato con i documenti nativi;
-l'appiattimento delle tabelle richiede il PDF o i cataloghi JSON per interpretarne
-le colonne. I diagrammi sono visibili nel PDF tecnico e hanno sorgenti Mermaid
-in `docs/cataloghi/diagrammi.json`.
-
-I cataloghi in `docs/cataloghi/` conservano gli identificativi RF, RT e DEC.
-`copertura.json` contiene le 235 relazioni fra 85 RF e 68 RT, con ruoli D/S/V.
-Per provenienza, collegamenti Drive e integrità dei file, leggi
-[docs/PROVENIENZA.md](docs/PROVENIENZA.md) e `docs/manifesto.json`.
-
-## Perimetro dello sviluppo
-
-I moduli attuali sono identity, catalog, scheduling, billing, groups, recovery, daily e reporting. Il contratto HTTP è in
-[contracts/openapi.yaml](contracts/openapi.yaml). OIDC e collegamento a un canale di messaggistica reale restano da sviluppare. I parametri operativi
-dei due piloti richiedono ancora il confronto con i referenti.
-
-## Lavoro e tracciabilità
-
-Il progetto segue Gitflow. Fino al rilascio della 1.0 si può lavorare
-direttamente su `develop`, il ramo predefinito. Il primo rilascio su
-`master` sarà la versione 1.0. Il flusso per funzionalità, rilasci e
-correzioni urgenti è descritto in [AGENTS.md](AGENTS.md#sviluppo-e-rilasci-con-gitflow).
-
-Ogni incremento deve indicare requisiti interessati, comportamento realizzato,
-comandi eseguiti e risultati osservati. Conservare la distinzione fra progettato,
-implementato e verificato. Le decisioni aperte non diventano approvate per effetto
-di un valore usato nella demo. La matrice va aggiornata senza rinumerare gli ID.
+Work on `develop` until the first release on `master` at 1.0. Follow [Gitflow](AGENTS.md#development-and-releases-with-gitflow). Record affected requirements, behavior, commands and observed results for each increment. Distinguish design, implementation and verification. Keep decision statuses and identifiers stable when updating traceability.

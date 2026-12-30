@@ -1,7 +1,7 @@
 import { test, expect, login, go, button, groupMonth } from "./helpers";
 
-test("Versione demo isolata, simulazione e conferma distinta", async ({ page: p }) => {
-  test.skip(!process.env.RIABIL_FRESH || !groupMonth, "Solo nuova demo");
+test("Isolated demo policy, simulation and separate confirmation", async ({ page: p }) => {
+  test.skip(!process.env.RIABIL_FRESH || !groupMonth, "Requires a fresh demo");
   await login(p, true);
   await go(p, "Regole e comunicazioni");
   await button(p, "Nuova bozza").click();

@@ -1,35 +1,35 @@
 # Report
 
-La voce **Report** apre i documenti dello studio o del centro. La scorciatoia **Agenda → Stampe PDF** apre il riepilogo con la settimana, il terapista e l’eventuale stanza selezionati. È possibile cambiare i filtri prima della stampa. Per un facsimile scegli il paziente e controlla i recapiti oppure seleziona **Modello vuoto da compilare a mano**. Se il browser blocca la scheda di stampa, usa **Scarica PDF**. Il riepilogo economico è in sola lettura. Per registrare un incasso vai in **Amministrazione**.
+The **Report** entry opens the documents of the practice or center. The **Agenda → Stampe PDF** shortcut opens the summary with the week, therapist and any selected room. You can change the filters before printing. For a facsimile choose the patient and check the contact details or select **Modello vuoto da compilare a mano**. If the browser blocks the print tab, use **Scarica PDF**. The financial summary is read-only. To record a payment go to **Amministrazione**.
 
-| Documento | Dati e formato |
+| Document | Data and format |
 | --- | --- |
-| Riepilogo della settimana | Da lunedì a venerdì, visite e gruppi nel fuso dell’organizzazione. PDF A4 orizzontale con intestazioni ripetute. Nel centro ogni stanza inizia su una nuova pagina. Si applicano i filtri per stanza e terapista. |
-| Informativa privacy e presa visione | Facsimile A4 intestato al paziente con nome, domicilio e telefono. Firma per ricevuta. |
-| Consenso informato alla fisioterapia | Stessa anagrafica, con campi per la proposta, i rischi individuali, la decisione e le firme. |
-| Riepilogo economico | Consultazione per periodo e paziente. Stampa e CSV condividono dati e formato con Amministrazione. |
+| Summary of the week | Monday to Friday, visits and groups in the organization's time zone. PDF A4 horizontal with repeated headers. In the center each room starts on a new page. Room filters and therapist apply. |
+| Privacy notice and acknowledgment | Facsimile A4 registered to the patient with name, domicile and telephone. Signature to acknowledge receipt. |
+| Informed consent to physiotherapy | Same patient details, with fields for proposal, individual risks, decision and signatures. |
+| Economic Summary | Period and patient consultation. Print and CSV share data and format with Administration. |
 
-Per entrambi i facsimili, scegli il paziente dall’elenco e controlla i dati mostrati prima di stampare o scaricare il PDF. Un domicilio o telefono assente è indicato come «Non registrato». Puoi aggiornare i recapiti in **Gestione quotidiana → Pazienti**. Per una scheda da compilare a mano seleziona esplicitamente **Modello vuoto da compilare a mano**.
+For both facsimiles, choose the patient from the list and check the data shown before printing or downloading the PDF. An absent home or phone is referred to as ‘Not registered’. You can update the contact details in **Gestione quotidiana → Pazienti**. For a card to be filled in by hand explicitly select **Modello vuoto da compilare a mano**.
 
-## Confini del modulo
+## Module boundaries
 
-Il package Spring Modulith `it.riabilapp.reporting` contiene il controller delle letture per i report, la proiezione economica e l’elenco dei nominativi. `GET /api/v1/reports/patients` restituisce soltanto ID e nome nella sessione autorizzata. L’API economica mantiene il percorso `GET /api/v1/admin/report`, i parametri e il permesso `billing.report`. I comandi economici appartengono a `billing`.
+The Spring Modulith `it.riabilapp.reporting` package contains the read controller for reports, financial projection and patient list. `GET /api/v1/reports/patients` returns only ID and name in the authorized session. The financial API maintains the `GET /api/v1/admin/report` path, parameters and `billing.report` permission. Billing commands belong to `billing`.
 
-La lettura `GET /api/v1/reports/patients/{id}` usa il permesso anagrafico `daily.manage` e restituisce nome, domicilio e telefono del solo paziente selezionato nell’organizzazione corrente (RF-PAZ-001/002, RT-DAT-003). I documenti usano i recapiti dell’anagrafica del paziente.
+The `GET /api/v1/reports/patients/{id}` reading uses the `daily.manage` registry permission and returns the name, domicile and phone of the only patient selected in the current organization (RF-PAZ-001/002, RT-DAT-003). The documents use the patient's registry contact details.
 
-Nel frontend, `src/reporting/` contiene la pagina Report, i tre modelli PDF, il riepilogo economico stampabile e l’export CSV. Per la settimana il modulo interroga la lettura autorizzata dell’agenda e usa la stessa composizione delle celle della vista interattiva. Il generatore PDF con i suoi caratteri viene caricato al primo utilizzo. Il riepilogo economico è consultabile anche in Amministrazione, che aggiunge al componente le proprie azioni di registrazione e rettifica.
+In the frontend, `src/reporting/` contains the Report page, the three PDF models, the printable financial summary and the CSV export. For the week, the module queries the authorized calendar endpoint and uses the same composition as the cells in the interactive view. The PDF generator and its fonts load on first use. The financial summary can also be consulted in Administration, which adds to the component its own registration and rectification actions.
 
-## Facsimili e fonti
+## Facsimiles and sources
 
-- **Privacy.** Il modello descrive la gestione dei dati per appuntamenti, cura e adempimenti fiscali. La firma attesta la ricezione dell’informativa. Il titolare completa recapiti, destinatari, conservazione e gli eventuali trasferimenti. Il riferimento per la struttura è il manuale dell’Ordine dei medici di Messina. Per la base giuridica dei trattamenti necessari alla cura si è seguito il chiarimento del Garante. [Manuale con facsimile](https://www.omceo.me.it/wp-content/uploads/2024/05/Manuale-Privacy-Linee-guida-per-gli-adempimenti.pdf) · [Garante, provvedimento del 14 maggio 2026](https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/10263774)
-- **Fisioterapia.** Il modulo prevede trattamento proposto, obiettivi, rischi specifici, precauzioni, alternative e conseguenze della rinuncia. Dopo il colloquio il paziente può indicare adesione, limiti o rifiuto. Sono previsti data e firme di paziente e fisioterapista. L’esempio pubblico adattato è la scheda «Consenso informato al trattamento fisioterapico» dell’ASL di Pescara. [Procedura e modulo dell’ASL di Pescara](https://www.ausl.pe.it/DownloadAllegatoAtti.jsp?id=83511) · [Legge 219/2017](https://www.gazzettaufficiale.it/eli/id/2018/01/16/18G00006/sg)
+- **Privacy.** The model describes the management of data for appointments, care and tax compliance. The signature acknowledges receipt of the privacy notice. The data controller fills in addresses, recipients, retention periods and any transfers. The reference for the structure is the manual of the Order of Doctors of Messina. The privacy authority’s guidance was consulted for the legal basis of processing necessary for care. [Manual with facsimile](https://www.omceo.me.it/wp-content/uploads/2024/05/Manuale-Privacy-Linee-guida-per-gli-adempimenti.pdf) · [Guarantor, measure of 14 May 2026](https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/10263774)
+- **Physiotherapy.** The module provides for proposed treatment, objectives, specific risks, precautions, alternatives and consequences of the waiver. After the interview the patient may indicate adherence, limits or rejection. Date and signatures of patient and physiotherapist are provided. The adapted public example is the tab ‘Informed consent to physiotherapy treatment’ of the ASL in Pescara. [Procedure and form of the ASL of Pescara](https://www.ausl.pe.it/DownloadAllegatoAtti.jsp?id=83511) · [Law 219/2017](https://www.gazzettaufficiale.it/eli/id/2018/01/16/18G00006/sg)
 
-I due facsimili sono modelli cartacei da personalizzare per lo studio e per la prestazione. Generare un PDF non registra una firma o un permesso di comunicazione nell’app. DEC-019 e DEC-020 mantengono aperti gli aspetti di conservazione e dei formati definitivi dei piloti.
+Both sample forms need to be adapted to the practice and service. Generating a PDF does not register a signature or a communication permit in the app. DEC-019 and DEC-020 keep the conservation aspects and definitive formats of the pilots open.
 
-## Verifiche
+## Verifications
 
-Il collaudo delle schede precompilate del 29 novembre 2026 comprende 41 test Maven superati. La prova HTTP legge i recapiti aggiornati dopo una modifica concorrente e verifica il rifiuto di una lettura anonima o da un’altra organizzazione. In Chrome, per entrambi i profili, stampa e download hanno prodotto lo stesso testo su una pagina A4 per ciascun documento. Sono stati provati anche cambio paziente, recapiti assenti, modello vuoto e ripresa dopo un errore di caricamento.
+The prefilled form tests of November 29, 2026 include 41 Maven tests passed. The HTTP test reads updated contact details after a concurrent change and verifies the rejection of an anonymous reading or from another organization. In Chrome, for both profiles, print and download produced the same text on an A4 page for each document. Patient change, missing contact details, empty model, and recovery after a loading error were also tried.
 
-Il 29 novembre 2026 il test Modulith e i 39 test di integrazione sono passati. I test HTTP verificano anche il rifiuto delle richieste anonime all’elenco nominativi e la corrispondenza di ID e nomi con l’organizzazione autenticata.
+On November 29, 2026, the Modulith test and 39 integration tests passed. HTTP tests also verify the rejection of anonymous requests to the name list and the correspondence of ID and names with the authenticated organization.
 
-In Chrome sono stati verificati l’accesso diretto dal menu e dalla settimana filtrata, la stampa e il download dei PDF. Il riepilogo economico ha prodotto CSV byte per byte identici da Report e da Amministrazione. La stampa economica è stata impaginata in A4 e il modulo per registrare un incasso è stato riaperto in Amministrazione. Per la verifica con 80 visite e una seduta di gruppo si veda il [collaudo della settimana](AGENDA.md#verifiche-del-29-novembre-2026).
+Chrome has verified direct access from the menu and filtered week, printing and downloading PDFs. The financial summary produced byte-identical CSV files from Report and Administration. The financial summary printed on A4, and the payment form reopened in **Amministrazione**. For verification with 80 visits and a group session see [Test of the week](CALENDAR.md#november-29-2026).

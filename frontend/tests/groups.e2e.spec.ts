@@ -1,6 +1,6 @@
 import { test, expect, login, go, button, groupMonth, fit } from "./helpers";
 
-test("Orari ripetibili, tastiera e protezione del nuovo gruppo", async ({ page: p }) => {
+test("Repeatable time slots, keyboard access and unsaved group changes", async ({ page: p }) => {
   await login(p, true);
   await go(p, "Posturale di gruppo");
   await button(p, "Nuovo gruppo").click();
@@ -13,8 +13,8 @@ test("Orari ripetibili, tastiera e protezione del nuovo gruppo", async ({ page: 
   await expect(p.locator("[name=name]")).toHaveValue("Test sintetico");
 });
 
-test("B2 e B4 · gruppo completo, rigenerazione e registro originario", async ({ page: p }) => {
-  test.skip(!groupMonth || !process.env.RIABIL_FRESH, "Richiede una nuova istanza isolata");
+test("B2 and B4 · full group, regeneration and original attendance register", async ({ page: p }) => {
+  test.skip(!groupMonth || !process.env.RIABIL_FRESH, "Requires a fresh isolated instance");
   await login(p, true);
   await go(p, "Posturale di gruppo");
   await p.getByLabel("Mese di attività").fill(groupMonth!);

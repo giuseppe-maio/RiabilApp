@@ -40,7 +40,7 @@ class RecoveryLifecycle {
     void sweep(OffsetDateTime now, boolean processInbox) {
         var active=jdbc.sql(OFFERS+" AND o.state='OPEN' ORDER BY r.priority_at,r.id").query(Offer.class).list();
         for (var offer : active) resolve(offer,now,processInbox);
-        // Un tentativo prenotato ancora aperto al limite mensile non diventa un'assenza personale.
+        // A booking still open at month-end does not count as a personal absence.
         jdbc.sql("""
                 UPDATE group_participation p SET status='RELEASED' FROM recovery_offer o,recovery_right r
                 WHERE p.org_id=current_org() AND (p.org_id,p.recovery_offer_id)=(o.org_id,o.id)
@@ -71,7 +71,7 @@ class RecoveryLifecycle {
                 close(o,"INCOMPATIBLE","WAITING",null);
                 return;
             }
-            // Il claim HELD protegge già sia il posto sia l'intervallo del paziente.
+            // The HELD claim already protects both the seat and the patient's time slot.
             jdbc.sql("""
                     UPDATE recovery_offer SET state='ACCEPTED',attempt=(SELECT coalesce(max(attempt),0)+1
                     FROM recovery_offer WHERE org_id=current_org() AND right_id=?) WHERE org_id=current_org() AND id=?

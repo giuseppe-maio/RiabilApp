@@ -11,15 +11,37 @@
 !.env.sample
 infra/local-data/
 
-# Copie di ripristino e schede compilate per le singole sessioni
+# Local credentials, SSH identities and VPS configuration
+.ssh/
+*.pem
+*.key
+*.ppk
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+id_ecdsa
+*.env
+.pgpass
+/vps.json
+
+# Backup files and completed pilot worksheets
 *.dump
 *.partial
+riabilapp-*.tar.gz
 /piloti-locali/
 
-# Documenti di approfondimento
+# Private reference guides
 docs/Guida*
+/docs/analisi/manuale-ui-cce.md
+/docs/analysis/cce-ui-manual.md
 
-# Verifiche locali della UI
+# Local Python caches
+__pycache__/
+*.pyc
+
+# Local UI test output
 /frontend/test-results/
 /frontend/playwright-report/
+/frontend/ui-evidence/
 /frontend/evidenze-ui/

@@ -74,7 +74,7 @@ class GroupHttpIT extends DemoHttpSupport {
         assertEquals(1,session.get("present").asInt());
         assertEquals(1,session.get("absent").asInt());
         var loser = last.getFirst().code()==409 ? subs.get(19) : subs.get(20);
-        enroll(loser).expect(409); // Un posto libero solo nella prima seduta.
+        enroll(loser).expect(409); // Only the first session has a free seat.
         assertEquals(180,month(period).get("participants").size());
         generate(group,"2025-10").expect(200);
         assertEquals(0,month("2025-10").get("participants").size());

@@ -1,6 +1,6 @@
 import { test, expect, button, login, go, fit, snapshot } from "./helpers";
 
-test("Accesso fallito, menu da tastiera, cambio organizzazione", async ({ page: p }) => {
+test("Failed login, keyboard navigation and switching organizations", async ({ page: p }) => {
   await p.goto("/?accesso=fallito");
   await expect(p.getByRole("alert")).toContainText("Accesso fallito");
   await login(p, true);
@@ -28,7 +28,7 @@ test("Accesso fallito, menu da tastiera, cambio organizzazione", async ({ page: 
   await button(p, "Entra nel centro").click();
   await expect(p.getByLabel("Filtra per stanza")).toHaveValue("");
 });
-test("Menu compatto e catalogo", async ({ page: p }) => {
+test("Compact menu and catalog", async ({ page: p }) => {
   await p.setViewportSize({ width: 360, height: 800 });
   await login(p, true);
   await snapshot(p, "mobile");

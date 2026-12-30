@@ -48,7 +48,7 @@ class RecoveryHttpIT extends DemoHttpSupport {
     }
     @AfterEach
     void clearDisposableScenario() throws Exception {
-        // Ogni scenario usa lo stesso mese con un nuovo orologio, nel PostgreSQL effimero di questa classe.
+        // Each scenario uses the same month and a fresh clock in this class's temporary PostgreSQL instance.
         try (var c=DriverManager.getConnection(db.getJdbcUrl(),db.getUsername(),db.getPassword());var sql=c.createStatement()) {
             c.setAutoCommit(false);
             sql.execute("SELECT pg_advisory_xact_lock(hashtextextended('00000000-0000-4000-8000-000000000002',0))");
@@ -103,8 +103,8 @@ class RecoveryHttpIT extends DemoHttpSupport {
         delivery(open,"DELIVERED");
         var before=row("rights",acceptedRight);
         var start=str(session,"sessionDate")+"T15:00";
-        center.book(center.booking(start,6,0,1,0)).expect(409); // solo terapista occupato
-        center.book(center.booking(start,6,1,0,0)).expect(409); // solo stanza occupata
+        center.book(center.booking(start,6,0,1,0)).expect(409); // only the therapist is busy
+        center.book(center.booking(start,6,1,0,0)).expect(409); // only the room is busy
         var path="/group-sessions/"+sessionId+"/cancel";
         var request=Map.of("reason","Chiusura dimostrativa");
         solo.command(path,UUID.randomUUID(),null,request).expect(403);
@@ -143,7 +143,7 @@ class RecoveryHttpIT extends DemoHttpSupport {
                 Map.of("communicatedAt",OffsetDateTime.now().minusSeconds(2).toString())).expect(404);
         post("/participations/"+str(ordinary.getFirst(),"id")+"/attendance",Map.of("status","ABSENT")).expect(404);
         post("/recovery-offers/"+str(accepted,"id")+"/attendance",Map.of("status","ABSENT")).expect(404);
-        center.book(center.booking(start,3,0,0,0)).expect(201); // stesso paziente, terapista, stanza e ora
+        center.book(center.booking(start,3,0,0,0)).expect(201); // same patient, therapist, room and time
         enrollIn(host,5);
         assertEquals(0,ok("/group-schedules/"+host+"/materializations",Map.of("month",month.toString())).get("affected").asInt());
         assertFalse(calendar().get("participants").valueStream().anyMatch(p->sessionId.equals(str(p,"sessionId"))));

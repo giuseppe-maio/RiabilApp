@@ -1,0 +1,24 @@
+We are starting local development of RiabilApp on this Windows workstation.
+The original starter folder contains the November 23, 2026 v1.2 baseline.
+Check what has already been implemented before making any changes.
+
+Read AGENTS.md, README.md, docs/CONTEXT.md and the three analyses linked in
+the README. Use the JSON catalogs for RF, RT, DEC and matrix relationships.
+Check the original PDFs for diagrams and tables. Preserve identifiers and
+decision statuses.
+
+1. Inspect the folder, repository and existing changes. Identify the OS, shell,
+   Git, Java/JDK, Node/npm, Docker and Compose. Check which tools actually work.
+   Record the results in docs/ENVIRONMENT.md.
+2. Check compatible versions of the proposed stack against official sources.
+   Pin the versions used and document any necessary deviations.
+3. If Git is available and the project has no repository, initialize Git in this
+   folder. Prepare the backend, frontend, local configuration, initial migrations
+   and Compose demo. Use synthetic data and provide a verifiable startup path.
+4. Run all available checks. Update the README with commands and results.
+   If a prerequisite is missing, identify it and continue independent work.
+
+The first milestone is a runnable foundation. The next workflow is an individual
+booking in each pilot profile. Keep undecided operational rules open and simulate
+external integrations. Work locally. Explain significant decisions so the project
+can also serve as a professional portfolio.

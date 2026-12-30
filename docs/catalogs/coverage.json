@@ -1,0 +1,1715 @@
+{
+  "stats": {
+    "functional_count": 85,
+    "technical_count": 68,
+    "links_count": 235,
+    "functional_statuses": {
+      "Confirmed": 24,
+      "Derived": 51,
+      "To be defined": 10
+    },
+    "decision_count": 22,
+    "open_decision_count": 20,
+    "conditional_functionals": 72,
+    "no_direct_coverage": [],
+    "unmapped_technical": [],
+    "role_counts": {
+      "S": 121,
+      "D": 90,
+      "V": 24
+    }
+  },
+  "links": [
+    {
+      "rt_id": "RT-ARC-001",
+      "rf_id": "RF-AGE-001",
+      "role": "S",
+      "rationale": "SQL transactions and workers in the common runtime support consistency, recovery, and playable start of the stream."
+    },
+    {
+      "rt_id": "RT-ARC-001",
+      "rf_id": "RF-REC-006",
+      "role": "S",
+      "rationale": "SQL transactions and workers in the common runtime support consistency, recovery, and playable start of the stream."
+    },
+    {
+      "rt_id": "RT-ARC-001",
+      "rf_id": "RF-OPS-002",
+      "role": "S",
+      "rationale": "SQL transactions and workers in the common runtime support consistency, recovery, and playable start of the stream."
+    },
+    {
+      "rt_id": "RT-ARC-001",
+      "rf_id": "RF-DEMO-001",
+      "role": "S",
+      "rationale": "SQL transactions and workers in the common runtime support consistency, recovery, and playable start of the stream."
+    },
+    {
+      "rt_id": "RT-ARC-002",
+      "rf_id": "RF-ORG-001",
+      "role": "S",
+      "rationale": "Verified boundaries and profile capabilities make it explicit where the behavior can be triggered."
+    },
+    {
+      "rt_id": "RT-ARC-002",
+      "rf_id": "RF-DEMO-005",
+      "role": "S",
+      "rationale": "Verified boundaries and profile capabilities make it explicit where the behavior can be triggered."
+    },
+    {
+      "rt_id": "RT-ARC-002",
+      "rf_id": "RF-PRE-001",
+      "role": "S",
+      "rationale": "Verified boundaries and profile capabilities make it explicit where the behavior can be triggered."
+    },
+    {
+      "rt_id": "RT-ARC-003",
+      "rf_id": "RF-OPS-003",
+      "role": "D",
+      "rationale": "SPA responsive makes operational paths available on desktop and phone, keeping servers authoritative for constraints and timing."
+    },
+    {
+      "rt_id": "RT-ARC-003",
+      "rf_id": "RF-AGE-007",
+      "role": "S",
+      "rationale": "UI typed consults authoritative results and presents consistent operational views across multiple devices."
+    },
+    {
+      "rt_id": "RT-ARC-003",
+      "rf_id": "RF-ORG-004",
+      "role": "S",
+      "rationale": "UI typed consults authoritative results and presents consistent operational views across multiple devices."
+    },
+    {
+      "rt_id": "RT-ARC-004",
+      "rf_id": "RF-DEMO-004",
+      "role": "D",
+      "rationale": "MessagingPort replaces the provider with simulated events of acceptance, delay, duplication and error on the same commands."
+    },
+    {
+      "rt_id": "RT-ARC-004",
+      "rf_id": "RF-AGE-006",
+      "role": "S",
+      "rationale": "Replaceable adapters isolate transport and travel estimate from the domain, allowing error testing and management."
+    },
+    {
+      "rt_id": "RT-ARC-004",
+      "rf_id": "RF-COM-001",
+      "role": "S",
+      "rationale": "Replaceable adapters isolate transport and travel estimate from the domain, allowing error testing and management."
+    },
+    {
+      "rt_id": "RT-ARC-004",
+      "rf_id": "RF-COM-005",
+      "role": "S",
+      "rationale": "Replaceable adapters isolate transport and travel estimate from the domain, allowing error testing and management."
+    },
+    {
+      "rt_id": "RT-SEC-001",
+      "rf_id": "RF-ORG-003",
+      "role": "D",
+      "rationale": "Nominative login and valid session identify the operator; revocation and CSRF prevent unauthenticated or invalid requests."
+    },
+    {
+      "rt_id": "RT-SEC-001",
+      "rf_id": "RF-DEMO-001",
+      "role": "S",
+      "rationale": "Isolated demo profile and named sessions allow reproducible access without confusing synthetic and pilot credentials."
+    },
+    {
+      "rt_id": "RT-SEC-002",
+      "rf_id": "RF-ORG-002",
+      "role": "D",
+      "rationale": "The server validates membership and org_id and also propagates them to jobs, callbacks, caches and exports."
+    },
+    {
+      "rt_id": "RT-SEC-002",
+      "rf_id": "RF-COM-002",
+      "role": "S",
+      "rationale": "Each execution channel carries a verified organization context, including worker, export, and callback."
+    },
+    {
+      "rt_id": "RT-SEC-002",
+      "rf_id": "RF-REP-004",
+      "role": "S",
+      "rationale": "Each execution channel carries a verified organization context, including worker, export, and callback."
+    },
+    {
+      "rt_id": "RT-SEC-002",
+      "rf_id": "RF-OPS-002",
+      "role": "S",
+      "rationale": "Each execution channel carries a verified organization context, including worker, export, and callback."
+    },
+    {
+      "rt_id": "RT-SEC-003",
+      "rf_id": "RF-ORG-002",
+      "role": "D",
+      "rationale": "RLS fail closed and runtime role without bypass prevent cross-reading/writing even if application filter is missing."
+    },
+    {
+      "rt_id": "RT-SEC-004",
+      "rf_id": "RF-ORG-003",
+      "role": "D",
+      "rationale": "Permission check for command and membership applies the role matrix to direct access to APIs as well."
+    },
+    {
+      "rt_id": "RT-SEC-004",
+      "rf_id": "RF-CFG-002",
+      "role": "S",
+      "rationale": "Permissions by command delimit who can publish, correct, and enforce policies without circumventing physical constraints."
+    },
+    {
+      "rt_id": "RT-SEC-004",
+      "rf_id": "RF-PAG-004",
+      "role": "S",
+      "rationale": "Permissions by command delimit who can publish, correct, and enforce policies without circumventing physical constraints."
+    },
+    {
+      "rt_id": "RT-SEC-005",
+      "rf_id": "RF-OPS-005",
+      "role": "D",
+      "rationale": "Classification by purpose and category allows proportionate and verifiable retention, access and cancellation/anonymization procedures."
+    },
+    {
+      "rt_id": "RT-SEC-005",
+      "rf_id": "RF-PAZ-004",
+      "role": "S",
+      "rationale": "Purpose, retention and channel controls preserve useful history without indiscriminate preservation or communication."
+    },
+    {
+      "rt_id": "RT-SEC-005",
+      "rf_id": "RF-COM-006",
+      "role": "S",
+      "rationale": "Purpose, retention and channel controls preserve useful history without indiscriminate preservation or communication."
+    },
+    {
+      "rt_id": "RT-DAT-001",
+      "rf_id": "RF-ORG-002",
+      "role": "D",
+      "rationale": "Foreign keys composed with org_id prevent linking a record to a parent belonging to another organization."
+    },
+    {
+      "rt_id": "RT-DAT-001",
+      "rf_id": "RF-REC-003",
+      "role": "S",
+      "rationale": "Unique, compound foreign keys and migrations make persistent invariants even through retry and updates."
+    },
+    {
+      "rt_id": "RT-DAT-001",
+      "rf_id": "RF-ANN-002",
+      "role": "S",
+      "rationale": "Unique, compound foreign keys and migrations make persistent invariants even through retry and updates."
+    },
+    {
+      "rt_id": "RT-DAT-001",
+      "rf_id": "RF-DEMO-001",
+      "role": "S",
+      "rationale": "Unique, compound foreign keys and migrations make persistent invariants even through retry and updates."
+    },
+    {
+      "rt_id": "RT-DAT-002",
+      "rf_id": "RF-ABB-001",
+      "role": "S",
+      "rationale": "Authoritative moments, time zones and exclusive intervals avoid temporal ambiguity between calendar, deadlines and history."
+    },
+    {
+      "rt_id": "RT-DAT-002",
+      "rf_id": "RF-REC-011",
+      "role": "S",
+      "rationale": "Authoritative moments, time zones and exclusive intervals avoid temporal ambiguity between calendar, deadlines and history."
+    },
+    {
+      "rt_id": "RT-DAT-002",
+      "rf_id": "RF-COM-004",
+      "role": "S",
+      "rationale": "Authoritative moments, time zones and exclusive intervals avoid temporal ambiguity between calendar, deadlines and history."
+    },
+    {
+      "rt_id": "RT-DAT-002",
+      "rf_id": "RF-REP-001",
+      "role": "S",
+      "rationale": "Authoritative moments, time zones and exclusive intervals avoid temporal ambiguity between calendar, deadlines and history."
+    },
+    {
+      "rt_id": "RT-DAT-003",
+      "rf_id": "RF-PAZ-001",
+      "role": "D",
+      "rationale": "Patient with internal identity and separate contacts registers a person without hiring the phone as a key."
+    },
+    {
+      "rt_id": "RT-DAT-003",
+      "rf_id": "RF-PAZ-002",
+      "role": "D",
+      "rationale": "Updating the allowed fields with version prevents competing overwriting and retains historical links."
+    },
+    {
+      "rt_id": "RT-DAT-003",
+      "rf_id": "RF-PAZ-003",
+      "role": "D",
+      "rationale": "Normalized search, filtered by organization and paged returns only authorized patients."
+    },
+    {
+      "rt_id": "RT-DAT-003",
+      "rf_id": "RF-COM-006",
+      "role": "S",
+      "rationale": "Patient-separated recipient allows preferences and permissions even with shared contact details."
+    },
+    {
+      "rt_id": "RT-DAT-004",
+      "rf_id": "RF-PAZ-004",
+      "role": "D",
+      "rationale": "Status decommissioning and decommissioning preserve historical references and signal future appointments concerned."
+    },
+    {
+      "rt_id": "RT-DAT-004",
+      "rf_id": "RF-REP-001",
+      "role": "S",
+      "rationale": "Deactivation without deletion preserves the relationships that historical consultation must reconstruct."
+    },
+    {
+      "rt_id": "RT-DAT-005",
+      "rf_id": "RF-PAZ-005",
+      "role": "D",
+      "rationale": "Optional acquisition of qualified available_from and distinct unavailability dates prevents an estimate from being treated as certainty or as a selection of the first session."
+    },
+    {
+      "rt_id": "RT-DAT-005",
+      "rf_id": "RF-REC-005",
+      "role": "S",
+      "rationale": "The evaluation receives updated data with degree of certainty, without using the probable end as the acquired availability."
+    },
+    {
+      "rt_id": "RT-DAT-006",
+      "rf_id": "RF-ORG-001",
+      "role": "D",
+      "rationale": "Organization.profile applies server capacity: single with a therapist resource; center with individual/postural and seed of four therapists plus distinct administrator."
+    },
+    {
+      "rt_id": "RT-DAT-006",
+      "rf_id": "RF-PRE-001",
+      "role": "D",
+      "rationale": "Enum and server controls prohibit home group, individual recoveries, and center capacity in the single profile."
+    },
+    {
+      "rt_id": "RT-DAT-006",
+      "rf_id": "RF-PRE-002",
+      "role": "D",
+      "rationale": "ServiceDefinition retains the typed mode, place, duration and requirements to be validated before booking."
+    },
+    {
+      "rt_id": "RT-DAT-006",
+      "rf_id": "RF-REC-001",
+      "role": "S",
+      "rationale": "Classification and server invariants prevent application of rules or modules to incompatible performance."
+    },
+    {
+      "rt_id": "RT-DAT-006",
+      "rf_id": "RF-CFG-002",
+      "role": "S",
+      "rationale": "Classification and server invariants prevent application of rules or modules to incompatible performance."
+    },
+    {
+      "rt_id": "RT-DAT-007",
+      "rf_id": "RF-RIS-001",
+      "role": "D",
+      "rationale": "Resource censures therapists, rooms and physical units of machinery, with capacity and availability of their own."
+    },
+    {
+      "rt_id": "RT-DAT-007",
+      "rf_id": "RF-RIS-002",
+      "role": "S",
+      "rationale": "Inventory and typed requirements provide quantities, capacities and intervals to be verified before allocation."
+    },
+    {
+      "rt_id": "RT-DAT-007",
+      "rf_id": "RF-RIS-003",
+      "role": "S",
+      "rationale": "Inventory and typed requirements provide quantities, capacities and intervals to be verified before allocation."
+    },
+    {
+      "rt_id": "RT-DAT-007",
+      "rf_id": "RF-RIS-004",
+      "role": "S",
+      "rationale": "Inventory and typed requirements provide quantities, capacities and intervals to be verified before allocation."
+    },
+    {
+      "rt_id": "RT-DAT-008",
+      "rf_id": "RF-REC-015",
+      "role": "S",
+      "rationale": "Audits and references to previous events make recalculated corrections, decisions, and counts explainable."
+    },
+    {
+      "rt_id": "RT-DAT-008",
+      "rf_id": "RF-PAG-004",
+      "role": "S",
+      "rationale": "Audits and references to previous events make recalculated corrections, decisions, and counts explainable."
+    },
+    {
+      "rt_id": "RT-DAT-008",
+      "rf_id": "RF-CFG-005",
+      "role": "S",
+      "rationale": "Audits and references to previous events make recalculated corrections, decisions, and counts explainable."
+    },
+    {
+      "rt_id": "RT-DAT-008",
+      "rf_id": "RF-REP-003",
+      "role": "S",
+      "rationale": "Audits and references to previous events make recalculated corrections, decisions, and counts explainable."
+    },
+    {
+      "rt_id": "RT-SCH-001",
+      "rf_id": "RF-RIS-002",
+      "role": "D",
+      "rationale": "Available calendars and closures are compared with the entire usage interval before allocation."
+    },
+    {
+      "rt_id": "RT-SCH-001",
+      "rf_id": "RF-RIS-003",
+      "role": "D",
+      "rationale": "Exclusion constraints and distinct physical units prevent simultaneous uses beyond the available resources."
+    },
+    {
+      "rt_id": "RT-SCH-001",
+      "rf_id": "RF-RIS-004",
+      "role": "D",
+      "rationale": "ResourceAllocation retains specific range, preparation, and restoration without assuming equal duration for all resources."
+    },
+    {
+      "rt_id": "RT-SCH-001",
+      "rf_id": "RF-AGE-001",
+      "role": "S",
+      "rationale": "Constraints SQL on intervals protects the booking from overlaps that have escaped application control."
+    },
+    {
+      "rt_id": "RT-SCH-002",
+      "rf_id": "RF-AGE-001",
+      "role": "D",
+      "rationale": "Guard and unique transaction confirm event, participant and all allocations or cancel any effect."
+    },
+    {
+      "rt_id": "RT-SCH-002",
+      "rf_id": "RF-RIS-003",
+      "role": "S",
+      "rationale": "Single commitment and common guard prevent competing operators from observing or confirming partial states."
+    },
+    {
+      "rt_id": "RT-SCH-002",
+      "rf_id": "RF-ORG-004",
+      "role": "S",
+      "rationale": "Single commitment and common guard prevent competing operators from observing or confirming partial states."
+    },
+    {
+      "rt_id": "RT-SCH-003",
+      "rf_id": "RF-AGE-002",
+      "role": "D",
+      "rationale": "PatientCommitment controls active commitments, including reserves, preventing overlapping performance in the same organization."
+    },
+    {
+      "rt_id": "RT-SCH-003",
+      "rf_id": "RF-REC-005",
+      "role": "S",
+      "rationale": "The already active commitments enter the evaluation maintaining the boundary of the individual organization."
+    },
+    {
+      "rt_id": "RT-SCH-003",
+      "rf_id": "RF-ORG-002",
+      "role": "S",
+      "rationale": "The already active commitments enter the evaluation maintaining the boundary of the individual organization."
+    },
+    {
+      "rt_id": "RT-SCH-004",
+      "rf_id": "RF-AGE-003",
+      "role": "D",
+      "rationale": "Atomic substitution of allocations retains the original reservation when the new plan is invalid."
+    },
+    {
+      "rt_id": "RT-SCH-004",
+      "rf_id": "RF-RIS-003",
+      "role": "S",
+      "rationale": "Achieving a rival atomic shift from resources and transfers and retains the previous commitment in the event of conflict."
+    },
+    {
+      "rt_id": "RT-SCH-004",
+      "rf_id": "RF-AGE-006",
+      "role": "S",
+      "rationale": "Achieving a rival atomic shift from resources and transfers and retains the previous commitment in the event of conflict."
+    },
+    {
+      "rt_id": "RT-SCH-005",
+      "rf_id": "RF-AGE-004",
+      "role": "D",
+      "rationale": "Cancel changes status and frees up resources while maintaining audits; it does not create recoveries or fees for untapped service."
+    },
+    {
+      "rt_id": "RT-SCH-005",
+      "rf_id": "RF-REC-001",
+      "role": "S",
+      "rationale": "Individual cancellation releases resources without feeding recoveries or revenues for untapped performance."
+    },
+    {
+      "rt_id": "RT-SCH-005",
+      "rf_id": "RF-PAG-001",
+      "role": "S",
+      "rationale": "Individual cancellation releases resources without feeding recoveries or revenues for untapped performance."
+    },
+    {
+      "rt_id": "RT-SCH-006",
+      "rf_id": "RF-AGE-005",
+      "role": "D",
+      "rationale": "VisitLocation associates the place with the home appointment without requiring a room or a center location."
+    },
+    {
+      "rt_id": "RT-SCH-006",
+      "rf_id": "RF-AGE-006",
+      "role": "D",
+      "rationale": "Verification of the two neighbors on the calendar compares estimated travel and buffers to the available intervals."
+    },
+    {
+      "rt_id": "RT-SCH-007",
+      "rf_id": "RF-AGE-007",
+      "role": "D",
+      "rationale": "Read model for local, professional and optional venue presents events, resources and activities to be solved."
+    },
+    {
+      "rt_id": "RT-SCH-007",
+      "rf_id": "RF-ORG-004",
+      "role": "D",
+      "rationale": "Role views question the same events and versions of the calendar, avoiding divergent administrative copies."
+    },
+    {
+      "rt_id": "RT-SCH-007",
+      "rf_id": "RF-OPS-003",
+      "role": "S",
+      "rationale": "Unique read model and server version reloading allow for adaptable views without duplicating the calendar."
+    },
+    {
+      "rt_id": "RT-GRP-001",
+      "rf_id": "RF-GRP-001",
+      "role": "D",
+      "rationale": "Versioned recurrences materialize dated seating with stable identity and repeatable generation without duplicates."
+    },
+    {
+      "rt_id": "RT-GRP-001",
+      "rf_id": "RF-GRP-007",
+      "role": "D",
+      "rationale": "Closures and changes to the recurrence produce previews of the sessions involved, without silently canceling existing reservations."
+    },
+    {
+      "rt_id": "RT-GRP-001",
+      "rf_id": "RF-REP-001",
+      "role": "S",
+      "rationale": "Stable occurrences and versions with effect preserve the reading of periods already passed."
+    },
+    {
+      "rt_id": "RT-GRP-002",
+      "rf_id": "RF-ABB-001",
+      "role": "D",
+      "rationale": "Subscription retains actual dates of one month and a versioned plan; non-solar exceptions remain subordinate to the decision."
+    },
+    {
+      "rt_id": "RT-GRP-002",
+      "rf_id": "RF-ABB-002",
+      "role": "D",
+      "rationale": "Date of registration distinct from the period allows purchase in the previous month for validity in the next."
+    },
+    {
+      "rt_id": "RT-GRP-002",
+      "rf_id": "RF-ABB-003",
+      "role": "D",
+      "rationale": "sessionsPerWeek is a parameter of the verified plan on concrete occurrences, without automatic conversion in eight monthly sessions."
+    },
+    {
+      "rt_id": "RT-GRP-002",
+      "rf_id": "RF-PAG-003",
+      "role": "S",
+      "rationale": "Period and plan of the subscription provide distinct origin to the economic obligation, without confusing it with the payment."
+    },
+    {
+      "rt_id": "RT-GRP-003",
+      "rf_id": "RF-GRP-005",
+      "role": "D",
+      "rationale": "Monthly Enrollment generates unique ordinary shareholdings referring to group, patient and concrete sitting."
+    },
+    {
+      "rt_id": "RT-GRP-003",
+      "rf_id": "RF-ABB-004",
+      "role": "D",
+      "rationale": "Ordinary participation reports valid membership and subscription; it is not generated beyond their actual interval."
+    },
+    {
+      "rt_id": "RT-GRP-003",
+      "rf_id": "RF-REC-003",
+      "role": "S",
+      "rationale": "The typed origin of the participation maintains the unique link with the subscription from which the right arises."
+    },
+    {
+      "rt_id": "RT-GRP-004",
+      "rf_id": "RF-GRP-002",
+      "role": "D",
+      "rationale": "SeatClaim count active under lock compares seats with configured capacity and room capacity allowed."
+    },
+    {
+      "rt_id": "RT-GRP-004",
+      "rf_id": "RF-GRP-003",
+      "role": "D",
+      "rationale": "A single therapist allocation covers the entire session, regardless of the number of participants."
+    },
+    {
+      "rt_id": "RT-GRP-004",
+      "rf_id": "RF-GRP-004",
+      "role": "D",
+      "rationale": "A single room allocation covers the entire session and prevents its concurrent use for other activities."
+    },
+    {
+      "rt_id": "RT-GRP-004",
+      "rf_id": "RF-REC-006",
+      "role": "S",
+      "rationale": "Place ledgers and separate common allocations support reserves without multiplying therapist and room."
+    },
+    {
+      "rt_id": "RT-GRP-004",
+      "rf_id": "RF-RIS-003",
+      "role": "S",
+      "rationale": "Place ledgers and separate common allocations support reserves without multiplying therapist and room."
+    },
+    {
+      "rt_id": "RT-REC-001",
+      "rf_id": "RF-REC-001",
+      "role": "D",
+      "rationale": "The command creates rights only from ordinary participation of the center postural and rejects any other scope."
+    },
+    {
+      "rt_id": "RT-REC-001",
+      "rf_id": "RF-REC-002",
+      "role": "D",
+      "rationale": "The ordinary absence transaction creates RecoveryRight with patient, subscription, origin, and expiration persisted."
+    },
+    {
+      "rt_id": "RT-REC-001",
+      "rf_id": "RF-REC-003",
+      "role": "D",
+      "rationale": "UNIQUE constraint on the absence of origin and idempotent command prevent duplication even with competing requests."
+    },
+    {
+      "rt_id": "RT-REC-001",
+      "rf_id": "RF-GRP-006",
+      "role": "D",
+      "rationale": "Absence frees only the claim of the participant; the common allocations of therapist and room remain active."
+    },
+    {
+      "rt_id": "RT-REC-001",
+      "rf_id": "RF-ABB-004",
+      "role": "S",
+      "rationale": "Verification of the period and participation protects the validity of the source of the entitlement created."
+    },
+    {
+      "rt_id": "RT-REC-002",
+      "rf_id": "RF-REC-005",
+      "role": "D",
+      "rationale": "EligibilityEvaluator assesses the date declared and its certainty along with the other constraints, distinguishing incompatibilities and need for verification without always choosing the first session."
+    },
+    {
+      "rt_id": "RT-REC-002",
+      "rf_id": "RF-PAZ-005",
+      "role": "S",
+      "rationale": "Evaluator produces verifiable reasons using current availability and commitments, shared with simulation."
+    },
+    {
+      "rt_id": "RT-REC-002",
+      "rf_id": "RF-AGE-002",
+      "role": "S",
+      "rationale": "Evaluator produces verifiable reasons using current availability and commitments, shared with simulation."
+    },
+    {
+      "rt_id": "RT-REC-002",
+      "rf_id": "RF-CFG-005",
+      "role": "S",
+      "rationale": "Evaluator produces verifiable reasons using current availability and commitments, shared with simulation."
+    },
+    {
+      "rt_id": "RT-REC-003",
+      "rf_id": "RF-REC-004",
+      "role": "D",
+      "rationale": "The matcher uses stable priority_at: communication at first entry, new instant only at re-entry S5; non-compatibility and rejection do not alter the FIFO position."
+    },
+    {
+      "rt_id": "RT-REC-003",
+      "rf_id": "RF-REC-014",
+      "role": "D",
+      "rationale": "The atomic transition of the first absence records reentry_at only once and uses it as a new priority of the same entitlement, retaining initial communication, origin and expiration."
+    },
+    {
+      "rt_id": "RT-REC-003",
+      "rf_id": "RF-REC-005",
+      "role": "S",
+      "rationale": "The matcher selects only compatible candidates by current priority; neither incompatibility nor availability verification rewrite the key."
+    },
+    {
+      "rt_id": "RT-REC-004",
+      "rf_id": "RF-REC-006",
+      "role": "D",
+      "rationale": "Claims, right, proposal and intent to send share the commit; a substitution after refusal releases the previous claim before creating another."
+    },
+    {
+      "rt_id": "RT-REC-004",
+      "rf_id": "RF-COM-001",
+      "role": "S",
+      "rationale": "Intent of sending and term persisted share identity and commit of the reserve of the place."
+    },
+    {
+      "rt_id": "RT-REC-004",
+      "rf_id": "RF-COM-004",
+      "role": "S",
+      "rationale": "Identity and termination of the proposal remain stable during wait and retry; the maximum subscription is distinct from the response deadline."
+    },
+    {
+      "rt_id": "RT-REC-005",
+      "rf_id": "RF-REC-007",
+      "role": "D",
+      "rationale": "Acceptance valid atomically converts the reserve only with still active right and respected terms; terminal status prevents late confirmations even on free seats."
+    },
+    {
+      "rt_id": "RT-REC-005",
+      "rf_id": "RF-COM-002",
+      "role": "S",
+      "rationale": "Controlled conversion handles response, expiration and duplicates without reopening rights or doubling seats."
+    },
+    {
+      "rt_id": "RT-REC-005",
+      "rf_id": "RF-COM-004",
+      "role": "S",
+      "rationale": "A single lock protocol serializes response and terms, preventing confirmation or reopening after the proposal or right is closed."
+    },
+    {
+      "rt_id": "RT-REC-005",
+      "rf_id": "RF-REC-011",
+      "role": "S",
+      "rationale": "Controlled conversion handles response, expiration and duplicates without reopening rights or doubling seats."
+    },
+    {
+      "rt_id": "RT-REC-006",
+      "rf_id": "RF-GRP-008",
+      "role": "D",
+      "rationale": "AttendanceCommand records the outcome of each identified participation and retains corrections and repetitions without double counting."
+    },
+    {
+      "rt_id": "RT-REC-006",
+      "rf_id": "RF-REC-008",
+      "role": "D",
+      "rationale": "Presence at first or last recovery brings the right to SATISFIED and prevents further replacement presences."
+    },
+    {
+      "rt_id": "RT-REC-006",
+      "rf_id": "RF-REC-009",
+      "role": "D",
+      "rationale": "First absence closes previous claims and engagement, reintegrates the same entitlement with new atomic priority and allows the only attempt at ordinality 2."
+    },
+    {
+      "rt_id": "RT-REC-006",
+      "rf_id": "RF-REC-010",
+      "role": "D",
+      "rationale": "Personal absence at attempt 2 closes FORFEITED with pattern LAST_RECOVERY_MISSED, distinct from NO_RESPONSE; constraints prevent a third recovery."
+    },
+    {
+      "rt_id": "RT-REC-006",
+      "rf_id": "RF-REC-013",
+      "role": "D",
+      "rationale": "Only the outcome of the booked participation advances S5; rejection, silence and failure are not absences, even when silence produces a distinct decadence of the right."
+    },
+    {
+      "rt_id": "RT-REC-006",
+      "rf_id": "RF-REP-003",
+      "role": "S",
+      "rationale": "Typed and idempotent outcomes provide stable facts to asset aggregations."
+    },
+    {
+      "rt_id": "RT-REC-007",
+      "rf_id": "RF-REC-011",
+      "role": "D",
+      "rationale": "Original deadline limits applications and confirmations; the job closes the open anchors for SUBSCRIPTION_END without confusing or overwriting an early NO_RESPONSE forfeiture."
+    },
+    {
+      "rt_id": "RT-REC-007",
+      "rf_id": "RF-REC-012",
+      "role": "D",
+      "rationale": "The renewal creates a new subscription and does not change the origin, expiration or status of previous rights."
+    },
+    {
+      "rt_id": "RT-REC-007",
+      "rf_id": "RF-OPS-002",
+      "role": "S",
+      "rationale": "Persistent terms and iddepotent expiration keep the meaning of the period even after server shutdown."
+    },
+    {
+      "rt_id": "RT-REC-008",
+      "rf_id": "RF-REC-015",
+      "role": "D",
+      "rationale": "Adjust command shows dependencies, preserves history, and blocks automatic reattributions in undecided operational cases."
+    },
+    {
+      "rt_id": "RT-REC-008",
+      "rf_id": "RF-PAZ-005",
+      "role": "S",
+      "rationale": "Reasoned correction shows dependent effects before modifying availability or linked data."
+    },
+    {
+      "rt_id": "RT-REC-008",
+      "rf_id": "RF-PAG-004",
+      "role": "S",
+      "rationale": "Reasoned correction shows dependent effects before modifying availability or linked data."
+    },
+    {
+      "rt_id": "RT-ANN-001",
+      "rf_id": "RF-ANN-001",
+      "role": "D",
+      "rationale": "A single commit cancels the event, frees up resources, freezes positions and creates the connected ADDITIONAL session."
+    },
+    {
+      "rt_id": "RT-ANN-001",
+      "rf_id": "RF-ANN-002",
+      "role": "D",
+      "rationale": "Unique on the origin of the undo returns the same additional_session_id for competing retry and commands."
+    },
+    {
+      "rt_id": "RT-ANN-001",
+      "rf_id": "RF-REC-013",
+      "role": "S",
+      "rationale": "Cancelling center remains distinct from personal absence and does not advance the S5 chain."
+    },
+    {
+      "rt_id": "RT-ANN-002",
+      "rf_id": "RF-ANN-003",
+      "role": "D",
+      "rationale": "UNPLANNED does not occupy resources; plan checks interval, therapist, room and capacity before SCHEDULED."
+    },
+    {
+      "rt_id": "RT-ANN-002",
+      "rf_id": "RF-GRP-003",
+      "role": "S",
+      "rationale": "The extra planning reuses the integral verification of therapist and room already provided for the postural."
+    },
+    {
+      "rt_id": "RT-ANN-002",
+      "rf_id": "RF-GRP-004",
+      "role": "S",
+      "rationale": "The extra planning reuses the integral verification of therapist and room already provided for the postural."
+    },
+    {
+      "rt_id": "RT-ANN-003",
+      "rf_id": "RF-ANN-004",
+      "role": "D",
+      "rationale": "Snapshot keeps expected ordinary, already absent and guest recoveries, without depending on the subscribers present at the next moment."
+    },
+    {
+      "rt_id": "RT-ANN-003",
+      "rf_id": "RF-ANN-005",
+      "role": "D",
+      "rationale": "Decisions by category based on the snapshot they record the attribution without double benefit; concrete outcomes still open are not filled automatically."
+    },
+    {
+      "rt_id": "RT-ANN-003",
+      "rf_id": "RF-REC-015",
+      "role": "S",
+      "rationale": "Snapshots and benefit practice make explicit reconciliation of guests without implicit corrections."
+    },
+    {
+      "rt_id": "RT-CFG-001",
+      "rf_id": "RF-CFG-001",
+      "role": "D",
+      "rationale": "The interpreter applies distinct S7 admitted and invariant parameters: new instant upon re-entry, rejection without re-prioritization and failure to respond with decadence, without inventing the term."
+    },
+    {
+      "rt_id": "RT-CFG-001",
+      "rf_id": "RF-REC-001",
+      "role": "S",
+      "rationale": "The interpreter applies parameters only within the scope and capabilities allowed by the service model."
+    },
+    {
+      "rt_id": "RT-CFG-001",
+      "rf_id": "RF-GRP-002",
+      "role": "S",
+      "rationale": "The interpreter applies parameters only within the scope and capabilities allowed by the service model."
+    },
+    {
+      "rt_id": "RT-CFG-002",
+      "rf_id": "RF-CFG-002",
+      "role": "D",
+      "rationale": "JSON Schema and semantic validation reject unexpected fields, incompatible values and publications dependent on undecided rules."
+    },
+    {
+      "rt_id": "RT-CFG-002",
+      "rf_id": "RF-PRE-001",
+      "role": "S",
+      "rationale": "Semantic controls reject configurations that attempt to activate recoveries or groups in an incompatible scope."
+    },
+    {
+      "rt_id": "RT-CFG-002",
+      "rf_id": "RF-REC-001",
+      "role": "S",
+      "rationale": "Semantic controls reject configurations that attempt to activate recoveries or groups in an incompatible scope."
+    },
+    {
+      "rt_id": "RT-CFG-003",
+      "rf_id": "RF-CFG-003",
+      "role": "D",
+      "rationale": "Unchangeable published version, non-overlapping runtime and references in records preserve explanation and history of practices."
+    },
+    {
+      "rt_id": "RT-CFG-003",
+      "rf_id": "RF-REC-012",
+      "role": "S",
+      "rationale": "Unchangeable references and cache scoped preserve history of rights and separation of policies between centers."
+    },
+    {
+      "rt_id": "RT-CFG-003",
+      "rf_id": "RF-ORG-002",
+      "role": "S",
+      "rationale": "Unchangeable references and cache scoped preserve history of rights and separation of policies between centers."
+    },
+    {
+      "rt_id": "RT-CFG-004",
+      "rf_id": "RF-CFG-004",
+      "role": "D",
+      "rationale": "The simulation uses the same evaluator with data and Clock photography, but does not write claims, rights or outboxes."
+    },
+    {
+      "rt_id": "RT-CFG-004",
+      "rf_id": "RF-CFG-005",
+      "role": "D",
+      "rationale": "PolicyEvaluation retains version, input references, reason codes, and outcome to reconstruct the applied decision."
+    },
+    {
+      "rt_id": "RT-CFG-004",
+      "rf_id": "RF-REC-005",
+      "role": "S",
+      "rationale": "The same evaluator and input make the proposed suitability comparable with the applied one."
+    },
+    {
+      "rt_id": "RT-API-001",
+      "rf_id": "RF-AGE-001",
+      "role": "S",
+      "rationale": "Versioned commands and DTOs make the behavior invocable, documentable and verifiable through a single contract."
+    },
+    {
+      "rt_id": "RT-API-001",
+      "rf_id": "RF-REC-002",
+      "role": "S",
+      "rationale": "Versioned commands and DTOs make the behavior invocable, documentable and verifiable through a single contract."
+    },
+    {
+      "rt_id": "RT-API-001",
+      "rf_id": "RF-REC-007",
+      "role": "S",
+      "rationale": "Versioned commands and DTOs make the behavior invocable, documentable and verifiable through a single contract."
+    },
+    {
+      "rt_id": "RT-API-001",
+      "rf_id": "RF-ANN-001",
+      "role": "S",
+      "rationale": "Versioned commands and DTOs make the behavior invocable, documentable and verifiable through a single contract."
+    },
+    {
+      "rt_id": "RT-API-001",
+      "rf_id": "RF-CFG-002",
+      "role": "S",
+      "rationale": "Versioned commands and DTOs make the behavior invocable, documentable and verifiable through a single contract."
+    },
+    {
+      "rt_id": "RT-API-001",
+      "rf_id": "RF-DEMO-005",
+      "role": "S",
+      "rationale": "Versioned commands and DTOs make the behavior invocable, documentable and verifiable through a single contract."
+    },
+    {
+      "rt_id": "RT-API-002",
+      "rf_id": "RF-REC-003",
+      "role": "S",
+      "rationale": "Key, hash, and atomic result protect effects from retry in addition to specific domain constraints."
+    },
+    {
+      "rt_id": "RT-API-002",
+      "rf_id": "RF-REC-007",
+      "role": "S",
+      "rationale": "Key, hash, and atomic result protect effects from retry in addition to specific domain constraints."
+    },
+    {
+      "rt_id": "RT-API-002",
+      "rf_id": "RF-ANN-002",
+      "role": "S",
+      "rationale": "Key, hash, and atomic result protect effects from retry in addition to specific domain constraints."
+    },
+    {
+      "rt_id": "RT-API-002",
+      "rf_id": "RF-PAG-004",
+      "role": "S",
+      "rationale": "Key, hash, and atomic result protect effects from retry in addition to specific domain constraints."
+    },
+    {
+      "rt_id": "RT-API-003",
+      "rf_id": "RF-PAZ-002",
+      "role": "S",
+      "rationale": "Structured versions and errors preserve competing changes and make the reason for rejection visible."
+    },
+    {
+      "rt_id": "RT-API-003",
+      "rf_id": "RF-AGE-003",
+      "role": "S",
+      "rationale": "Structured versions and errors preserve competing changes and make the reason for rejection visible."
+    },
+    {
+      "rt_id": "RT-API-003",
+      "rf_id": "RF-ORG-003",
+      "role": "S",
+      "rationale": "Structured versions and errors preserve competing changes and make the reason for rejection visible."
+    },
+    {
+      "rt_id": "RT-API-003",
+      "rf_id": "RF-CFG-002",
+      "role": "S",
+      "rationale": "Structured versions and errors preserve competing changes and make the reason for rejection visible."
+    },
+    {
+      "rt_id": "RT-MSG-001",
+      "rf_id": "RF-COM-001",
+      "role": "D",
+      "rationale": "Outbox persisted with the offer allows post-commit sending, recovery and reconciliation without recreating proposals."
+    },
+    {
+      "rt_id": "RT-MSG-001",
+      "rf_id": "RF-COM-005",
+      "role": "S",
+      "rationale": "UNKNOWN retains the ambiguity of sending without turning it into silence; invalidation of obsolete intentions prevents new sendings after closing."
+    },
+    {
+      "rt_id": "RT-MSG-001",
+      "rf_id": "RF-OPS-002",
+      "role": "S",
+      "rationale": "Persistent states, leases and UNKNOWN allow for resumption of mailings and reconciliation of failures without new effects."
+    },
+    {
+      "rt_id": "RT-MSG-002",
+      "rf_id": "RF-COM-002",
+      "role": "D",
+      "rationale": "Body signing, server account, and deduplicated inbox route only authentic events to the organization and relevant proposal."
+    },
+    {
+      "rt_id": "RT-MSG-002",
+      "rf_id": "RF-ORG-002",
+      "role": "S",
+      "rationale": "Signing, authoritative account, and dedup prevent false or repeated external events from mutating incorrect proposals."
+    },
+    {
+      "rt_id": "RT-MSG-002",
+      "rf_id": "RF-REC-007",
+      "role": "S",
+      "rationale": "Signing, authoritative account, and dedup prevent false or repeated external events from mutating incorrect proposals."
+    },
+    {
+      "rt_id": "RT-MSG-003",
+      "rf_id": "RF-COM-002",
+      "role": "D",
+      "rationale": "Matte token and recipient-patient bond disambiguate the response; uncertain cases pass to the operator."
+    },
+    {
+      "rt_id": "RT-MSG-003",
+      "rf_id": "RF-COM-003",
+      "role": "D",
+      "rationale": "OperatorTask collects ambiguous responses; assisted resolution uses the same authorized commands as the automatic flow."
+    },
+    {
+      "rt_id": "RT-MSG-003",
+      "rf_id": "RF-COM-006",
+      "role": "D",
+      "rationale": "ChannelAuthorization records evidence, preference and revocation; the worker double-checks before sending and directs assisted management."
+    },
+    {
+      "rt_id": "RT-MSG-003",
+      "rf_id": "RF-REC-013",
+      "role": "S",
+      "rationale": "Responses and channel revocations remain events distinct from the outcome of presence at the booked session."
+    },
+    {
+      "rt_id": "RT-MSG-004",
+      "rf_id": "RF-COM-004",
+      "role": "D",
+      "rationale": "The worker retains the proposal before the deadline; at the qualified term, he closes the offer and right for NO_RESPONSE, frees the reserves and invalidates pending submissions, respecting the maximum subscription."
+    },
+    {
+      "rt_id": "RT-MSG-004",
+      "rf_id": "RF-COM-005",
+      "role": "D",
+      "rationale": "FAILED and UNKNOWN remain reconcilable technical events; decadence by silence requires the communication condition approved in DEC-011, not the only error sending."
+    },
+    {
+      "rt_id": "RT-MSG-004",
+      "rf_id": "RF-REC-013",
+      "role": "D",
+      "rationale": "DECLINED releases the proposal and reactivates matching of the same entitlement without changing FIFO; NO_RESPONSE_TIMEOUT at the qualified term also closes the right with NO_RESPONSE pattern. Both remain outside the S5 count."
+    },
+    {
+      "rt_id": "RT-MSG-004",
+      "rf_id": "RF-REC-011",
+      "role": "S",
+      "rationale": "Proposed and subscription-end limits are distinct; rejection, retry and reentry do not extend expires_at, and the closing cases remain recognizable."
+    },
+    {
+      "rt_id": "RT-PAY-001",
+      "rf_id": "RF-PRE-003",
+      "role": "D",
+      "rationale": "PerformedService records only one actual delivery with patient, therapist, date and duration, distinct from the booking."
+    },
+    {
+      "rt_id": "RT-PAY-001",
+      "rf_id": "RF-PAG-001",
+      "role": "D",
+      "rationale": "Charge reports actual individual disbursement and a validated amount, without automatic debit from the booking."
+    },
+    {
+      "rt_id": "RT-PAY-002",
+      "rf_id": "RF-PAG-002",
+      "role": "D",
+      "rationale": "Payment and allocations retain receipts, dates and charges separate from the period of the service or subscription."
+    },
+    {
+      "rt_id": "RT-PAY-002",
+      "rf_id": "RF-REP-001",
+      "role": "S",
+      "rationale": "Separately dated receipts and charges allow for time-adjusted reports with respect to the period of performance."
+    },
+    {
+      "rt_id": "RT-PAY-003",
+      "rf_id": "RF-PAG-003",
+      "role": "D",
+      "rationale": "SubscriptionObligation retains period and conditions; economic automatisms await the decision without assuming amounts or deadlines."
+    },
+    {
+      "rt_id": "RT-PAY-003",
+      "rf_id": "RF-PAG-004",
+      "role": "D",
+      "rationale": "Motivated corrective movements report the originals and update the balance only once without erasing the story."
+    },
+    {
+      "rt_id": "RT-REP-001",
+      "rf_id": "RF-REP-001",
+      "role": "D",
+      "rationale": "Time queries about persisted events make historical periods available without separate archives or annual resets."
+    },
+    {
+      "rt_id": "RT-REP-001",
+      "rf_id": "RF-REP-002",
+      "role": "D",
+      "rationale": "The view of the law exposes initial communication and new instant of re-entry, proposals/hesi and separate closing causes, without counting silence or rejection as absences."
+    },
+    {
+      "rt_id": "RT-REP-001",
+      "rf_id": "RF-ORG-004",
+      "role": "S",
+      "rationale": "Views derived from the same events maintain consistent operational and administrative information."
+    },
+    {
+      "rt_id": "RT-REP-002",
+      "rf_id": "RF-REP-003",
+      "role": "D",
+      "rationale": "Separate aggregations of events, intervals, and participations produce sessions, hours, and attendance without multiplying the group's resources."
+    },
+    {
+      "rt_id": "RT-REP-002",
+      "rf_id": "RF-PRE-003",
+      "role": "S",
+      "rationale": "Aggregations from events distinguish dispensing, presence and working time without depending on rescues."
+    },
+    {
+      "rt_id": "RT-REP-002",
+      "rf_id": "RF-GRP-008",
+      "role": "S",
+      "rationale": "Aggregations from events distinguish dispensing, presence and working time without depending on rescues."
+    },
+    {
+      "rt_id": "RT-REP-003",
+      "rf_id": "RF-REP-004",
+      "role": "D",
+      "rationale": "Authorized export scoped and downloads retain identifiers, reports, filters and approved format with expiry of the artifact."
+    },
+    {
+      "rt_id": "RT-REP-003",
+      "rf_id": "RF-ORG-002",
+      "role": "S",
+      "rationale": "Query, job and download scoped apply isolation and preservation to exported artifacts as well."
+    },
+    {
+      "rt_id": "RT-REP-003",
+      "rf_id": "RF-OPS-005",
+      "role": "S",
+      "rationale": "Query, job and download scoped apply isolation and preservation to exported artifacts as well."
+    },
+    {
+      "rt_id": "RT-OPS-001",
+      "rf_id": "RF-DEMO-001",
+      "role": "D",
+      "rationale": "Wrapper, lockfile, fixed images and Compose start from clean application checkout, schematic and synthetic dataset without external accounts."
+    },
+    {
+      "rt_id": "RT-OPS-001",
+      "rf_id": "RF-OPS-001",
+      "role": "S",
+      "rationale": "Reproducible versions and builds make the artifacts to be restored and the repository evidence re-constructable."
+    },
+    {
+      "rt_id": "RT-OPS-001",
+      "rf_id": "RF-DEMO-005",
+      "role": "S",
+      "rationale": "Reproducible versions and builds make the artifacts to be restored and the repository evidence re-constructable."
+    },
+    {
+      "rt_id": "RT-OPS-002",
+      "rf_id": "RF-OPS-002",
+      "role": "S",
+      "rationale": "Defined topology and responsibilities make network, TLS and server service available for automations."
+    },
+    {
+      "rt_id": "RT-OPS-002",
+      "rf_id": "RF-OPS-004",
+      "role": "S",
+      "rationale": "Defined topology and responsibilities make network, TLS and server service available for automations."
+    },
+    {
+      "rt_id": "RT-OPS-002",
+      "rf_id": "RF-COM-001",
+      "role": "S",
+      "rationale": "Defined topology and responsibilities make network, TLS and server service available for automations."
+    },
+    {
+      "rt_id": "RT-OPS-003",
+      "rf_id": "RF-OPS-002",
+      "role": "D",
+      "rationale": "Persistent jobs resume new search, indentation, and terms without recapturing priorities or duplicating effects, reconciling already recorded answers and causes."
+    },
+    {
+      "rt_id": "RT-OPS-003",
+      "rf_id": "RF-COM-004",
+      "role": "S",
+      "rationale": "Job takeover uses persistent deadline and evidence and only closes the unanswered proposal and its right once, freeing commitments."
+    },
+    {
+      "rt_id": "RT-OPS-003",
+      "rf_id": "RF-REC-011",
+      "role": "S",
+      "rationale": "Status Durable and job resumes apply terms already persisted without depending on browser or process memory."
+    },
+    {
+      "rt_id": "RT-OPS-004",
+      "rf_id": "RF-OPS-001",
+      "role": "D",
+      "rationale": "External copy and isolated proof also restore jobs, inbox/outboxes, and policies, reconciling external effects before sending."
+    },
+    {
+      "rt_id": "RT-OPS-004",
+      "rf_id": "RF-OPS-004",
+      "role": "S",
+      "rationale": "Recovery and reconciliation include external effects, preventing re-sends and assignments based on backlogs."
+    },
+    {
+      "rt_id": "RT-OPS-004",
+      "rf_id": "RF-COM-005",
+      "role": "S",
+      "rationale": "Recovery and reconciliation include external effects, preventing re-sends and assignments based on backlogs."
+    },
+    {
+      "rt_id": "RT-OPS-005",
+      "rf_id": "RF-OPS-002",
+      "role": "S",
+      "rationale": "Heartbeat, job delay, and channel status make visible failures that the HTTP alone does not detect."
+    },
+    {
+      "rt_id": "RT-OPS-005",
+      "rf_id": "RF-OPS-004",
+      "role": "S",
+      "rationale": "Heartbeat, job delay, and channel status make visible failures that the HTTP alone does not detect."
+    },
+    {
+      "rt_id": "RT-OPS-005",
+      "rf_id": "RF-COM-005",
+      "role": "S",
+      "rationale": "Heartbeat, job delay, and channel status make visible failures that the HTTP alone does not detect."
+    },
+    {
+      "rt_id": "RT-OPS-006",
+      "rf_id": "RF-OPS-004",
+      "role": "D",
+      "rationale": "Runbooks and reconciliation tasks handle manual operations during outages, avoiding uncoordinated offline confirmations."
+    },
+    {
+      "rt_id": "RT-OPS-006",
+      "rf_id": "RF-AGE-001",
+      "role": "S",
+      "rationale": "Procedures during failure and release retain reservations and reconcile manual facts before resuming."
+    },
+    {
+      "rt_id": "RT-OPS-006",
+      "rf_id": "RF-OPS-001",
+      "role": "S",
+      "rationale": "Procedures during failure and release retain reservations and reconcile manual facts before resuming."
+    },
+    {
+      "rt_id": "RT-TST-001",
+      "rf_id": "RF-ORG-002",
+      "role": "V",
+      "rationale": "Try real PostgreSQL with competing requests and runtime roles: unique effect and no cross-access."
+    },
+    {
+      "rt_id": "RT-TST-001",
+      "rf_id": "RF-AGE-001",
+      "role": "V",
+      "rationale": "Try real PostgreSQL with competing requests and runtime roles: unique effect and no cross-access."
+    },
+    {
+      "rt_id": "RT-TST-001",
+      "rf_id": "RF-AGE-003",
+      "role": "V",
+      "rationale": "Try real PostgreSQL with competing requests and runtime roles: unique effect and no cross-access."
+    },
+    {
+      "rt_id": "RT-TST-001",
+      "rf_id": "RF-REC-003",
+      "role": "V",
+      "rationale": "Try real PostgreSQL with competing requests and runtime roles: unique effect and no cross-access."
+    },
+    {
+      "rt_id": "RT-TST-001",
+      "rf_id": "RF-REC-006",
+      "role": "V",
+      "rationale": "Try real PostgreSQL with competing requests and runtime roles: unique effect and no cross-access."
+    },
+    {
+      "rt_id": "RT-TST-001",
+      "rf_id": "RF-REC-007",
+      "role": "V",
+      "rationale": "Try real PostgreSQL with competing requests and runtime roles: unique effect and no cross-access."
+    },
+    {
+      "rt_id": "RT-TST-001",
+      "rf_id": "RF-ANN-002",
+      "role": "V",
+      "rationale": "Try real PostgreSQL with competing requests and runtime roles: unique effect and no cross-access."
+    },
+    {
+      "rt_id": "RT-TST-002",
+      "rf_id": "RF-ABB-001",
+      "role": "V",
+      "rationale": "Scenarios with Controlled Clock check calendar, deadline and S5 chain, including repetitions and transport events."
+    },
+    {
+      "rt_id": "RT-TST-002",
+      "rf_id": "RF-ABB-003",
+      "role": "V",
+      "rationale": "Scenarios with Controlled Clock check calendar, deadline and S5 chain, including repetitions and transport events."
+    },
+    {
+      "rt_id": "RT-TST-002",
+      "rf_id": "RF-REC-008",
+      "role": "V",
+      "rationale": "Scenarios with Controlled Clock check calendar, deadline and S5 chain, including repetitions and transport events."
+    },
+    {
+      "rt_id": "RT-TST-002",
+      "rf_id": "RF-REC-009",
+      "role": "V",
+      "rationale": "First absence re-enters only once with new priority and allows the booking of the only last recovery; retry preserves history and timestamps."
+    },
+    {
+      "rt_id": "RT-TST-002",
+      "rf_id": "RF-REC-010",
+      "role": "V",
+      "rationale": "The last absence closes with LAST_RECOVERY_MISSED motif, without confusing with a proposal timeout and without allowing a third attempt."
+    },
+    {
+      "rt_id": "RT-TST-002",
+      "rf_id": "RF-REC-011",
+      "role": "V",
+      "rationale": "Time-frames distinguish the maximum subscription expiration and previous NO_RESPONSE forfeiture, preventing extensions and rewriting of the cause."
+    },
+    {
+      "rt_id": "RT-TST-002",
+      "rf_id": "RF-REC-012",
+      "role": "V",
+      "rationale": "Scenarios with Controlled Clock check calendar, deadline and S5 chain, including repetitions and transport events."
+    },
+    {
+      "rt_id": "RT-TST-002",
+      "rf_id": "RF-REC-013",
+      "role": "V",
+      "rationale": "S7 scenarios occur rejection with a new search and priority unchanged, proposal unchanged before the deadline and loss of the right by qualified silence, without consumption S5."
+    },
+    {
+      "rt_id": "RT-TST-002",
+      "rf_id": "RF-COM-004",
+      "role": "V",
+      "rationale": "Clock and competition verify configured term, communication evidence, release of reserves and irrelevance of retry by duration and cause of closure."
+    },
+    {
+      "rt_id": "RT-TST-003",
+      "rf_id": "RF-OPS-003",
+      "role": "V",
+      "rationale": "UI/contract path checks actions, error messages and results on the server from desktop and phone."
+    },
+    {
+      "rt_id": "RT-TST-003",
+      "rf_id": "RF-AGE-007",
+      "role": "V",
+      "rationale": "UI/contract path checks actions, error messages and results on the server from desktop and phone."
+    },
+    {
+      "rt_id": "RT-TST-003",
+      "rf_id": "RF-COM-003",
+      "role": "V",
+      "rationale": "UI/contract path checks actions, error messages and results on the server from desktop and phone."
+    },
+    {
+      "rt_id": "RT-TST-003",
+      "rf_id": "RF-CFG-002",
+      "role": "V",
+      "rationale": "UI/contract path checks actions, error messages and results on the server from desktop and phone."
+    },
+    {
+      "rt_id": "RT-TST-003",
+      "rf_id": "RF-ORG-004",
+      "role": "V",
+      "rationale": "UI/contract path checks actions, error messages and results on the server from desktop and phone."
+    },
+    {
+      "rt_id": "RT-TST-004",
+      "rf_id": "RF-DEMO-001",
+      "role": "V",
+      "rationale": "Reproducible pipeline verifies critical builds and tests and associates outcomes and artifact to the commit for review."
+    },
+    {
+      "rt_id": "RT-TST-004",
+      "rf_id": "RF-DEMO-005",
+      "role": "V",
+      "rationale": "Reproducible pipeline verifies critical builds and tests and associates outcomes and artifact to the commit for review."
+    },
+    {
+      "rt_id": "RT-TST-004",
+      "rf_id": "RF-OPS-001",
+      "role": "V",
+      "rationale": "Reproducible pipeline verifies critical builds and tests and associates outcomes and artifact to the commit for review."
+    },
+    {
+      "rt_id": "RT-DEM-001",
+      "rf_id": "RF-DEMO-002",
+      "role": "D",
+      "rationale": "Seed creates professional A and center B with distinct resources, roles and constraints, also verifying data separation."
+    },
+    {
+      "rt_id": "RT-DEM-001",
+      "rf_id": "RF-DEMO-003",
+      "role": "D",
+      "rationale": "Reset versioned is only allowed on the demo database and reconstructs the same scenarios without reaching real providers."
+    },
+    {
+      "rt_id": "RT-DEM-001",
+      "rf_id": "RF-DEMO-001",
+      "role": "S",
+      "rationale": "Seed, isolated reset and synthetic messages allow repeat of streams without real services or data."
+    },
+    {
+      "rt_id": "RT-DEM-001",
+      "rf_id": "RF-DEMO-004",
+      "role": "S",
+      "rationale": "Seed, isolated reset and synthetic messages allow repeat of streams without real services or data."
+    },
+    {
+      "rt_id": "RT-DEM-002",
+      "rf_id": "RF-DEMO-005",
+      "role": "D",
+      "rationale": "README, ADR, contracts, tests and pipelines connected to RF/RT make professional choices reproducible and evaluable."
+    },
+    {
+      "rt_id": "RT-DEM-002",
+      "rf_id": "RF-DEMO-006",
+      "role": "D",
+      "rationale": "Measures agreed separately for domicile and center compare real results with the baseline, without equating them to the demo."
+    }
+  ],
+  "effective_decisions": {
+    "RF-ORG-001": [
+      "DEC-002"
+    ],
+    "RF-ORG-002": [],
+    "RF-ORG-003": [
+      "DEC-001",
+      "DEC-013"
+    ],
+    "RF-ORG-004": [
+      "DEC-001"
+    ],
+    "RF-PAZ-001": [
+      "DEC-019"
+    ],
+    "RF-PAZ-002": [
+      "DEC-013",
+      "DEC-019"
+    ],
+    "RF-PAZ-003": [],
+    "RF-PAZ-004": [
+      "DEC-010",
+      "DEC-019"
+    ],
+    "RF-PAZ-005": [
+      "DEC-009",
+      "DEC-010"
+    ],
+    "RF-PRE-001": [
+      "DEC-002"
+    ],
+    "RF-PRE-002": [
+      "DEC-002"
+    ],
+    "RF-PRE-003": [
+      "DEC-006"
+    ],
+    "RF-RIS-001": [
+      "DEC-002"
+    ],
+    "RF-RIS-002": [
+      "DEC-002",
+      "DEC-010"
+    ],
+    "RF-RIS-003": [
+      "DEC-002"
+    ],
+    "RF-RIS-004": [
+      "DEC-002"
+    ],
+    "RF-AGE-001": [],
+    "RF-AGE-002": [],
+    "RF-AGE-003": [],
+    "RF-AGE-004": [
+      "DEC-006",
+      "DEC-010"
+    ],
+    "RF-AGE-005": [
+      "DEC-003"
+    ],
+    "RF-AGE-006": [
+      "DEC-003"
+    ],
+    "RF-AGE-007": [],
+    "RF-GRP-001": [
+      "DEC-004"
+    ],
+    "RF-GRP-002": [],
+    "RF-GRP-003": [],
+    "RF-GRP-004": [],
+    "RF-GRP-005": [
+      "DEC-004",
+      "DEC-005",
+      "DEC-010"
+    ],
+    "RF-GRP-006": [
+      "DEC-010"
+    ],
+    "RF-GRP-007": [
+      "DEC-004",
+      "DEC-015"
+    ],
+    "RF-GRP-008": [
+      "DEC-010"
+    ],
+    "RF-ABB-001": [
+      "DEC-005",
+      "DEC-006"
+    ],
+    "RF-ABB-002": [
+      "DEC-005",
+      "DEC-006"
+    ],
+    "RF-ABB-003": [
+      "DEC-005",
+      "DEC-006"
+    ],
+    "RF-ABB-004": [
+      "DEC-005",
+      "DEC-010",
+      "DEC-016"
+    ],
+    "RF-REC-001": [],
+    "RF-REC-002": [
+      "DEC-010"
+    ],
+    "RF-REC-003": [],
+    "RF-REC-004": [
+      "DEC-007"
+    ],
+    "RF-REC-005": [
+      "DEC-009",
+      "DEC-010"
+    ],
+    "RF-REC-006": [
+      "DEC-011"
+    ],
+    "RF-REC-007": [
+      "DEC-011"
+    ],
+    "RF-REC-008": [
+      "DEC-010"
+    ],
+    "RF-REC-009": [
+      "DEC-010"
+    ],
+    "RF-REC-010": [
+      "DEC-010"
+    ],
+    "RF-REC-011": [
+      "DEC-005",
+      "DEC-010"
+    ],
+    "RF-REC-012": [
+      "DEC-005",
+      "DEC-010",
+      "DEC-016"
+    ],
+    "RF-REC-013": [
+      "DEC-010",
+      "DEC-011",
+      "DEC-013"
+    ],
+    "RF-REC-014": [
+      "DEC-007"
+    ],
+    "RF-REC-015": [
+      "DEC-001",
+      "DEC-010"
+    ],
+    "RF-ANN-001": [
+      "DEC-014",
+      "DEC-015"
+    ],
+    "RF-ANN-002": [
+      "DEC-014",
+      "DEC-015"
+    ],
+    "RF-ANN-003": [
+      "DEC-014",
+      "DEC-015"
+    ],
+    "RF-ANN-004": [
+      "DEC-014",
+      "DEC-015"
+    ],
+    "RF-ANN-005": [
+      "DEC-006",
+      "DEC-014",
+      "DEC-015"
+    ],
+    "RF-COM-001": [
+      "DEC-013"
+    ],
+    "RF-COM-002": [
+      "DEC-013"
+    ],
+    "RF-COM-003": [
+      "DEC-001",
+      "DEC-013"
+    ],
+    "RF-COM-004": [
+      "DEC-011",
+      "DEC-013"
+    ],
+    "RF-COM-005": [
+      "DEC-011",
+      "DEC-013"
+    ],
+    "RF-COM-006": [
+      "DEC-013",
+      "DEC-019"
+    ],
+    "RF-PAG-001": [
+      "DEC-006"
+    ],
+    "RF-PAG-002": [
+      "DEC-006"
+    ],
+    "RF-PAG-003": [
+      "DEC-006"
+    ],
+    "RF-PAG-004": [
+      "DEC-001",
+      "DEC-006"
+    ],
+    "RF-REP-001": [
+      "DEC-004",
+      "DEC-019",
+      "DEC-020"
+    ],
+    "RF-REP-002": [
+      "DEC-004",
+      "DEC-020"
+    ],
+    "RF-REP-003": [
+      "DEC-004",
+      "DEC-020"
+    ],
+    "RF-REP-004": [
+      "DEC-019",
+      "DEC-020"
+    ],
+    "RF-CFG-001": [
+      "DEC-016"
+    ],
+    "RF-CFG-002": [
+      "DEC-016"
+    ],
+    "RF-CFG-003": [
+      "DEC-016"
+    ],
+    "RF-CFG-004": [],
+    "RF-CFG-005": [
+      "DEC-001",
+      "DEC-019"
+    ],
+    "RF-OPS-001": [
+      "DEC-018"
+    ],
+    "RF-OPS-002": [
+      "DEC-017",
+      "DEC-018"
+    ],
+    "RF-OPS-003": [],
+    "RF-OPS-004": [
+      "DEC-017",
+      "DEC-018"
+    ],
+    "RF-OPS-005": [
+      "DEC-013",
+      "DEC-019"
+    ],
+    "RF-DEMO-001": [
+      "DEC-021"
+    ],
+    "RF-DEMO-002": [
+      "DEC-021"
+    ],
+    "RF-DEMO-003": [
+      "DEC-021"
+    ],
+    "RF-DEMO-004": [
+      "DEC-003",
+      "DEC-013"
+    ],
+    "RF-DEMO-005": [
+      "DEC-013",
+      "DEC-017",
+      "DEC-019",
+      "DEC-021",
+      "DEC-022"
+    ],
+    "RF-DEMO-006": [
+      "DEC-013",
+      "DEC-017",
+      "DEC-019",
+      "DEC-021",
+      "DEC-022"
+    ]
+  }
+}

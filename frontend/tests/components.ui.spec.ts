@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/tests/components.html");
 });
 
-test("Modifiche, navigazione, annullamento, ricarica e tastiera", async ({ page: p }) => {
+test("Editing, navigation, cancellation, reload and keyboard access", async ({ page: p }) => {
   const amount = p.getByLabel("Importo");
   await expect(button(p, "Rettifica")).toBeDisabled();
   await amount.fill("50");
@@ -28,14 +28,14 @@ test("Modifiche, navigazione, annullamento, ricarica e tastiera", async ({ page:
   await expect(amount).toHaveCount(0);
   expect(await p.evaluate(() => window.dispatchEvent(new Event("beforeunload", { cancelable: true })))).toBe(true);
 });
-test("Revoca esplicita, Esc conserva il permesso", async ({ page: p }) => {
+test("Explicit revocation and Esc to retain permission", async ({ page: p }) => {
   await button(p, "Revoca").click();
   await p.keyboard.press("Escape");
   await button(p, "Revoca").click();
   await button(p, "Revoca permesso").click();
   await expect(button(p, "Revocato")).toBeVisible();
 });
-test("Un solo POST, esito incerto e ripetizione con stessa chiave", async ({ page: p }) => {
+test("Single POST, uncertain outcome and retry with the same key", async ({ page: p }) => {
   const keys: string[] = [];
   await p.route("**/api/v1/test", async (route) => {
     keys.push(route.request().headers()["idempotency-key"]);
@@ -54,7 +54,7 @@ test("Un solo POST, esito incerto e ripetizione con stessa chiave", async ({ pag
   expect(keys[0]).toBeTruthy();
   expect(keys[1]).toBe(keys[0]);
 });
-test("Contrasto primario e distruttivo", async ({ page: p }) => {
+test("Contrast for primary and destructive actions", async ({ page: p }) => {
   await button(p, "Revoca").click();
   for (const label of ["Revoca permesso", "Rettifica"]) {
     if (label === "Rettifica") {

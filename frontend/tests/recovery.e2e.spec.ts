@@ -1,7 +1,7 @@
 import { test, expect, login, go, button, groupMonth, fit } from "./helpers";
 
-test("Anteprima tardiva e aggiornamento periodico senza perdita di focus", async ({ page: p }) => {
-  test.skip(!groupMonth, "Richiede calendario di prova");
+test("Delayed preview and periodic refresh preserve focus", async ({ page: p }) => {
+  test.skip(!groupMonth, "Requires a seeded calendar");
   await login(p, true);
   await go(p, "Posturale di gruppo");
   await p.getByLabel("Mese di attività").fill(groupMonth!);

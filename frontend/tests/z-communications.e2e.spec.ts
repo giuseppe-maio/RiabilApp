@@ -1,7 +1,7 @@
 import { test, expect, login, go, button, groupMonth, fit, snapshot } from "./helpers";
 
-test("B3 · coda, proposta, consegna e accettazione univoca", async ({ page: p }) => {
-  test.skip(!groupMonth || !process.env.RIABIL_FRESH, "Solo demo isolata");
+test("B3 · queue, offer, delivery and exactly one acceptance", async ({ page: p }) => {
+  test.skip(!groupMonth || !process.env.RIABIL_FRESH, "Requires an isolated demo");
   if (process.env.RIABIL_PHONE) await p.setViewportSize({ width: 390, height: 844 });
   await login(p, true);
   await go(p, "Posturale di gruppo");
@@ -26,7 +26,7 @@ test("B3 · coda, proposta, consegna e accettazione univoca", async ({ page: p }
   await button(p, "Cerca il primo diritto idoneo").click();
   await expect(p.locator(".recovery-card")).toContainText("Celeste");
   await fit(p);
-  await snapshot(p, "proposta-attiva");
+  await snapshot(p, "active-offer");
   await go(p, "Regole e comunicazioni");
   await button(p, "Permessi").click();
   const who = p.getByRole("combobox", { name: "Paziente", exact: true });
@@ -57,7 +57,7 @@ test("B3 · coda, proposta, consegna e accettazione univoca", async ({ page: p }
   await expect(p.getByText(/Associata/)).toBeVisible();
   await expect(p.getByText(/Accettata/).first()).toBeVisible();
   await fit(p);
-  await snapshot(p, "risposta");
+  await snapshot(p, "response");
   await p.reload();
   await p.locator(".week-grid").waitFor();
   expect((await board()).offers.map((o: { state: string }) => o.state)).toEqual(["ACCEPTED"]);

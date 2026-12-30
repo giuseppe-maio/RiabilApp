@@ -22,7 +22,7 @@ function PdfActions({ report }: { report?: PdfReport }) {
   async function generate(print: boolean) {
     if (!report) return;
     setError("");
-    // La scheda di stampa va aperta durante il gesto dell’utente.
+    // Open the print tab during the user gesture.
     const preview = print ? window.open("", "_blank") : null;
     if (print && !preview) {
       setError("Il browser ha bloccato la stampa. Consenti la nuova scheda oppure scegli Scarica PDF.");

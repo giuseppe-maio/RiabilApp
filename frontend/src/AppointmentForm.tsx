@@ -103,7 +103,7 @@ export function AppointmentForm({
     }
 
     const machine = field("machine");
-    // Il server segnala il conflitto complessivo. Indichiamo solo sovrapposizioni visibili nella selezione.
+    // The server checks all conflicts. Highlight only overlaps visible in this selection.
     const occupied =
       machine &&
       day.appointments.some(

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "DG-AT-01",
+    "title": "Components of the proposed solution",
+    "type": "flowchart",
+    "mermaid": "flowchart TB\n  U[\"Desktop or mobile browser\"] -->|HTTPS and session| A[\"Spring Boot monolith\"]\n  subgraph ADetail[\"Monolith responsibilities\"]\n    API[\"API and authorization\"] --> DOM[\"Domain modules\"]\n    DOM --> W[\"Persistent workers\"]\n  end\n  A --> ADetail\n  DOM --> DB[(\"PostgreSQL 18\")]\n  W --> DB\n  W -->|Communication port| M[\"Simulator or WhatsApp\"]\n  M -->|Authenticated webhook| API\n  A -->|Pilot OIDC| I[\"Identity provider\"]",
+    "rt_ids": [
+      "RT-ARC-001",
+      "RT-ARC-002",
+      "RT-ARC-003",
+      "RT-ARC-004",
+      "RT-SEC-001",
+      "RT-MSG-001",
+      "RT-MSG-002"
+    ],
+    "purpose": "Show only one deployable backend, persistent database and replaceable integrations; the worker and an internal role, not a required microservice."
+  },
+  {
+    "id": "DG-AT-02",
+    "title": "Origin of law and participations",
+    "type": "erDiagram",
+    "mermaid": "erDiagram\n  SUBSCRIPTION ||--o{ ENROLLMENT : monthly_period\n  ENROLLMENT o|--o{ PARTICIPATION : regular_origin\n  SESSION ||--o{ PARTICIPATION : hosts\n  PARTICIPATION ||--o| REGULAR_ABSENCE : records_if_regular\n  REGULAR_ABSENCE ||--o| ENTITLEMENT : may_generate\n  ENTITLEMENT ||--o{ OFFER : receives\n  ENTITLEMENT ||--o{ MAKE_UP_ATTEMPT : first_or_last\n  MAKE_UP_ATTEMPT o|--|| PARTICIPATION : books",
+    "rt_ids": [
+      "RT-DAT-001",
+      "RT-GRP-002",
+      "RT-GRP-003",
+      "RT-REC-001",
+      "RT-REC-004",
+      "RT-REC-006"
+    ],
+    "purpose": "Each subscription belongs to a monthly subscription; only the ordinary participation requires such registration. The recovery participation has only one attempt. The two possible make-up sessions retain only one right and only one ordinary absence of origin. The limit of two attempts and constraints per type are described in the text; not all absences generate rights."
+  },
+  {
+    "id": "DG-AT-03",
+    "title": "Reserve, send and confirm recovery",
+    "type": "sequenceDiagram",
+    "mermaid": "sequenceDiagram\n  participant API as API\n  participant DB as PostgreSQL\n  participant W as Worker\n  participant C as Channel\n  API->>DB: Record absence and single entitlement\n  W->>DB: Lock queue and check current priority and eligibility\n  W->>DB: Create hold, offer and outbox entry\n  DB-->>W: Commit\n  W->>C: Send correlated offer\n  C->>API: Authenticated correlated response, if any\n  API->>DB: Deduplicate and lock entitlement and offer\n  alt Valid acceptance before deadline\n    API->>DB: Recheck constraints and convert hold\n    DB-->>API: Single booking\n  else Valid decline\n    API->>DB: DECLINED, release hold and record new search\n    DB-->>W: Same entitlement and priority, alternative or wait\n  else No response\n    W->>DB: Before deadline, leave offer unchanged\n    W->>DB: At applicable deadline, NO_RESPONSE and release\n    DB-->>W: Close offer and entitlement, invalidate pending sends\n  end",
+    "rt_ids": [
+      "RT-REC-003",
+      "RT-REC-004",
+      "RT-REC-005",
+      "RT-MSG-001",
+      "RT-MSG-002",
+      "RT-MSG-004"
+    ],
+    "purpose": "Reserve and intent to send share the commit; The network remains external. Acceptance valid booking, free rejection and initiates a new search on the same entitlement/priority, silence retains the proposal until the end and then closes proposal and right for NO_RESPONSE. The term and condition of communication depend on DEC-011: a failure does not prove silence alone. If it misses alternative after rejection it waits, without identical loop. Late replies and outdated messages do not reopen; Estimated delivery and availability statuses do not automatically confirm a place."
+  },
+  {
+    "id": "DG-AT-04",
+    "title": "Personal Law Outcomes According to S5 and S7",
+    "type": "stateDiagram-v2",
+    "mermaid": "stateDiagram-v2\n  state \"First attempt waiting or offered\" as FirstAvailable\n  state \"First make-up session booked\" as FirstBooked\n  state \"Final attempt waiting or offered\" as LastAvailable\n  state \"Final make-up session booked\" as LastBooked\n  state \"FULFILLED by one substitute attendance\" as Fulfilled\n  state \"FORFEITED after final absence\" as FinalAbsence\n  state \"FORFEITED for no response\" as NoResponse\n  [*] --> FirstAvailable\n  FirstAvailable --> FirstBooked: valid acceptance\n  FirstBooked --> Fulfilled: attended\n  FirstBooked --> LastAvailable: first absence, new priority on re-entry\n  LastAvailable --> LastBooked: valid acceptance\n  LastBooked --> Fulfilled: attended\n  LastBooked --> FinalAbsence: last personal absence\n  FirstAvailable --> NoResponse: active offer unanswered at applicable deadline\n  LastAvailable --> NoResponse: active offer unanswered at applicable deadline\n  note right of FirstAvailable\n    Subscription expiry closes every open state.\n    Waiting without an offer does not cause NO_RESPONSE.\n    Declining starts a new search at the same priority without an S5 absence.\n  end note",
+    "rt_ids": [
+      "RT-REC-003",
+      "RT-REC-006",
+      "RT-REC-007",
+      "RT-REC-008",
+      "RT-MSG-004"
+    ],
+    "purpose": "First personal absence at the booked make-up session: same right, only last recovery and new priority from the moment of return, captured only once. Origin, initial communication, and expiration remain unchanged. NO_RESPONSE concerns only an active proposal without reply to the qualified deadline, not the only waiting and not an already booked attempt; it is distinct from the last absence forfeiture. Rejection generates a new search at unchanged priority without S5 consumption. The end of subscription closes every state still open; reservations, corrections and late outcomes follow the mentioned protocols."
+  },
+  {
+    "id": "DG-AT-05",
+    "title": "Cancellation of the center and additional session",
+    "type": "flowchart",
+    "mermaid": "flowchart TB\n  C[\"Center cancellation\"] --> T[\"Single transaction\"]\n  T --> R[\"Release original resources\"]\n  T --> E[\"One additional session to schedule\"]\n  T --> S[\"Preserve original attendance list\"]\n  E --> P{\"Plan defined?\"}\n  S --> P\n  P -->|No| V[\"Operational validation required\"]\n  V --> P\n  P -->|Yes| B[\"Check capacity, therapist and room\"]\n  B -->|Conflict| V\n  B -->|Available| A[\"Additional session scheduled\"]",
+    "rt_ids": [
+      "RT-ANN-001",
+      "RT-ANN-002",
+      "RT-ANN-003"
+    ],
+    "purpose": "Distinguish automatic creation, resource planning, and benefit attribution. The meeting may be scheduled before the decision on the beneficiaries; Confirming participations requires defined beneficiaries. Undecided details do not become implicit personal rights or extensions. Snapshots and decision by category, creation to be planned and next verified plan are acquired principles; the outcomes of the categories and the further cancellations remain to be detailed. The extra does not automatically inherit the personal subscription deadline."
+  }
+]

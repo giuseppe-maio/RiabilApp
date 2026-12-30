@@ -1,56 +1,58 @@
-# RiabilApp sul VPS dei due piloti
+# Initial setup for two pilot instances on OVHcloud
 
-Questa procedura ospita due copie della demo sintetica 0.10.0 su un VPS Linux. Ogni copia ha dati e credenziali PostgreSQL propri. L’accesso esterno dipende dal dominio e dalla verifica dell’email su Cloudflare Access. All’interno di ogni copia la demo presenta i due pulsanti di profilo. Un cambio di profilo rimane nella stessa copia.
+> Historical provisioning example. To update the existing Aruba server, follow [VPS updates](VPS_UPDATES.md). Do not run these setup commands against the live deployment.
 
-## Ordine e accesso al server
+This procedure hosts two copies of the 0.10.0 synthetic demo on an VPS Linux. Each copy has its own PostgreSQL data and credentials. External access depends on the domain and verification of the email on Cloudflare Access. Within each copy the demo has the two profile buttons. A profile change remains in the same copy.
 
-1. Nel configuratore italiano selezionare **un VPS-2 2027**, **12 mesi**, un datacenter nell’Unione europea e **Ubuntu 24.04** senza pannelli. Lasciare il disco locale da 75 GB e il backup standard incluso. Verificare nel riepilogo la città effettiva prima del pagamento. La scheda Europa può essere attiva mentre il riepilogo contiene una città di un’altra regione. [Configuratore OVHcloud](https://www.ovhcloud.com/it/vps/configurator/?planCode=vps-2027-model2)
-2. Per il dominio ordinare solo **riabilapp.it** per un anno. Controllare prezzo con IVA, data di scadenza e rinnovo per entrambi i servizi. Il titolare completa dati e pagamento direttamente su OVHcloud. [Registrazione dei domini .it](https://www.ovhcloud.com/it/domains/tld/it/)
-3. Alla consegna usare l’utente indicato dal provider e una chiave SSH di cui il titolare conserva la parte privata. Verificare l’impronta del server dalla console OVHcloud prima di accettarla. Installare gli aggiornamenti di Ubuntu, Docker Engine con il plugin Compose e PowerShell 7.3 o successivo. I referenti usano solo il browser. [Primo accesso OVHcloud](https://help.ovhcloud.com/csm/it-vps-getting-started?id=kb_article_view&sysparm_article=KB0047735) · [Docker per Ubuntu](https://docs.docker.com/engine/install/ubuntu/) · [PowerShell per Ubuntu](https://learn.microsoft.com/powershell/scripting/install/install-ubuntu)
+## Order and access to the server
 
-## Avvio delle copie sul VPS
+1. In the Italian configurator select **one VPS-2 2027**, **12 months**, a datacenter in the European Union and **Ubuntu 24.04** without panels. Leave the 75 GB local disk and standard backup included. Check the summary of the actual city before payment. The Europa tab can be active while the summary contains a city from another region. [OVHcloud Configurator](https://www.ovhcloud.com/it/vps/configurator/?planCode=vps-2027-model2)
+2. For the domain order only **riabilapp.it** for one year. Check price with IVA, expiration date and renewal for both services. The holder completes data and payment directly on OVHcloud. [Registering .it domains](https://www.ovhcloud.com/it/domains/tld/it/)
+3. On delivery use the user indicated by the provider and an SSH key of which the holder retains the private part. Verify the server's host key fingerprint from the OVHcloud console before accepting it. Install Ubuntu updates, Docker Engine with the Compose plugin and PowerShell 7.3 or later. Pilot contacts only need a browser. [First access OVHcloud](https://help.ovhcloud.com/csm/it-vps-getting-started?id=kb_article_view&sysparm_article=KB0047735) · [Docker for Ubuntu](https://docs.docker.com/engine/install/ubuntu/) · [PowerShell for Ubuntu](https://learn.microsoft.com/powershell/scripting/install/install-ubuntu)
 
-Sul VPS, come utente SSH, scaricare il tag della demo.
+## Starting copies on the VPS
+
+On a new VPS, clone the branch containing the English scripts after those changes have been published.
 
 ```bash
-git clone --branch v0.10.0 --depth 1 https://github.com/giuseppe-maio/RiabilApp.git ~/RiabilApp
+git clone --branch develop --depth 1 https://github.com/giuseppe-maio/RiabilApp.git ~/RiabilApp
 ```
 
-Il kit VPS è nella cartella di lavoro Windows e si applica sopra il tag. Da PowerShell nella radice del progetto trasferire i file seguenti. Sostituire il valore segnaposto con l’utente e l’indirizzo ricevuti da OVHcloud.
+If the VPS needs your local bootstrap kit, transfer the matching scripts together. From PowerShell in the root of the project transfer the following files. Replace the placeholder value with the user and address received from OVHcloud.
 
 ```powershell
-$vps = 'utente@indirizzo-del-vps'
+$vps = 'user@vps-address'
 scp -r ./infra/vps "${vps}:RiabilApp/infra/"
-scp ./scripts/scenari-prova.ps1 "${vps}:RiabilApp/scripts/"
+scp ./scripts/seed-demo.ps1 ./scripts/verify-demo.ps1 "${vps}:RiabilApp/scripts/"
 ```
 
-Sul VPS usare sempre lo stesso account per l’avvio. I due comandi seguenti eseguono Docker come amministratore, tengono lo stato privato sotto la home di root e costruiscono l’immagine dal checkout.
+On the VPS always use the same account for booting. The following two commands execute Docker as administrator, keep the private state under the root home, and build the image from the checkout.
 
 ```bash
 cd ~/RiabilApp
-sudo -H bash infra/vps/avvia.sh studio
-sudo -H bash infra/vps/avvia.sh centro
+sudo -H bash infra/vps/start.sh practice
+sudo -H bash infra/vps/start.sh center
 sudo systemctl enable --now docker
 curl -fsS http://127.0.0.1:18101/actuator/health
 curl -fsS http://127.0.0.1:18102/actuator/health
 ```
 
-Lo script genera i segreti sul server, assegna un volume a ciascuna copia e prepara gli scenari del mese. Conservare l’output con giorno delle visite e mese dei gruppi. Un secondo avvio riutilizza configurazione e volume. App e database ripartono al riavvio del VPS. L’applicazione ascolta sulle porte di loopback indicate e PostgreSQL resta sulla rete privata di ciascun progetto. I file `studio.env` e `centro.env` sotto `/root/.config/riabilapp-vps/` contengono segreti e vanno protetti anche nelle copie di sicurezza.
+The script generates secrets on the server, assigns a volume to each copy, and prepares the scenarios of the month. Keep output with visit day and group month. A second boot reuses configuration and volume. Apps and databases restart when the VPS is restarted. The application listens on the indicated loopback ports and PostgreSQL stays on the private network of each project. `studio.env` and `centro.env` files under `/root/.config/riabilapp-vps/` contain secrets and should also be protected in security copies.
 
-## Dominio e due accessi privati
+## Domain and two private access points
 
-1. Aggiungere il dominio acquistato a Cloudflare sul piano gratuito. Confrontare i record DNS esistenti, inclusi MX e TXT, prima di delegare. Se DNSSEC è attivo sul dominio, seguire l’ordine indicato da Cloudflare per rimuovere il vecchio DS prima del cambio. Nel pannello OVHcloud del dominio impostare i due nameserver assegnati. Attendere lo stato **Active**, poi configurare nuovamente DNSSEC con i dati del nuovo gestore. [Configurazione DNS completa](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/)
-2. In Cloudflare Zero Trust abilitare **One-time PIN**. In **Access → Applications** creare **due applicazioni self-hosted distinte**, ciascuna per l’intero hostname. In ogni applicazione impostare una policy **Allow → Include → Emails** con il solo indirizzo del rispettivo referente. Conservare gli indirizzi nel pannello privato. [Accesso alle applicazioni self-hosted](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/)
-3. Creare un tunnel con nome e installare **cloudflared come servizio di sistema direttamente sul VPS** con la procedura Linux del pannello. In questo modo `127.0.0.1` indica il server su cui ascoltano le due app. Il token del connettore resta sul VPS. Attendere **Healthy**. [Configurazione del tunnel](https://developers.cloudflare.com/tunnel/get-started/)
-4. Quando entrambe le policy sono attive, aggiungere le due rotte pubblicate indicate sotto. Per ciascuna abilitare **Protect with Access**, impostando il team e l’audience della rispettiva applicazione. Mantenere l’origine raggiungibile solo dal tunnel e l’amministrazione via SSH. [Validazione del token all’origine](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/)
+1. Add the domain you purchased to Cloudflare on the free plan. Compare existing DNS records, including MX and TXT, before delegating. If DNSSEC is active on the domain, follow the order indicated by Cloudflare to remove the old DS before switching. In the OVHcloud panel of the domain set the two assigned nameservers. Wait for the **Active** state, then configure DNSSEC again with the new handler data. [Full DNS configuration](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/)
+2. In Cloudflare Zero Trust enable **One-time PIN**. In **Access → Applications**, create **two separate self-hosted applications**, each for the entire hostname. In each application set an **Allow → Include → Emails** policy with only the address of the respective referent. Store addresses in the private panel. [Access to self-hosted applications](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/)
+3. Create a named tunnel and install **cloudflared as a system service directly on the VPS** with the panel's Linux procedure. This way `127.0.0.1` indicates the server on which the two apps listen. The connector token remains on the VPS. Wait for **Healthy**. [Tunnel Configuration](https://developers.cloudflare.com/tunnel/get-started/)
+4. When both policies are active, add the two published routes shown below. For each one enable **Protect with Access**, setting the team and audience of the respective application. Maintain the origin only accessible from the tunnel and administration via SSH. [Validation of the token at the origin](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/)
 
-| Hostname | Servizio locale del tunnel | Accesso |
+| Hostname | Local Tunnel Service | Access |
 | --- | --- | --- |
-| `studio.riabilapp.it` | `http://127.0.0.1:18101` | Referente dello studio |
-| `centro.riabilapp.it` | `http://127.0.0.1:18102` | Referente del centro |
+| `studio.riabilapp.it` | `http://127.0.0.1:18101` | Study contact |
+| `centro.riabilapp.it` | `http://127.0.0.1:18102` | Contact person of the center |
 
-## Collaudo prima della consegna
+## Testing before delivery
 
-Da una rete esterna e in finestre private, aprire ciascun hostname e il relativo `/api/v1/session`. Entrambi devono richiedere Cloudflare Access. Con ciascun referente verificare che il PIN apra il suo hostname e che l’altro sia negato. Il portale dello studio deve conservare la modifica a una visita sintetica dopo aver riaperto il browser. La stessa modifica deve risultare assente dall’altra copia. Nel centro provare anche una proposta di recupero con il simulatore. Dopo un riavvio concordato del VPS ripetere gli accessi e rileggere la visita e la proposta. Registrare l’esito nelle schede private prima di distribuire i link.
+From an external network and in private windows, open each hostname and its `/api/v1/session`. Both must require Cloudflare Access. With each referent verify that the PIN opens its hostname and that the other is denied. The practice portal must retain the change to a synthetic visit after reopening the browser. The same modification must be absent from the other copy. In the center also try a make-up offer with the simulator. After an agreed restart of the VPS repeat access points and reread the visit and proposal. Record the outcome in private tabs before distributing links.
 
-Per una copia logica usare `scripts/backup-demo.ps1 -Progetto <progetto-stampato> -Archivio <nuovo-percorso>` dal checkout con i permessi Docker. Trasferire il dump e la sua impronta in un archivio privato esterno al VPS e provarne il ripristino in una demo separata come nella [procedura verificata](PILOTI_E_PUBBLICAZIONE.md). Gli accessi email proteggono queste prove sintetiche. L’impiego operativo con dati personali richiede le decisioni descritte nella stessa guida.
+For a logical copy use `scripts/backup-demo.ps1 -Project <project-name> -Archive <new-path>` from the checkout with Docker permissions. Transfer the dump and its footprint to a private archive outside the VPS and try restoring it to a separate demo like in the [verified procedure](PILOTS_AND_DISTRIBUTION.md). Email logins protect these synthetic evidence. Operational use with personal data requires the decisions described in the same guide.

@@ -8,7 +8,7 @@ async function accessible(p: Page) {
     .analyze();
   expect(violations.map((v) => [v.id, v.nodes.slice(0, 2).map((n) => n.target)])).toEqual([]);
 }
-test("Accessibilità automatica e tastiera sul percorso principale", async ({ page: p }) => {
+test("Automated accessibility and keyboard checks on the main workflow", async ({ page: p }) => {
   await p.goto("/");
   await button(p, "Entra nel centro").waitFor();
   await accessible(p);
@@ -26,7 +26,7 @@ test("Accessibilità automatica e tastiera sul percorso principale", async ({ pa
   await expect(p.locator("[name=reason]")).toHaveValue("Bozza");
 });
 
-test("Rete, diniego locale e scadenza della sessione", async ({ page: p }) => {
+test("Network failure, access denial and session expiry", async ({ page: p }) => {
   await login(p, true);
   const pattern = "**/api/v1/agenda?*";
   await p.route(pattern, (r) => r.abort(), { times: 1 });
@@ -45,7 +45,7 @@ test("Rete, diniego locale e scadenza della sessione", async ({ page: p }) => {
   await expect(p.getByText(/Paziente Celeste/)).toHaveCount(0);
 });
 
-test("Versione superata, confronto della bozza e rilettura", async ({ page: p }) => {
+test("Stale version, draft comparison and reload", async ({ page: p }) => {
   await login(p, false);
   await p.locator(".move-event").first().click();
   const reason = p.locator("[name=reason]");
@@ -66,7 +66,7 @@ test("Versione superata, confronto della bozza e rilettura", async ({ page: p })
   await expect(button(p, "Nuova prenotazione")).toBeVisible();
 });
 
-test("Cinque larghezze e spazio disponibile al 200%", async ({ page: p }) => {
+test("Five viewport widths and available space at 200% zoom", async ({ page: p }) => {
   test.setTimeout(80000);
   await p.setViewportSize({ width: 360, height: 800 });
   await login(p, true);
@@ -90,7 +90,7 @@ test("Cinque larghezze e spazio disponibile al 200%", async ({ page: p }) => {
   }
 });
 
-test("Tasti e trascinamento aprono lo stesso modulo senza salvataggio", async ({ page: p }) => {
+test("Keyboard and drag actions open the same form without saving", async ({ page: p }) => {
   await login(p, true);
   const event = p.locator('.week-event[draggable="true"]').first();
   const slot = p.locator(".week-grid tbody tr").first().locator("td").nth(1);
@@ -105,8 +105,8 @@ test("Tasti e trascinamento aprono lo stesso modulo senza salvataggio", async ({
   await expect(event.getByText("Sposta")).toBeFocused();
 });
 
-test("Riavvio · rilettura delle operazioni sul volume conservato", async ({ page: p }) => {
-  test.skip(!process.env.RIABIL_RESTART || !visitDay, "Solo dopo il riavvio della prova completata");
+test("Restart · reload transactions from the retained volume", async ({ page: p }) => {
+  test.skip(!process.env.RIABIL_RESTART || !visitDay, "Run only after restarting the completed demo");
   await login(p, false);
   await button(p, "Giornaliera").click();
   await p.getByLabel("Giorno", { exact: true }).fill(visitDay!);
@@ -119,7 +119,7 @@ test("Riavvio · rilettura delle operazioni sul volume conservato", async ({ pag
   expect(recoveries.rights[0].state).toBe("BOOKED");
   expect(recoveries.offers[0].state).toBe("ACCEPTED");
 });
-test("Nomi lunghi, colori forzati, filtri indipendenti ed Esc sulla bozza", async ({ page: p }) => {
+test("Long names, forced colors, independent filters and Esc in drafts", async ({ page: p }) => {
   await p.setViewportSize({ width: 360, height: 800 });
   await p.emulateMedia({ forcedColors: "active" });
   await p.route("**/api/v1/agenda?*", async (r) => {
@@ -145,5 +145,5 @@ test("Nomi lunghi, colori forzati, filtri indipendenti ed Esc sulla bozza", asyn
   await expect(p.getByRole("dialog")).toBeVisible();
   await p.keyboard.press("Escape");
   await expect(start).toHaveValue("2027-01-19T13:13");
-  await snapshot(p, "contrasto");
+  await snapshot(p, "contrast");
 });

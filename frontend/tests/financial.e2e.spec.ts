@@ -8,7 +8,7 @@ async function download(p: Page, name = "Scarica PDF") {
   const file = await next;
   return readFile(await file.path());
 }
-test("PDF differito, stanze, facsimili A4 e stampa bloccata", async ({ page: p }) => {
+test("Lazy PDF loading, rooms, A4 forms and blocked printing", async ({ page: p }) => {
   const requests: string[] = [];
   p.on("request", (r) => {
     if (r.url().includes("agendaPdf")) requests.push(r.url());
@@ -52,8 +52,8 @@ test("PDF differito, stanze, facsimili A4 e stampa bloccata", async ({ page: p }
     }
   }
 });
-test("B5 · competenza, acconto, rettifica, stampa ed equivalenza CSV", async ({ page: p }) => {
-  test.skip(!groupMonth || !process.env.RIABIL_FRESH, "Richiede una nuova istanza isolata");
+test("B5 · accrual period, partial payment, correction, printing and CSV parity", async ({ page: p }) => {
+  test.skip(!groupMonth || !process.env.RIABIL_FRESH, "Requires a fresh isolated instance");
   await login(p, true);
   await go(p, "Amministrazione");
   const position = p

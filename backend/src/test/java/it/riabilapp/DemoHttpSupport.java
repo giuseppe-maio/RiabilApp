@@ -36,7 +36,7 @@ abstract class DemoHttpSupport {
     static void start() throws Exception {
         db.start();
         var migrations = RiabilApp.demoMigrations(db.getJdbcUrl(), "riabil_migrator", "migrator-demo");
-        // Aggiornamento su una v2 già popolata, come il volume dell'incremento precedente.
+        // Upgrade a populated V2 database, matching the previous release's volume.
         assertEquals(2, Flyway.configure().configuration(migrations.getConfiguration()).target("2").load().migrate().migrationsExecuted);
         assertEquals(11, migrations.migrate().migrationsExecuted);
         app = new SpringApplicationBuilder(RiabilApp.class).profiles("demo").run("--server.port=0",

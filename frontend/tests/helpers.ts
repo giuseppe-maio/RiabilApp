@@ -13,7 +13,7 @@ export const test = base.extend<{ browserErrors: void }>({
       if (!page.isClosed() && (errors.length || info.status !== info.expectedStatus)) {
         await page
           .screenshot({
-            path: info.outputPath("errore.png"),
+            path: info.outputPath("error.png"),
             mask: [page.locator(".reference, input[name=token]")],
             timeout: 3000,
           })
@@ -39,7 +39,7 @@ export async function snapshot(p: Page, name: string) {
   if (process.env.RIABIL_CAPTURE) {
     await p.evaluate(() => document.fonts.ready);
     await p.screenshot({
-      path: "evidenze-ui/" + process.env.RIABIL_CAPTURE + "/" + name + ".png",
+      path: "ui-evidence/" + process.env.RIABIL_CAPTURE + "/" + name + ".png",
       fullPage: true,
       mask: [p.locator(".reference, input[name=token]")],
     });

@@ -1,4 +1,4 @@
--- Solo per l'inizializzazione del database locale sintetico.
+-- Only used to initialize the synthetic local database.
 CREATE ROLE riabil_migrator LOGIN PASSWORD 'migrator-demo';
 CREATE ROLE riabil_runtime LOGIN PASSWORD 'runtime-demo';
 REVOKE ALL ON DATABASE riabil_demo FROM PUBLIC;

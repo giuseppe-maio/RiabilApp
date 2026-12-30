@@ -34,7 +34,7 @@ export function localInput(instant: string, timezone: string) {
   return formatter.format(new Date(instant)).replace(" ", "T");
 }
 
-// Le date della vista sono giorni del calendario dell’organizzazione, anche se il browser è in un altro fuso.
+// Display dates follow the organization's time zone, even when the browser uses another one.
 export function shiftDate(iso: string, days: number) {
   const date = new Date(iso + "T00:00:00Z");
   date.setUTCDate(date.getUTCDate() + days);

@@ -1,10 +1,10 @@
 import { test, expect, go, button, snapshot, fit, visitDay, groupMonth } from "./helpers";
 
-test("Controllo dei moduli con la demo sintetica", async ({ page: p }) => {
-  test.skip(!groupMonth || !visitDay, "Richiede la prova preparata con avvia-prova");
+test("Inspect forms using synthetic demo data", async ({ page: p }) => {
+  test.skip(!groupMonth || !visitDay, "Requires an instance prepared by start-demo");
   await p.goto("/");
   await expect(button(p, "Entra nel centro")).toBeVisible();
-  await snapshot(p, "accesso");
+  await snapshot(p, "login");
   await button(p, "Entra nel centro").click();
   await p.locator(".week-grid").waitFor();
   await button(p, "Giornaliera").click();
@@ -18,25 +18,25 @@ test("Controllo dei moduli con la demo sintetica", async ({ page: p }) => {
   await p.locator("[name=machine]").selectOption({ label: "Macchinario A" });
   await button(p, "Conferma prenotazione").click();
   await expect(p.getByRole("alert").first()).toBeVisible();
-  await snapshot(p, "conflitto");
+  await snapshot(p, "conflict");
   p.once("dialog", (d) => d.accept());
   await p.reload();
   await p.locator(".week-grid").waitFor();
   for (const [tab, heading, file] of [
-    ["Gestione quotidiana", "Scheda paziente", "paziente"],
-    ["Regole e comunicazioni", "Regole della posturale", "regole"],
-    ["Amministrazione", "Posizioni economiche", "economia"],
-    ["Posturale di gruppo", "Sedute del mese", "registro"],
+    ["Gestione quotidiana", "Scheda paziente", "patient"],
+    ["Regole e comunicazioni", "Regole della posturale", "rules"],
+    ["Amministrazione", "Posizioni economiche", "billing"],
+    ["Posturale di gruppo", "Sedute del mese", "attendance"],
   ]) {
     await go(p, tab);
-    if (file === "paziente") await button(p, "Apri").first().click();
-    if (file === "registro") await p.getByLabel("Mese di attività").fill(groupMonth!);
+    if (file === "patient") await button(p, "Apri").first().click();
+    if (file === "attendance") await p.getByLabel("Mese di attività").fill(groupMonth!);
     await expect(p.getByRole("heading", { name: heading, exact: true })).toBeVisible();
-    if (file === "registro") await expect(p.getByText("Registro presenze", { exact: true })).toBeVisible();
+    if (file === "attendance") await expect(p.getByText("Registro presenze", { exact: true })).toBeVisible();
     await snapshot(p, file);
     await fit(p);
   }
   await button(p, "Recuperi e simulatore").click();
   await expect(p.getByText("Coda FIFO", { exact: true })).toBeVisible();
-  await snapshot(p, "proposte");
+  await snapshot(p, "offers");
 });

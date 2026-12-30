@@ -4,7 +4,7 @@ import { shiftDate } from "../src/agendaData";
 
 test.use({ timezoneId: "America/Los_Angeles" });
 async function day(p: Page, center = false) {
-  test.skip(!visitDay || !process.env.RIABIL_FRESH, "Richiede una nuova istanza isolata");
+  test.skip(!visitDay || !process.env.RIABIL_FRESH, "Requires a fresh isolated instance");
   await login(p, center);
   await button(p, "Giornaliera").click();
   await p.getByLabel("Giorno", { exact: true }).fill(visitDay!);
@@ -13,7 +13,7 @@ async function day(p: Page, center = false) {
 const visit = (p: Page, who: string, when: string) =>
   p.locator(".visits li").filter({ hasText: who }).filter({ hasText: when });
 
-test("A1 · trasferimento e ripetizione dopo risposta persa", async ({ page: p }) => {
+test("A1 · travel time and retry after losing a response", async ({ page: p }) => {
   await day(p);
   await button(p, "Nuova prenotazione").click();
   await p.locator("[name=patient]").selectOption({ label: "Paziente Bruno" });
@@ -39,7 +39,7 @@ test("A1 · trasferimento e ripetizione dopo risposta persa", async ({ page: p }
   expect(keys[0]).toBeTruthy();
   expect(keys).toEqual([keys[0], keys[0]]);
 });
-test("A2 · importo, acconto e saldo residuo", async ({ page: p }) => {
+test("A2 · charge, partial payment and outstanding balance", async ({ page: p }) => {
   await day(p);
   const alba = visit(p, "Alba", "09:15");
   await alba.getByText("Registra visita svolta").click();
@@ -62,7 +62,7 @@ test("A2 · importo, acconto e saldo residuo", async ({ page: p }) => {
   await expect(alba).toContainText("Incassato 65,50");
   await expect(alba).not.toContainText("Registra incasso");
 });
-test("A3 · spostamento da tastiera, annullamento e giorno libero", async ({ page: p }) => {
+test("A3 · keyboard rescheduling, cancellation and free day", async ({ page: p }) => {
   await day(p);
   await visit(p, "Bruno", "10:30").getByText("Sposta").press("Enter");
   await p.locator("[name=start]").fill(visitDay + "T10:35");
@@ -75,7 +75,7 @@ test("A3 · spostamento da tastiera, annullamento e giorno libero", async ({ pag
   await p.getByLabel("Giorno", { exact: true }).fill(shiftDate(visitDay!, 6));
   await expect(button(p, "Giornaliera")).toHaveAttribute("aria-pressed", "true");
 });
-test("B1 · macchina occupata e alternativa", async ({ page: p }) => {
+test("B1 · equipment conflict and alternative machine", async ({ page: p }) => {
   await day(p, true);
   await button(p, "Nuova prenotazione").click();
   await p.locator("[name=start]").fill(visitDay + "T09:00");
@@ -95,7 +95,7 @@ test("B1 · macchina occupata e alternativa", async ({ page: p }) => {
   await expect(visit(p, "Dario", "09:00")).toContainText("Macchinario B");
 });
 
-test("Calendario e stampa al cambio di anno con fuso diverso", async ({ page: p }) => {
+test("Calendar and printing across the year boundary in a different time zone", async ({ page: p }) => {
   await login(p, true);
   await p.getByLabel("Settimana del").fill("2026-12-31");
   await p.getByLabel("Filtra per stanza").selectOption({ label: "Stanza B" });
