@@ -38,7 +38,7 @@ abstract class DemoHttpSupport {
         var migrations = RiabilApp.demoMigrations(db.getJdbcUrl(), "riabil_migrator", "migrator-demo");
         // Upgrade a populated V2 database, matching the previous release's volume.
         assertEquals(2, Flyway.configure().configuration(migrations.getConfiguration()).target("2").load().migrate().migrationsExecuted);
-        assertEquals(11, migrations.migrate().migrationsExecuted);
+        assertEquals(12, migrations.migrate().migrationsExecuted);
         app = new SpringApplicationBuilder(RiabilApp.class).profiles("demo").run("--server.port=0",
                 "--spring.datasource.url=" + db.getJdbcUrl(), "--spring.datasource.username=riabil_runtime",
                 "--spring.datasource.password=runtime-demo");

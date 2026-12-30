@@ -1,5 +1,6 @@
 package it.riabilapp.daily;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import it.riabilapp.groups.GroupCommands;
 import it.riabilapp.groups.GroupCommands.Result;
 import it.riabilapp.identity.OrganizationContext;
@@ -19,9 +20,13 @@ class DailyDirectory {
     record Resource(UUID id,String name,String kind,LocalTime opensAt,LocalTime closesAt,Integer capacity,boolean active,int version) {}
     record Block(UUID id,UUID resourceId,OffsetDateTime startsAt,OffsetDateTime endsAt,String reason) {}
     record Impact(UUID subjectId,UUID eventId,String label,OffsetDateTime startsAt,String kind) {}
-    record Directory(String timezone,List<Patient> patients,List<Resource> resources,List<Block> blocks,List<Impact> impacts) {}
+    record Window(int weekday,String kind,LocalTime starts,LocalTime ends) {}
+    record PatientWindow(UUID patientId,int weekday,String kind,LocalTime starts,LocalTime ends) {}
+    record Directory(String timezone,List<Patient> patients,List<Resource> resources,List<Block> blocks,List<Impact> impacts,List<PatientWindow> recoveryWindows) {}
+    // Omit absent new fields from the command fingerprint so pre-V14 retries still match.
     record PatientEdit(int version,String name,String phone,String homeLocation,Boolean active,LocalDate availableFrom,String availabilityQuality,
-                       LocalDate unavailableFrom,LocalDate unavailableThrough,String endQuality) {}
+                       LocalDate unavailableFrom,LocalDate unavailableThrough,String endQuality,
+                       @JsonInclude(JsonInclude.Include.NON_NULL) List<Window> recoveryWindows) {}
     record ResourceEdit(int version,String name,String kind,LocalTime opensAt,LocalTime closesAt,Integer capacity,Boolean active) {}
     record BlockEdit(int version,LocalDateTime start,LocalDateTime end,String reason) {}
     private record Target(UUID id,Object body) {}
@@ -58,7 +63,9 @@ class DailyDirectory {
                 JOIN patient p ON (p.org_id,p.id)=(gp.org_id,gp.patient_id)
                 JOIN group_session s ON (s.org_id,s.id)=(gp.org_id,gp.session_id)
                 JOIN group_schedule g ON (g.org_id,g.id)=(s.org_id,s.schedule_id)
-                WHERE p.org_id=current_org() AND gp.status IN ('EXPECTED','HELD') AND s.ends_at>now() AND NOT patient_available(p,s.session_date)
+                WHERE p.org_id=current_org() AND gp.status IN ('EXPECTED','HELD') AND s.ends_at>now()
+                  AND (NOT patient_available(p,s.session_date) OR (gp.recovery_offer_id IS NOT NULL AND
+                       EXISTS (SELECT FROM recovery_times(p.id,s) t WHERE t.outside_hours OR t.blocked)))
                 UNION ALL
                 SELECT r.id,coalesce(a.id,s.id),coalesce(g.name,p.name),lower(x.occupied),'Impegno della risorsa'
                 FROM resource_allocation x JOIN schedule_resource r ON (r.org_id,r.id)=(x.org_id,x.resource_id)
@@ -70,7 +77,11 @@ class DailyDirectory {
                 AND NOT resource_available(r,lower(x.occupied),upper(x.occupied),:zone,CASE WHEN r.kind='ROOM' THEN s.capacity END)
                 ORDER BY starts_at,event_id,subject_id
                 """).param("zone",org.timezone()).query(Impact.class).list();
-        return new Directory(org.timezone(),patients,resources,blocks,impacts);
+        var windows=db.sql("""
+                SELECT patient_id,weekday,kind,starts,ends FROM recovery_window
+                WHERE org_id=current_org() ORDER BY patient_id,weekday,starts,ends,kind
+                """).query(PatientWindow.class).list();
+        return new Directory(org.timezone(),patients,resources,blocks,impacts,windows);
     }
 
     private static String optional(String value,int max) {
@@ -110,8 +121,27 @@ class DailyDirectory {
                     .param("home",optional(edit.homeLocation(),250)).param("active",edit.active()).param("first",edit.availableFrom())
                     .param("q",edit.availabilityQuality()).param("start",edit.unavailableFrom()).param("end",edit.unavailableThrough()).param("eq",edit.endQuality());
             saved((edit.version()==0?query:query.param("v",edit.version())).update());
+            if (edit.recoveryWindows()!=null) {
+                center(org);
+                replaceWindows(id,edit.recoveryWindows());
+            }
             return new Result(id,1);
         });
+    }
+
+    private void replaceWindows(UUID patient,List<Window> windows) {
+        var unique=new java.util.HashSet<Window>();
+        for (var w:windows) {
+            if (w==null || w.weekday()<1 || w.weekday()>7 || !("AVAILABLE".equals(w.kind()) || "BLOCKED".equals(w.kind()))
+                    || w.starts()==null || w.ends()==null || !w.starts().isBefore(w.ends())
+                    || !w.starts().equals(w.starts().withSecond(0).withNano(0))
+                    || !w.ends().equals(w.ends().withSecond(0).withNano(0)) || !unique.add(w))
+                throw invalid("Verifica giorno e orari delle fasce di recupero. Evita duplicati e indica la fine dopo l’inizio.");
+        }
+        db.sql("DELETE FROM recovery_window WHERE org_id=current_org() AND patient_id=?").param(patient).update();
+        for (var w:windows)
+            db.sql("INSERT INTO recovery_window(org_id,patient_id,weekday,kind,starts,ends) VALUES(current_org(),?,?,?,?,?)")
+                    .params(patient,w.weekday(),w.kind(),w.starts(),w.ends()).update();
     }
 
     Result resource(String actor,UUID key,UUID id,ResourceEdit edit) {

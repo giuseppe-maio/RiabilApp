@@ -18,7 +18,9 @@ class CommunicationDesk {
     record Message(UUID id,UUID rightId,UUID patientId,String patient,String groupName,OffsetDateTime startsAt,
                    String state,String delivery,String reply,UUID token,Integer version,int responseMinutes,OffsetDateTime deadline) {}
     record Decision(UUID runId,UUID rightId,UUID originId,UUID sessionId,UUID offerId,String patient,String groupName,OffsetDateTime startsAt,
-                    OffsetDateTime priorityAt,OffsetDateTime evaluatedAt,Integer version,String reason) {}
+                    OffsetDateTime priorityAt,OffsetDateTime evaluatedAt,Integer version,String reason,
+                     String[] exclusions,Integer dailyCount,Integer weeklyCount,Integer weeklyRecoveries,
+                     Integer dailyLimit,Integer weeklyLimit,Integer weeklyRecoveryLimit,String allowedHours,String blockedHours) {}
     record Board(OffsetDateTime now,String timezone,List<RecoveryPolicies.Policy> policies,List<Patient> patients,
                  List<Permission> permissions,List<Message> messages,List<Event> events,List<MessageInbox.Item> inbox,List<Decision> decisions) {}
     private final JdbcClient jdbc;
@@ -53,7 +55,9 @@ class CommunicationDesk {
                 """).query(Event.class).list();
         var decisions=jdbc.sql("""
                 SELECT d.run_id,d.right_id,r.origin_id,d.session_id,d.offer_id,person.name AS patient,g.name AS group_name,s.starts_at,
-                       d.priority_at,d.evaluated_at,pol.version,d.reason
+                       d.priority_at,d.evaluated_at,pol.version,d.reason,array_to_string(d.exclusions,',') AS exclusions,
+                       d.daily_count,d.weekly_count,d.weekly_recoveries,
+                       pol.daily_limit,pol.weekly_limit,pol.weekly_recovery_limit,d.allowed_hours,d.blocked_hours
                 FROM recovery_match_decision d JOIN recovery_right r ON (r.org_id,r.id)=(d.org_id,d.right_id)
                 JOIN group_participation p ON (p.org_id,p.id)=(r.org_id,r.origin_id)
                 JOIN patient person ON (person.org_id,person.id)=(p.org_id,p.patient_id)

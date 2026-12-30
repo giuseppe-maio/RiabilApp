@@ -1186,18 +1186,26 @@ components:
       properties:
         effectiveFrom: { type: string, format: date }
         capacityLimit: { type: integer, minimum: 1, maximum: 2147483647 }
+        dailyLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
+        weeklyLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
+        weeklyRecoveryLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
+        excludeRegularDays: { type: boolean, default: false }
         responseMinutes: { type: integer, minimum: 1, maximum: 2147483647 }
         quietFrom: { type: [string, 'null'] }
         quietUntil: { type: [string, 'null'] }
         reason: { type: string, minLength: 1, maxLength: 300 }
     PublishedRule:
       type: object
-      required: [id, version, effectiveFrom, capacityLimit, responseMinutes, quietFrom, quietUntil, reason, actor, publishedBy, publishedAt]
+      required: [id, version, effectiveFrom, capacityLimit, responseMinutes, quietFrom, quietUntil, reason, actor, publishedBy, publishedAt, dailyLimit, weeklyLimit, weeklyRecoveryLimit, excludeRegularDays]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         version: { type: integer, minimum: 1, maximum: 2147483647 }
         effectiveFrom: { type: string, format: date }
         capacityLimit: { type: integer, minimum: 1, maximum: 2147483647 }
+        dailyLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
+        weeklyLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
+        weeklyRecoveryLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
+        excludeRegularDays: { type: boolean, default: false }
         responseMinutes: { type: integer, minimum: 1, maximum: 2147483647 }
         quietFrom: { type: [string, 'null'] }
         quietUntil: { type: [string, 'null'] }
@@ -1229,7 +1237,7 @@ components:
         timing: { $ref: '#/components/schemas/RuleTiming' }
     MatchCandidate:
       type: object
-      required: [rightId, patientId, subscriptionId, patient, priorityAt, seatNo, policyId, version, responseMinutes, reason]
+      required: [rightId, patientId, subscriptionId, patient, priorityAt, seatNo, policyId, version, responseMinutes, reason, exclusions, dailyCount, weeklyCount, weeklyRecoveries, dailyLimit, weeklyLimit, weeklyRecoveryLimit, allowedHours, blockedHours]
       properties:
         rightId: { $ref: '#/components/schemas/Id' }
         patientId: { $ref: '#/components/schemas/Id' }
@@ -1241,6 +1249,18 @@ components:
         version: { type: [integer, 'null'] }
         responseMinutes: { type: [integer, 'null'] }
         reason: { type: string }
+        exclusions:
+          type: array
+          description: All exclusion codes in evaluation order. Older decisions retain their primary reason only.
+          items: { type: string }
+        dailyCount: { type: [integer, 'null'], minimum: 0 }
+        weeklyCount: { type: [integer, 'null'], minimum: 0 }
+        weeklyRecoveries: { type: [integer, 'null'], minimum: 0 }
+        allowedHours: { type: [string, 'null'] }
+        blockedHours: { type: [string, 'null'] }
+        dailyLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
+        weeklyLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
+        weeklyRecoveryLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
     ContactPermission:
       type: object
       required: [patientId, channel, version, recipient, allowed, evidence]
@@ -1326,7 +1346,7 @@ components:
         deadline: { type: [string, 'null'], format: date-time }
     MatchDecision:
       type: object
-      required: [runId, rightId, originId, sessionId, offerId, patient, groupName, startsAt, priorityAt, evaluatedAt, version, reason]
+      required: [runId, rightId, originId, sessionId, offerId, patient, groupName, startsAt, priorityAt, evaluatedAt, version, reason, exclusions, dailyCount, weeklyCount, weeklyRecoveries, dailyLimit, weeklyLimit, weeklyRecoveryLimit, allowedHours, blockedHours]
       properties:
         runId: { $ref: '#/components/schemas/Id' }
         rightId: { $ref: '#/components/schemas/Id' }
@@ -1340,6 +1360,18 @@ components:
         evaluatedAt: { type: string, format: date-time }
         version: { type: [integer, 'null'] }
         reason: { type: string }
+        exclusions:
+          type: array
+          description: All exclusion codes in evaluation order. Older decisions retain their primary reason only.
+          items: { type: string }
+        dailyCount: { type: [integer, 'null'], minimum: 0 }
+        weeklyCount: { type: [integer, 'null'], minimum: 0 }
+        weeklyRecoveries: { type: [integer, 'null'], minimum: 0 }
+        allowedHours: { type: [string, 'null'] }
+        blockedHours: { type: [string, 'null'] }
+        dailyLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
+        weeklyLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
+        weeklyRecoveryLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
     CommunicationsBoard:
       type: object
       required: [now, timezone, policies, patients, permissions, messages, events, inbox, decisions]
@@ -1710,10 +1742,24 @@ components:
           enum:
           - PRESENT
           - ABSENT
+    RecoveryWindow:
+      type: object
+      description: Recurring local weekday and half-open interval for make-up sessions. Monday is 1. Blocks override availability.
+      required: [weekday, kind, starts, ends]
+      properties:
+        weekday: { type: integer, minimum: 1, maximum: 7 }
+        kind: { enum: [AVAILABLE, BLOCKED] }
+        starts: { type: string, example: '09:00' }
+        ends: { type: string, example: '12:00' }
     DailyPatientEdit:
       type: object
       required: [version, name, active]
       properties:
+        recoveryWindows:
+          description: Center only. Omit to preserve existing windows or send an empty list to clear them.
+          type: array
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/RecoveryWindow' }
         version: { type: integer, minimum: 0 }
         name: { type: string, minLength: 1, maxLength: 120 }
         phone: { type: [string, 'null'] }
@@ -1790,8 +1836,17 @@ components:
         kind: { type: string }
     DailyDirectory:
       type: object
-      required: [timezone, patients, resources, blocks, impacts]
+      required: [timezone, patients, resources, blocks, impacts, recoveryWindows]
       properties:
+        recoveryWindows:
+          type: array
+          items:
+            allOf:
+              - { $ref: '#/components/schemas/RecoveryWindow' }
+              - type: object
+                required: [patientId]
+                properties:
+                  patientId: { $ref: '#/components/schemas/Id' }
         timezone: { type: string }
         patients: { type: array, items: { $ref: '#/components/schemas/DailyPatient' } }
         resources: { type: array, items: { $ref: '#/components/schemas/DailyResource' } }

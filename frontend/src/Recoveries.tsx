@@ -1,3 +1,4 @@
+import { MatchExplanation, type MatchDetails } from "./MatchExplanation";
 import { date } from "./format";
 import { useStamp } from "./Organization";
 import { useQueryData } from "./useQueryData";
@@ -76,21 +77,6 @@ export const labels: Record<string, string> = {
   ABSENT: "Assente",
   RELEASED: "Posto liberato",
 };
-export const matchReason: Record<string, string> = {
-  SELECTED: "Primo diritto idoneo in FIFO",
-  FIFO_WAIT: "Precede un altro diritto idoneo",
-  ELIGIBLE: "Idoneo",
-  FULL: "Posti esauriti",
-  SESSION_UNAVAILABLE: "Seduta indisponibile",
-  SUBSCRIPTION_PERIOD: "Fuori abbonamento",
-  INCOMPATIBLE_SESSION: "Seduta incompatibile",
-  CHECK_AVAILABILITY: "Disponibilità da verificare",
-  RESOURCES: "Risorse indisponibili",
-  UNDER_REVIEW: "Rettifica in verifica",
-  PATIENT_BUSY: "Paziente già impegnato",
-  ALREADY_PROPOSED: "Seduta già proposta",
-};
-
 function inputTime(date: Date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
@@ -289,12 +275,13 @@ export function RecoveryPanel({ data, revision, submit }: { data: Month; revisio
   const { leave } = useChanges();
   const [candidate, select] = useState("");
   const [simulation, simulate] = useState({ id: "", revision: 0 });
-  const result = useQueryData<{ patient: string; reason: string; version: number | null }[]>(
+  const result = useQueryData<(MatchDetails & { patient: string; rightId: string; version: number | null })[]>(
     simulation.id ? "/api/v1/rules/match-preview?sessionId=" + encodeURIComponent(simulation.id) : null,
     simulation.revision,
     "Anteprima non disponibile.",
   );
   const preview = result?.data;
+  const firstEligible = preview?.findIndex((c) => c.reason === "ELIGIBLE");
   const [error, setError] = useState(false);
   useEffect(() => {
     const ctrl = new AbortController();
@@ -453,9 +440,9 @@ export function RecoveryPanel({ data, revision, submit }: { data: Month; revisio
           ) : (
             <ol>
               {preview.map((c, i) => (
-                <li key={i}>
-                  {c.patient} · {matchReason[c.reason]}
-                  {c.version ? " · Regole v" + c.version : ""}
+                <li key={c.rightId}>
+                  {c.patient}{c.version ? " · Regole v" + c.version : ""} ·{" "}
+                  <MatchExplanation result={c} first={i === firstEligible} />
                 </li>
               ))}
             </ol>

@@ -10,6 +10,7 @@ Each draft has a number, reason, author, effective date and explicit parameters.
 | --- | --- |
 | Session generation | A new session uses the rules effective on its local date. Capacity is the smaller of the version limit and the program seat count. Existing sessions retain their original capacity and rule version. |
 | Recording an absence | The entitlement keeps the version in force on the registration date according to the simulator clock. The reported notice time determines initial FIFO priority. |
+| Attendance limits | The pinned version supplies optional daily and weekly totals, a weekly make-up limit and the regular-day exclusion. [Patient time windows](MAKE_UP_SESSIONS.md#patient-schedules-attendance-limits-and-explanations-v14) are checked against the current patient record. |
 | Offers and declines | Offers keep the entitlement’s rule version even after a decline and a subsequent rule change. Entitlements created before the first published version keep their explicit test deadlines. |
 | Response deadline | Confirmed delivery, including by phone, starts the timer. During the configured evening window, the timer starts at reopening in the center’s time zone. The deadline cannot extend beyond the session start or subscription expiry. |
 | Simulation | Testing a draft uses the delivery calculation. The FIFO preview uses the same order and exclusion reasons as matching. Both operations are read-only. |

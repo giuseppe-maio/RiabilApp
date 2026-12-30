@@ -13,6 +13,10 @@ export type Policy = {
   version: number;
   effectiveFrom: string;
   capacityLimit: number;
+  dailyLimit: number | null;
+  weeklyLimit: number | null;
+  weeklyRecoveryLimit: number | null;
+  excludeRegularDays: boolean;
   responseMinutes: number;
   quietFrom: string | null;
   quietUntil: string | null;
@@ -135,6 +139,10 @@ export function PolicyPane({
         effectiveFrom: field(f, "day"),
         capacityLimit: Number(f.get("capacity")),
         responseMinutes: Number(f.get("minutes")),
+        dailyLimit: field(f, "dailyLimit") ? Number(f.get("dailyLimit")) : null,
+        weeklyLimit: field(f, "weeklyLimit") ? Number(f.get("weeklyLimit")) : null,
+        weeklyRecoveryLimit: field(f, "weeklyRecoveryLimit") ? Number(f.get("weeklyRecoveryLimit")) : null,
+        excludeRegularDays: f.has("excludeRegularDays"),
         quietFrom: field(f, "quietFrom") || null,
         quietUntil: field(f, "quietUntil") || null,
         reason: field(f, "reason"),
@@ -201,6 +209,31 @@ export function PolicyPane({
               Se indichi la fascia, una consegna al suo interno fa partire il conteggio alla riapertura. Seduta e fine
               abbonamento limitano sempre il termine.
             </p>
+          </fieldset>
+          <fieldset>
+            <legend>Frequenza per paziente nei recuperi</legend>
+            <p className="full">
+              Lascia vuoti i limiti da disattivare. Si contano le sedute di gruppo frequentate, prenotate e con
+              posto riservato. La settimana va da lunedì a domenica.
+            </p>
+            <label>
+              Sedute massime al giorno
+              <input name="dailyLimit" type="number" min="1" max="2147483647" defaultValue={seed?.dailyLimit ?? ""} />
+            </label>
+            <label>
+              Sedute massime a settimana
+              <input name="weeklyLimit" type="number" min="1" max="2147483647" defaultValue={seed?.weeklyLimit ?? ""} />
+            </label>
+            <label>
+              Recuperi massimi a settimana
+              <input name="weeklyRecoveryLimit" type="number" min="1" max="2147483647" defaultValue={seed?.weeklyRecoveryLimit ?? ""} />
+            </label>
+            <label className="inline-check full">
+              <input type="checkbox" name="excludeRegularDays" defaultChecked={seed?.excludeRegularDays ?? false} />
+              Escludi i giorni abituali del gruppo di origine
+            </label>
+          </fieldset>
+          <fieldset>
             <label className="full">
               Motivo della versione
               <input name="reason" maxLength={300} required />
@@ -232,6 +265,11 @@ export function PolicyPane({
                 ? "Fascia serale " + policy.quietFrom.slice(0, 5) + "–" + policy.quietUntil?.slice(0, 5)
                 : "Conteggio continuo"}{" "}
               · {policy.reason} · {policy.actor}
+            </p>
+            <p>
+              Limiti per paziente · Sedute al giorno {policy.dailyLimit ?? "senza limite"} · Sedute a settimana{" "}
+              {policy.weeklyLimit ?? "senza limite"} · Recuperi a settimana {policy.weeklyRecoveryLimit ?? "senza limite"} ·{" "}
+              Giorni del gruppo {policy.excludeRegularDays ? "esclusi" : "ammessi"}
             </p>
             {policy.publishedAt ? (
               <p>

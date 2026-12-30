@@ -75,3 +75,7 @@
 .rules-desk .group-block ul,.rules-desk .group-block ol {padding-left:1.4rem}
 .rules-desk .group-block li + li {margin-top:var(--sm)}
 .rules-desk .group-block > button + button {margin-left:var(--xs)}
+
+.recovery-windows {margin-block:var(--lg);border-top:1px solid var(--line)}
+.recovery-windows fieldset {margin-bottom:var(--md);align-items:end}
+.recovery-windows legend {font-weight:700}

@@ -10,6 +10,10 @@ test("Isolated demo policy, simulation and separate confirmation", async ({ page
   await input("day").fill(effective);
   await input("capacity").fill("2");
   await input("minutes").fill("23");
+  await input("dailyLimit").fill("1");
+  await input("weeklyLimit").fill("3");
+  await input("weeklyRecoveryLimit").fill("2");
+  await input("excludeRegularDays").check();
   await input("reason").fill("Prova isolata futura");
   await button(p, "Permessi").click();
   await button(p, "Resta").click();
@@ -29,5 +33,9 @@ test("Isolated demo policy, simulation and separate confirmation", async ({ page
   await expect(p.getByText("Versione pubblicata per la demo.")).toBeVisible();
   await button(p, "Copia in una nuova bozza").click();
   await expect(input("minutes")).toHaveValue("23");
+  await expect(input("dailyLimit")).toHaveValue("1");
+  await expect(input("weeklyLimit")).toHaveValue("3");
+  await expect(input("weeklyRecoveryLimit")).toHaveValue("2");
+  await expect(input("excludeRegularDays")).toBeChecked();
   await button(p, "Chiudi bozza").click();
 });

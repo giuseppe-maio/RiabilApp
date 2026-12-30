@@ -8,7 +8,8 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { PolicyPane } from "./PolicyPane";
 import type { Policy } from "./PolicyPane";
-import { labels, matchReason } from "./Recoveries";
+import { MatchExplanation, type MatchDetails } from "./MatchExplanation";
+import { labels } from "./Recoveries";
 import { useCommand } from "./useCommand";
 import type { Submit } from "./useCommand";
 type Channel = "SIMULATOR" | "PHONE";
@@ -65,7 +66,7 @@ type Board = {
   messages: Message[];
   events: EventRow[];
   inbox: Item[];
-  decisions: {
+  decisions: (MatchDetails & {
     runId: string;
     rightId: string;
     originId: string;
@@ -75,8 +76,7 @@ type Board = {
     priorityAt: string;
     evaluatedAt: string;
     version: number | null;
-    reason: string;
-  }[];
+  })[];
 };
 const channelName = (c: Channel) => (c === "PHONE" ? "Telefono assistito" : "Messaggio simulato");
 const reply = (d: string) => (d === "ACCEPT" ? "Accettazione" : "Rifiuto");
@@ -533,7 +533,7 @@ export function RulesDesk({ csrf }: { csrf: string }) {
                     {board.decisions.map((d) => (
                       <li key={d.runId + d.rightId}>
                         {stamp(d.evaluatedAt)} · {d.patient} · {d.groupName} del {stamp(d.startsAt)} ·{" "}
-                        <strong>{matchReason[d.reason]}</strong>
+                        <MatchExplanation result={d} />
                         <p>
                           Priorità {stamp(d.priorityAt)} ·{" "}
                           {d.version ? "Regole v" + d.version : "Termine della singola prova"} · Assenza{" "}

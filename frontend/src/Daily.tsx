@@ -30,7 +30,9 @@ type Resource = {
 };
 type Block = { id: string; resourceId: string; startsAt: string; endsAt: string; reason: string };
 type Impact = { subjectId: string; eventId: string; label: string; startsAt: string; kind: string };
-type Data = { timezone: string; patients: Patient[]; resources: Resource[]; blocks: Block[]; impacts: Impact[] };
+type RecoveryWindow = { patientId: string; weekday: number; kind: "AVAILABLE" | "BLOCKED"; starts: string; ends: string };
+const weekdays = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
+type Data = { timezone: string; recoveryWindows: RecoveryWindow[]; patients: Patient[]; resources: Resource[]; blocks: Block[]; impacts: Impact[] };
 const kinds: Record<string, string> = { THERAPIST: "Terapista", ROOM: "Stanza", MACHINE: "Macchinario" };
 function field(f: FormData, key: string) {
   return String(f.get(key) ?? "").trim();
@@ -38,16 +40,21 @@ function field(f: FormData, key: string) {
 
 function PatientForm({
   p,
+  windows,
   submit,
   selected,
   back,
 }: {
   p?: Patient;
+  windows?: RecoveryWindow[];
   submit: Submit;
   selected: (id: string) => void;
   back: () => void;
 }) {
   const [id] = useState(() => p?.id ?? crypto.randomUUID());
+  const [rows, setRows] = useState(() =>
+    (windows ?? []).map(({ weekday, kind, starts, ends }) => ({ key: crypto.randomUUID(), weekday, kind, starts, ends })),
+  );
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -62,6 +69,12 @@ function PatientForm({
         active: f.has("active"),
         ...dates,
         availabilityQuality: quality,
+        recoveryWindows: windows && rows.map(({ key }) => ({
+          weekday: Number(f.get("weekday-" + key)),
+          kind: f.get("kind-" + key),
+          starts: f.get("starts-" + key),
+          ends: f.get("ends-" + key),
+        })),
       },
       () => {
         selected(id);
@@ -91,6 +104,49 @@ function PatientForm({
         </label>
         <AvailabilityFields right={p} />
       </fieldset>
+      {windows && (
+        <section className="recovery-windows">
+          <h4>Fasce orarie per i recuperi</h4>
+          <p>
+            Senza fasce sono ammessi tutti gli orari. Se aggiungi disponibilità, l’intera seduta deve rientrare
+            in una di queste fasce settimanali. Le indisponibilità hanno sempre la precedenza. Orari del centro.
+          </p>
+          {rows.map((row, i) => (
+            <fieldset key={row.key}>
+              <legend>Fascia {i + 1}</legend>
+              <label>
+                Giorno
+                <select name={"weekday-" + row.key} defaultValue={row.weekday}>
+                  {weekdays.map((day, index) => <option key={day} value={index + 1}>{day}</option>)}
+                </select>
+              </label>
+              <label>
+                Tipo di fascia
+                <select name={"kind-" + row.key} defaultValue={row.kind}>
+                  <option value="AVAILABLE">Disponibile</option>
+                  <option value="BLOCKED">Indisponibile</option>
+                </select>
+              </label>
+              <label>
+                Dalle
+                <input type="time" required name={"starts-" + row.key} defaultValue={row.starts.slice(0, 5)} />
+              </label>
+              <label>
+                Alle
+                <input type="time" required name={"ends-" + row.key} defaultValue={row.ends.slice(0, 5)} />
+              </label>
+              <button type="button" className="secondary" onClick={() => setRows(rows.filter((item) => item.key !== row.key))}>
+                Rimuovi fascia {i + 1}
+              </button>
+            </fieldset>
+          ))}
+          <button type="button" className="secondary" onClick={() =>
+            setRows([...rows, { key: crypto.randomUUID(), weekday: 1, kind: "AVAILABLE", starts: "", ends: "" }])
+          }>
+            Aggiungi fascia
+          </button>
+        </section>
+      )}
       <FormActions submit="Salva paziente" cancel={back} />
     </EditForm>
   );
@@ -450,6 +506,7 @@ export function Daily({ csrf, center }: { csrf: string; center: boolean }) {
                     ) : patients ? (
                       <PatientForm
                         p={selected as Patient | undefined}
+                        windows={center ? (data.recoveryWindows ?? []).filter((row) => row.patientId === sel) : undefined}
                         selected={saved}
                         submit={cmd.submit}
                         back={back}

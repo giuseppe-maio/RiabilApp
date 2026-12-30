@@ -19,7 +19,8 @@ test("B3 · queue, offer, delivery and exactly one acceptance", async ({ page: p
     .first();
   await p.locator("[name=session]").selectOption((await option.getAttribute("value"))!);
   await button(p, "Simula abbinamento FIFO").click();
-  await expect(p.getByText(/Celeste · (Idoneo|Primo diritto idoneo in FIFO)/)).toContainText("Celeste");
+  const first = p.locator(".panel li").filter({ hasText: "Celeste" });
+  await expect(first).toContainText("Primo idoneo in FIFO");
   const board = async () => (await p.request.get("/api/v1/recoveries")).json();
   expect((await board()).offers).toHaveLength(0);
   await p.locator("[name=minutes]").fill("23");
@@ -28,6 +29,8 @@ test("B3 · queue, offer, delivery and exactly one acceptance", async ({ page: p
   await fit(p);
   await snapshot(p, "active-offer");
   await go(p, "Regole e comunicazioni");
+  await p.getByText("Storico degli abbinamenti").click();
+  await expect(p.getByText("Primo diritto idoneo in FIFO")).toBeVisible();
   await button(p, "Permessi").click();
   const who = p.getByRole("combobox", { name: "Paziente", exact: true });
   await who.selectOption({ label: "Paziente Celeste" });

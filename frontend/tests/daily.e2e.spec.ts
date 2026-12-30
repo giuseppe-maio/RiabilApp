@@ -72,3 +72,30 @@ test("Practice without corrections, concurrent edit and resource deactivation", 
   await p.getByRole("dialog").getByText("Revoca intervallo", { exact: true }).last().click();
   await expect(p.getByText("Intervallo di indisponibilità revocato.")).toBeVisible();
 });
+
+test("Center weekly windows survive reload and can be removed on mobile", async ({ page: p }) => {
+  test.skip(!process.env.RIABIL_FRESH, "Requires a fresh isolated instance");
+  await login(p, true);
+  await go(p, "Gestione quotidiana");
+  await p.getByLabel("Cerca paziente").fill("Celeste");
+  await button(p, "Apri").first().click();
+  await button(p, "Aggiungi fascia").click();
+  await p.getByRole("combobox", { name: "Giorno", exact: true }).selectOption("4");
+  await p.getByLabel("Tipo di fascia").selectOption("BLOCKED");
+  await p.getByLabel(/Dalle$/).fill("10:30");
+  await p.getByLabel(/Alle$/).fill("12:00");
+  await button(p, "Salva paziente").click();
+  await expect(p.getByText("Scheda paziente salvata.")).toBeVisible();
+  await p.reload();
+  await go(p, "Gestione quotidiana");
+  await p.getByLabel("Cerca paziente").fill("Celeste");
+  await button(p, "Apri").first().click();
+  await expect(p.getByLabel(/Dalle$/)).toHaveValue("10:30");
+  await expect(p.getByLabel("Tipo di fascia")).toHaveValue("BLOCKED");
+  await p.setViewportSize({ width: 360, height: 800 });
+  await fit(p);
+  await button(p, "Rimuovi fascia 1").click();
+  await button(p, "Salva paziente").click();
+  await expect(p.getByText("Scheda paziente salvata.")).toBeVisible();
+  expect((await (await p.request.get("/api/v1/daily")).json()).recoveryWindows).toEqual([]);
+});

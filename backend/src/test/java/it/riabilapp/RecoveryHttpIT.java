@@ -344,6 +344,161 @@ class RecoveryHttpIT extends DemoHttpSupport {
         ok("/daily/patients/"+id,edit);
     }
 
+    private JsonNode preview(int index) throws Exception {
+        return center.get("/rules/match-preview?sessionId="+str(slots.get(index),"id"));
+    }
+
+    private String originPatient() throws Exception {
+        return calendar().get("participants").valueStream().filter(p->origins.getFirst().equals(str(p,"id")))
+                .findFirst().orElseThrow().get("patientId").asString();
+    }
+
+    private Result windows(String patient,List<?> windows) throws Exception {
+        var person=center.get("/daily").get("patients").valueStream()
+                .filter(p->patient.equals(str(p,"id"))).findFirst().orElseThrow();
+        return post("/daily/patients/"+patient,Map.of("version",person.get("version").asInt(),
+                "name",str(person,"name"),"active",true,"recoveryWindows",windows));
+    }
+
+    private void publishLimits(Map<String,Object> limits) throws Exception {
+        var draft=new HashMap<>(policy(today,30,3));
+        draft.putAll(limits);
+        var id=str(ok("/rules/drafts",draft),"id");
+        ok("/rules/"+id+"/publish",Map.of());
+    }
+
+    @Test
+    void omittedWindowsSurviveOlderClientsAndWindowEditsAreScopedToCenters() throws Exception {
+        var patient=originPatient();
+        var available=Map.of("weekday",1,"kind","AVAILABLE","starts","09:00","ends","15:00");
+        var practice=solo.get("/daily").get("patients").get(0);
+        solo.command("/daily/patients/"+str(practice,"id"),UUID.randomUUID(),null,Map.of(
+                "version",practice.get("version").asInt(),"name",str(practice,"name"),"active",true,
+                "recoveryWindows",List.of(available))).expect(403);
+        assertEquals(practice,solo.get("/daily").get("patients").get(0));
+        try {
+            windows(patient,List.of(available)).expect(200);
+            var daily=center.get("/daily");
+            var person=daily.get("patients").valueStream().filter(p->patient.equals(str(p,"id"))).findFirst().orElseThrow();
+            var legacy=Map.of("version",person.get("version").asInt(),"name",str(person,"name"),"active",true);
+            var requestKey=UUID.randomUUID();
+            for(int i=0;i<2;i++) center.command("/daily/patients/"+patient,requestKey,null,legacy).expect(200);
+            assertEquals(daily.get("recoveryWindows"),center.get("/daily").get("recoveryWindows"));
+            try (var c=DriverManager.getConnection(db.getJdbcUrl(),"riabil_runtime","runtime-demo");var sql=c.createStatement()) {
+                c.setAutoCommit(false);
+                sql.execute("SELECT set_config('riabil.org_id','00000000-0000-4000-8000-000000000001',true)");
+                assertEquals(0,sql.executeUpdate("DELETE FROM recovery_window"));
+                c.rollback();
+            }
+            assertEquals(daily.get("recoveryWindows"),center.get("/daily").get("recoveryWindows"));
+        } finally {
+            windows(patient,List.of()).expect(200);
+        }
+    }
+
+    @Test
+    void fullSessionWindowsSkipWithoutReorderingAndRecheckAtDeliveryAndAcceptance() throws Exception {
+        var patient=originPatient();
+        int day=LocalDate.parse(str(slots.getFirst(),"sessionDate")).getDayOfWeek().getValue();
+        var partial=Map.of("weekday",day,"kind","AVAILABLE","starts","11:00","ends","11:44");
+        var fits=Map.of("weekday",day,"kind","AVAILABLE","starts","11:00","ends","11:45");
+        var block=Map.of("weekday",day,"kind","BLOCKED","starts","11:44","ends","12:00");
+        var adjacent=Map.of("weekday",day,"kind","BLOCKED","starts","11:45","ends","12:00");
+        var first=notice(0,100);
+        var second=notice(1,20);
+        try {
+            windows(patient,List.of(partial,partial)).expect(400);
+            windows(patient,List.of(Map.of("weekday",day,"kind","BLOCKED","starts","14:00","ends","13:00"))).expect(400);
+            windows(patient,List.of(partial,block)).expect(200);
+            assertEquals(2,center.get("/daily").get("recoveryWindows").size());
+            assertEquals(0,solo.get("/daily").get("recoveryWindows").size());
+            var skipped=preview(0).get(0);
+            assertEquals(first,str(skipped,"rightId"));
+            assertEquals(List.of("OUTSIDE_HOURS","BLOCKED_HOURS"),skipped.get("exclusions").valueStream().map(n->n.asString()).toList());
+            assertEquals("11:00–11:44",str(skipped,"allowedHours"));
+            assertEquals(second,str(offer(0),"rightId"));
+            windows(patient,List.of(fits,adjacent)).expect(200);
+            var history=center.get("/communications").get("decisions").valueStream()
+                    .filter(d->first.equals(str(d,"rightId"))).findFirst().orElseThrow();
+            assertEquals(skipped.get("exclusions"),history.get("exclusions"));
+            assertEquals(skipped.get("allowedHours"),history.get("allowedHours"));
+            assertEquals("OUTSIDE_HOURS",str(preview(1).get(0),"reason"));
+            assertEquals("ELIGIBLE",str(preview(2).get(0),"reason"));
+            var o=offer(2);
+            assertEquals(first,str(o,"rightId"));
+            windows(patient,List.of(block)).expect(200);
+            post("/recovery-offers/"+str(o,"id")+"/delivery",Map.of("outcome","DELIVERED")).expect(409);
+            windows(patient,List.of(fits)).expect(200);
+            delivery(o,"DELIVERED");
+            windows(patient,List.of(block)).expect(200);
+            respond(o,"ACCEPT",false).expect(200);
+            assertEquals("INCOMPATIBLE",str(row("offers",str(o,"id")),"state"));
+            assertEquals("WAITING",str(row("rights",first),"state"));
+            assertEquals(skipped.get("priorityAt"),row("rights",first).get("priorityAt"));
+        } finally {
+            windows(patient,List.of()).expect(200);
+        }
+    }
+
+    @Test
+    void attendanceRulesAreOptInPinnedAndExplainEveryExclusion() throws Exception {
+        var old=notice(0,100);
+        var draft=new HashMap<>(policy(today,30,3));
+        for (var bad:List.of(0,-1,1.5,"2")) {
+            draft.put("dailyLimit",bad);
+            post("/rules/drafts",draft).expect(400);
+        }
+        publishLimits(Map.of("dailyLimit",1,"weeklyLimit",2,"weeklyRecoveryLimit",1,"excludeRegularDays",true));
+        var fresh=notice(1,20);
+        var candidates=preview(4);
+        assertEquals(old,str(candidates.get(0),"rightId"));
+        assertEquals("ELIGIBLE",str(candidates.get(0),"reason"));
+        var c=candidates.get(1);
+        assertEquals(fresh,str(c,"rightId"));
+        assertEquals(1,c.get("dailyCount").asInt());
+        assertEquals(2,c.get("weeklyCount").asInt());
+        assertEquals(0,c.get("weeklyRecoveries").asInt());
+        assertEquals(List.of("DAILY_LIMIT","WEEKLY_LIMIT","REGULAR_DAY"),
+                c.get("exclusions").valueStream().map(n->n.asString()).toList());
+        assertEquals(old,str(offer(4),"rightId"));
+        var history=center.get("/communications").get("decisions").valueStream()
+                .filter(d->fresh.equals(str(d,"rightId"))).findFirst().orElseThrow();
+        assertEquals(c.get("exclusions"),history.get("exclusions"));
+        assertEquals(2,history.get("weeklyLimit").asInt());
+        assertEquals(2,history.get("weeklyCount").asInt());
+        assertEquals(0,preview(0).get(0).get("dailyCount").asInt());
+    }
+
+    @Test
+    void competingOffersCountHoldsOnceAndResetAtTheNextMonday() throws Exception {
+        publishLimits(Map.of("dailyLimit",2,"weeklyLimit",3,"weeklyRecoveryLimit",1));
+        var patient=originPatient();
+        var first=notice(0,100);
+        var c=calendar();
+        var next=c.get("sessions").valueStream().filter(s->source.equals(str(s,"scheduleId"))).skip(1).findFirst().orElseThrow();
+        var other=c.get("participants").valueStream().filter(p->patient.equals(str(p,"patientId"))
+                && next.get("id").equals(p.get("sessionId"))).findFirst().orElseThrow();
+        ok("/participations/"+str(other,"id")+"/personal-absence",Map.of("communicatedAt",OffsetDateTime.now().minusSeconds(10).toString()));
+        int monday=LocalDate.parse(str(slots.get(2),"sessionDate")).getDayOfWeek()==DayOfWeek.MONDAY?2:3;
+        var results=compete(
+                ()->post("/recovery-match-runs",Map.of("sessionId",str(slots.get(monday),"id"))),
+                ()->post("/recovery-match-runs",Map.of("sessionId",str(slots.get(monday+1),"id"))));
+        assertEquals(1,results.stream().map(res->res.expect(200)).mapToInt(n->n.get("affected").asInt()).sum());
+        var held=board().get("offers").get(0);
+        assertEquals(first,str(held,"rightId"));
+        int available=preview(monday).at("/0/reason").asString().equals("FULL")?monday+1:monday;
+        var blocked=preview(available).get(0);
+        assertEquals(1,blocked.get("weeklyRecoveries").asInt());
+        assertEquals(3,blocked.get("weeklyCount").asInt());
+        assertEquals(List.of("WEEKLY_LIMIT","WEEKLY_RECOVERY_LIMIT"),
+                blocked.get("exclusions").valueStream().map(n->n.asString()).toList());
+        delivery(held,"DELIVERED");
+        respond(held,"ACCEPT",false).expect(200);
+        assertEquals("BOOKED",str(row("rights",first),"state"));
+        assertEquals(blocked.get("exclusions"),preview(available).get(0).get("exclusions"));
+        assertEquals("ELIGIBLE",str(preview(monday+2).get(0),"reason"));
+    }
+
     @Test
     void fifoUsesCommunicationTimeAndSerializesTheLastSeat() throws Exception {
         var later=notice(1,10);

@@ -25,12 +25,15 @@ class RecoveryLifecycle {
     private static final String OFFERS = """
             SELECT o.id,o.right_id,o.session_id,o.policy_id,o.state,o.delivery,o.reply_token,o.deadline,o.reply,o.received_at,
                 o.response_minutes,r.expires_at,s.starts_at,
-                recovery_available(r,s.session_date) AND group_resources_available(s) AND patient_available(person,s.session_date) AS available,
+                recovery_available(r,s.session_date) AND group_resources_available(s) AND patient_available(person,s.session_date)
+                AND cardinality(limits.exclusions)=0 AS available,
                 EXISTS(SELECT FROM attendance_correction c WHERE (c.org_id,c.right_id)=(r.org_id,r.id) AND c.state='REVIEW') AS under_review
             FROM recovery_offer o JOIN recovery_right r ON (r.org_id,r.id)=(o.org_id,o.right_id)
             JOIN group_participation origin ON (origin.org_id,origin.id)=(r.org_id,r.origin_id)
             JOIN patient person ON (person.org_id,person.id)=(origin.org_id,origin.patient_id)
-            JOIN group_session s ON (s.org_id,s.id)=(o.org_id,o.session_id) WHERE o.org_id=current_org()
+            JOIN group_session s ON (s.org_id,s.id)=(o.org_id,o.session_id)
+            CROSS JOIN LATERAL recovery_limits(r,s) limits
+            WHERE o.org_id=current_org()
             """;
 
     Offer offer(UUID id) {

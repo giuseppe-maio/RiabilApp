@@ -1,4 +1,4 @@
-# Make-up sessions for group postural exercise · demo 0.5.0
+# Make-up sessions for group postural exercise
 
 Since 0.9.0, sending a new message requires explicit permission for the recipient and channel. For rule versions and assisted workflows, see [Rules and communications](RULES_AND_COMMUNICATIONS.md).
 
@@ -12,6 +12,27 @@ Staff report absences in the attendance register. **Recuperi e simulatore** show
 | RF-REC-008–011/013/014 · RT-REC-005/006/007 | Attendance fulfills the entitlement. Missing the first booked make-up session returns the same entitlement to the queue with a new priority. A second absence closes it. Only accepted offers receive attempt numbers. The original subscription expiry still applies. |
 | RF-PRE-001, RF-ORG-002 · RT-SEC-002/003 | The server checks the profile and organization. Row-level security also applies to the application role for entitlements, offers and the simulator clock. Commands share the center’s transaction lock with the calendar and support retries with an idempotency key. |
 
+### Patient schedules, attendance limits and explanations (V14)
+
+These demo options extend RF-REC-004/005/006/007/013/014 and RT-REC-002/003/004/005. DEC-009 remains open for pilot eligibility choices. DEC-008 and DEC-012 still govern re-entry and declines. DEC-011 remains open for response deadlines.
+
+1. Open **Gestione quotidiana → Pazienti → Apri → Fasce orarie per i recuperi** in the center. Choose **Aggiungi fascia**, select a weekday and **Disponibile** or **Indisponibile**, then enter times in the center’s time zone and use **Salva paziente**. Multiple rows are allowed. **Rimuovi fascia** followed by saving removes a row.
+2. Open **Regole e comunicazioni → Regole → Nuova bozza** or copy a version. Under **Frequenza per paziente nei recuperi**, set any combination of daily sessions, weekly sessions, weekly make-ups and **Escludi i giorni abituali del gruppo di origine**. Leave a limit empty to disable it. Publish the draft to apply it to new entitlements from its effective date.
+3. In **Posturale di gruppo → Recuperi e simulatore**, select a session and use **Simula abbinamento FIFO**. The ordered list shows all exclusions, applicable counts and the first eligible patient. A preview creates no hold. **Cerca il primo diritto idoneo** checks again and records the result in **Regole e comunicazioni → Regole → Storico degli abbinamenti**.
+
+| Rule | Behavior in the demo |
+| --- | --- |
+| Weekly windows | By default all times are possible. Once one or more available windows exist, the entire session must fit within a single listed window. Unlisted weekdays are then unavailable. A block excludes any overlap, including a partial overlap. A session ending when a block starts is allowed. Times use minute precision within a day. Existing date and uncertainty checks also apply. |
+| Scope | Windows affect make-ups only. Editing a patient updates current eligibility and flags conflicting holds or bookings in **Impegni da verificare**. Bookings remain in place. The patient edit API preserves windows if omitted and clears them for an empty list. |
+| Limits | Only group sessions in this center count, across groups and subscriptions. Count attended, expected and held seats once each, including regular sessions for the total. The make-up limit counts only make-up seats. Exclude absences, released seats, canceled sessions and the offer’s own hold. Weeks run Monday through Sunday by local session date. Individual appointments still block conflicting times. |
+| Policy | Positive integers or no limit. The regular-day option excludes every weekday scheduled for the original group, even after an absence. All four settings are off for older policy versions and unversioned entitlements. Changes to the center’s policy never reorder existing entitlements. |
+| Rechecks | The same eligibility checks run for a replacement search after refusal. Time windows and counts are checked again at delivery and acceptance. A newly incompatible acceptance releases the hold and returns the entitlement to the queue with its priority intact. |
+| Audit | The original primary reason remains available. New decisions also store exclusion codes, attendance counts and the day’s time windows. Limits come from the pinned version. Older decisions keep their original reason and have no historical counts. |
+
+For a boundary check, give a patient a Monday window from 11:00 to 11:44 and try a Monday session from 11:00 to 11:45. The next eligible patient should be first. Extend the window to 11:45 and repeat the preview before reserving a seat. The original patient regains eligibility with the same priority.
+
+V14 is a Flyway migration. The [Aruba app-only updater](VPS_UPDATES.md) rejects changed migration sets. Plan a separate database upgrade and test it on a restored copy before a live rollout.
+
 ### Deadlines, delivery and availability
 
 DEC-008 and DEC-012 are confirmed. If no reply arrives before the deadline, the offer and entitlement expire. The system releases the seat and records *Mancata risposta*. Subscription expiry and a missed final make-up session have separate reasons.
@@ -21,6 +42,11 @@ DEC-011 remains open for the pilots. Each test specifies a positive whole number
 The demo considers groups for the same service at the same center. A candidate session must start at or after the original session ends and finish before the subscription expires. The stable entitlement ID breaks ties in priority. Staff must confirm estimated availability dates or estimated end dates for unavailability that affect the session. These demo choices relate to DEC-007 and DEC-009. Operational corrections and an external messaging channel were left for a later phase.
 
 Advancing the simulator clock affects all make-up sessions at the center. Once all open entitlements have closed, staff can return to real time without losing the history. The regular register and calendar continue to use device and server dates.
+
+### V14 verification on 30 December 2026
+
+- PowerShell 7.7.0 on Windows, Temurin 25.0.5.1, Maven wrapper 3.3.4 with Maven 3.10.2, PostgreSQL 18.7 and Docker Engine 29.5.3. Running `./mvnw.cmd -B -ntp verify` in `backend` passed the module test and 44 integration tests. Recovery cases include concurrent offers for one weekly allowance, the Monday reset, changing availability before a reply, center-only editing, version pinning, patient edits from older clients and historical explanations.
+- Node 26.13.1 and npm 11.20.0 with the existing lockfile. The TypeScript checks and Vite build passed. A synthetic V13 demo backup was restored into a separate Compose project and migrated to V14. Both profile checks passed. Chrome passed 31 component and browser cases, followed by the retained-volume restart test. No live data or external communications were used.
 
 ### Local testing on 28 November 2026
 

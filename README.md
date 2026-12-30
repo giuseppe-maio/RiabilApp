@@ -89,6 +89,8 @@ The [group checks](docs/GROUPS.md) cover concurrency, isolation and pilot assump
 4. Under **Regole e comunicazioni → Permessi**, record the synthetic recipient, permission for **Messaggio simulato** and supporting evidence. Return to the offer, choose **Simula consegna**, then **Simula rifiuto**. If an alternative exists, deliver and accept the new offer for the same entitlement. After **Avanza a fine seduta**, record attendance.
 5. For a no-response case, deliver another offer and choose **Avanza al termine della proposta**. The offer shows **Mancata risposta** and releases the seat. The simulated clock affects the whole center. Once open entitlements close, use **Orologio del simulatore → Riprendi tempo reale**.
 
+For weekly availability, use **Gestione quotidiana → Pazienti → Apri → Fasce orarie per i recuperi**. Each center can set optional attendance limits and exclude regular group days in **Regole e comunicazioni → Regole → Nuova bozza**. New limits are off by default. See [eligibility and explanations](docs/MAKE_UP_SESSIONS.md#patient-schedules-attendance-limits-and-explanations-v14).
+
 The duration and start of the response window are test parameters. DEC-011 remains open. See [eligibility and make-up tests](docs/MAKE_UP_SESSIONS.md).
 
 ### Center cancellations
