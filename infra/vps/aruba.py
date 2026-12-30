@@ -164,9 +164,6 @@ class Deployment:
     def sql(self, query, database=None):
         return self.pg("psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-c", query, database=database).decode().strip()
 
-    def sql(self, query, database=None):
-        return self.pg("psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-c", query, database=database).decode().strip()
-
     def verify_schema(self, release, database=None):
         rows = self.sql("SELECT installed_rank,version,script,checksum,success "
                         "FROM riabil.flyway_schema_history ORDER BY installed_rank", database)
@@ -196,6 +193,7 @@ class Deployment:
         require(self.sql("""
             SELECT d.datdba=(SELECT oid FROM pg_roles WHERE rolname=current_user AND rolsuper)
                 AND d.datconnlimit=-1 AND d.dattablespace=t.dattablespace
+                AND NOT EXISTS (SELECT FROM pg_roles WHERE rolname IN ('riabil_runtime','riabil_migrator') AND rolsuper)
                 AND (d.encoding,d.datlocprovider,d.datcollate,d.datctype)=(t.encoding,t.datlocprovider,t.datcollate,t.datctype)
                 AND d.datlocprovider='c' AND NOT EXISTS (SELECT FROM pg_subscription WHERE subdbid=d.oid)
                 AND NOT EXISTS (SELECT FROM pg_publication) AND NOT EXISTS (SELECT FROM pg_replication_slots WHERE datoid=d.oid)
@@ -295,15 +293,23 @@ class Deployment:
         require(re.fullmatch(r"riabil_hold_[0-9a-f]{32}", spare) and
                 self.db_id(live) == plan["before"] and self.db_id(spare) == plan["after"],
                 "Database identity changed. Refusing cutover.")
-        require(self.sql(f"SELECT count(*) FROM pg_stat_activity WHERE datname IN ('{live}','{spare}')",
-                         "postgres") == "0", "Other database sessions are active.")
+        require(self.sql(f"SELECT NOT datallowconn AND datconnlimit=-1 FROM pg_database WHERE datname='{spare}'",
+                         "postgres") == "t", "Retained database must be offline.")
+        # Block new non-admin clients before checking existing sessions. The
+        # cluster owner can still run the final dump. Pending recovery lifts
+        # the limit if the process exits before the transaction commits.
+        self.sql(f'ALTER DATABASE "{live}" CONNECTION LIMIT 0', "postgres")
+        require(self.sql(f"""
+            SELECT NOT EXISTS (SELECT FROM pg_stat_activity WHERE datname IN ('{live}','{spare}'))
+               AND NOT EXISTS (SELECT FROM pg_prepared_xacts WHERE database IN ('{live}','{spare}'))
+        """, "postgres") == "t", "Other database sessions or prepared transactions are active.")
         require(self.fingerprint(live) == plan["before_hash"],
                 "Records changed since the snapshot. Refusing to replace newer data.")
         temp = "riabil_switch_" + uuid.uuid4().hex
         # One PostgreSQL transaction preserves both databases even on disconnect.
         self.sql(f"""
             BEGIN;
-            ALTER DATABASE "{live}" ALLOW_CONNECTIONS false;
+            ALTER DATABASE "{live}" ALLOW_CONNECTIONS false CONNECTION LIMIT -1;
             ALTER DATABASE "{live}" RENAME TO "{temp}";
             ALTER DATABASE "{spare}" RENAME TO "{live}";
             ALTER DATABASE "{temp}" RENAME TO "{spare}";
@@ -415,22 +421,12 @@ class Deployment:
     def restore(self, saved):
         plan = saved.get("swap")
         if plan and self.db_id(self.database) != plan["before"]:
-            require(self.db_id(self.database)==plan["after"], "Unrecognized deployment database.")
+            require(self.db_id(self.database) == plan["after"], "Unrecognized deployment database.")
             self.stop_app()
             self.exchange(self.reverse(plan))
-        self.verify_schema(saved)
-        self.switch(saved["image"], saved)
-        self.pending.unlink()
-
-    def stop_app(self):
-        docker(*self.dc, "stop", "-t", "45", "app")
-
-    def restore(self, saved):
-        plan = saved.get("swap")
-        if plan and self.db_id(self.database) != plan["before"]:
-            require(self.db_id(self.database)==plan["after"], "Unrecognized deployment database.")
-            self.stop_app()
-            self.exchange(self.reverse(plan))
+        if plan:
+            require(self.db_id(self.database) == plan["before"], "Unexpected recovery database.")
+            self.sql(f'ALTER DATABASE "{self.database}" CONNECTION LIMIT -1', "postgres")
         self.verify_schema(saved)
         self.switch(saved["image"], saved)
         self.pending.unlink()

@@ -97,6 +97,25 @@ def exercise(run):
             expect_failure("injected migration failure", lambda: run.run("Update"))
         assert app_id == run.running()["Id"] and not run.pending.exists()
         assert sql("SELECT count(*) FROM pg_database WHERE datname LIKE 'riabil_hold_%'") == b"0"
+        # Simulate a write after staging and check the connection limit during
+        # the final comparison and after recovery of the original release.
+        stop = run.stop_app
+        fingerprint = run.fingerprint
+        def late_write():
+            stop()
+            sql("UPDATE public.deployment_test SET marker=303")
+
+        def check_limit(database):
+            if run.pending.exists():
+                assert sql("SELECT datconnlimit FROM pg_database WHERE datname=current_database()") == b"0"
+            return fingerprint(database)
+
+        with mock.patch.object(run, "stop_app", late_write), mock.patch.object(run, "fingerprint", check_limit):
+            expect_failure("Records changed", lambda: run.run("Update"))
+        assert run.running()["Image"] == old and run.db_id(run.database) == old_db
+        assert not run.pending.exists() and sql("SELECT marker FROM public.deployment_test") == b"303"
+        assert sql("SELECT datconnlimit FROM pg_database WHERE datname=current_database()") == b"-1"
+        sql("UPDATE public.deployment_test SET marker=101")
     run.run("Update")
     new = run.running()["Image"]
     assert old != new and sql("SELECT marker FROM public.deployment_test") == b"101"
