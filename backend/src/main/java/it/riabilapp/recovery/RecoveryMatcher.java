@@ -43,6 +43,7 @@ class RecoveryMatcher {
                    CASE WHEN s.starts_at<origin.ends_at OR target.service_id<>source.service_id THEN 'INCOMPATIBLE_SESSION' END,
                    CASE WHEN NOT recovery_available(r,s.session_date) OR NOT patient_available(person,s.session_date)
                        THEN 'CHECK_AVAILABILITY' END,
+                   CASE WHEN recovery_away(p.patient_id,s.session_date) THEN 'PROLONGED_ABSENCE' END,
                    CASE WHEN NOT group_resources_available(s) THEN 'RESOURCES' END,
                    CASE WHEN EXISTS(SELECT FROM attendance_correction ac WHERE (ac.org_id,ac.right_id)=(r.org_id,r.id)
                         AND ac.state='REVIEW') THEN 'UNDER_REVIEW' END,

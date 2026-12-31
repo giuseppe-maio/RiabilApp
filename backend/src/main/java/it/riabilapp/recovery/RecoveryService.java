@@ -42,38 +42,39 @@ class RecoveryService {
     }
 
     Result notice(String actor, UUID key, UUID id, Notice input) {
-        return commands.run(actor,key,"personal-absence",new Target(id,input),org -> {
-            var now=life.now();
-            var zone=ZoneId.of(org.timezone());
-            var origin=jdbc.sql("""
-                    SELECT p.status,s.month_start,s.registered_on FROM group_participation p JOIN monthly_subscription s
-                    ON (s.org_id,s.id)=(p.org_id,p.subscription_id)
-                    JOIN group_session origin ON (origin.org_id,origin.id)=(p.org_id,p.session_id) WHERE NOT origin.cancelled AND p.org_id=current_org() AND p.id=? AND p.recovery_offer_id IS NULL
-                    """).param(id).query(Origin.class).optional().orElseThrow(GroupCommands::unavailable);
-            if ("PRESENT".equals(origin.status())) throw conflict("Presenza già registrata. È necessaria una rettifica.");
-            var old=jdbc.sql("SELECT id,state FROM recovery_right WHERE org_id=current_org() AND origin_id=?").param(id).query(ExistingRight.class).optional();
-            if (old.isPresent() && !old.get().state().equals("WITHDRAWN")) return new Result(old.get().id(),0);
-            var communicated=input.communicatedAt();
-            if (communicated==null || communicated.isAfter(now) || communicated.toInstant().isBefore(origin.registeredOn().atStartOfDay(zone).toInstant()))
-                throw invalid("Indica una comunicazione già avvenuta, successiva alla sottoscrizione.");
-            validateAvailability(input.availableFrom(),input.quality(),input.unavailableFrom(),input.unavailableThrough(),input.endQuality());
-            var end=origin.monthStart().plusMonths(1).atStartOfDay(zone).toOffsetDateTime();
-            var right=old.map(ExistingRight::id).orElseGet(UUID::randomUUID);
-            jdbc.sql("UPDATE group_participation SET status='ABSENT' WHERE org_id=current_org() AND id=?").param(id).update();
-            jdbc.sql("""
-                    INSERT INTO recovery_right(org_id,id,origin_id,communicated_at,recorded_at,priority_at,expires_at,state,reason,available_from,availability_quality,unavailable_from,unavailable_through,end_quality,policy_id)
-                    VALUES (current_org(),:right,:id,:at,:now,:at,:end,:state,:reason,:available,:quality,:from,:through,:endQuality,
-                      (SELECT id FROM recovery_policy WHERE org_id=current_org() AND published_at IS NOT NULL AND effective_from<=:day ORDER BY effective_from DESC LIMIT 1))
-                    ON CONFLICT (org_id,origin_id) DO UPDATE SET communicated_at=excluded.communicated_at,recorded_at=excluded.recorded_at,
-                    policy_id=excluded.policy_id,priority_at=excluded.priority_at,state=excluded.state,reason=excluded.reason,available_from=excluded.available_from,
-                    availability_quality=excluded.availability_quality,unavailable_from=excluded.unavailable_from,
-                    unavailable_through=excluded.unavailable_through,end_quality=excluded.end_quality WHERE recovery_right.state='WITHDRAWN'
-                    """).param("day",now.atZoneSameInstant(zone).toLocalDate()).param("right",right).param("id",id).param("at",communicated).param("now",now).param("end",end)
-                    .param("state",now.isBefore(end)?"WAITING":"FORFEITED").param("reason",now.isBefore(end)?null:"SUBSCRIPTION_END")
-                    .param("available",input.availableFrom()).param("quality",input.quality())
-                    .param("from",input.unavailableFrom()).param("through",input.unavailableThrough()).param("endQuality",input.endQuality()).update();
-            return new Result(right,1);
-        });
+        return commands.run(actor,key,"personal-absence",new Target(id,input),
+                org -> recordAbsence(id,input,life.now(),ZoneId.of(org.timezone())));
+    }
+
+    Result recordAbsence(UUID id, Notice input, OffsetDateTime now, ZoneId zone) {
+        var origin=jdbc.sql("""
+                SELECT p.status,s.month_start,s.registered_on FROM group_participation p JOIN monthly_subscription s
+                ON (s.org_id,s.id)=(p.org_id,p.subscription_id)
+                JOIN group_session origin ON (origin.org_id,origin.id)=(p.org_id,p.session_id) WHERE NOT origin.cancelled AND p.org_id=current_org() AND p.id=? AND p.recovery_offer_id IS NULL
+                """).param(id).query(Origin.class).optional().orElseThrow(GroupCommands::unavailable);
+        if ("PRESENT".equals(origin.status())) throw conflict("Presenza già registrata. È necessaria una rettifica.");
+        var old=jdbc.sql("SELECT id,state FROM recovery_right WHERE org_id=current_org() AND origin_id=?").param(id).query(ExistingRight.class).optional();
+        if (old.isPresent() && !old.get().state().equals("WITHDRAWN")) return new Result(old.get().id(),0);
+        var communicated=input.communicatedAt();
+        if (communicated==null || communicated.isAfter(now) || communicated.toInstant().isBefore(origin.registeredOn().atStartOfDay(zone).toInstant()))
+            throw invalid("Indica una comunicazione già avvenuta, successiva alla sottoscrizione.");
+        validateAvailability(input.availableFrom(),input.quality(),input.unavailableFrom(),input.unavailableThrough(),input.endQuality());
+        var end=origin.monthStart().plusMonths(1).atStartOfDay(zone).toOffsetDateTime();
+        var right=old.map(ExistingRight::id).orElseGet(UUID::randomUUID);
+        jdbc.sql("UPDATE group_participation SET status='ABSENT' WHERE org_id=current_org() AND id=?").param(id).update();
+        jdbc.sql("""
+                INSERT INTO recovery_right(org_id,id,origin_id,communicated_at,recorded_at,priority_at,expires_at,state,reason,available_from,availability_quality,unavailable_from,unavailable_through,end_quality,policy_id)
+                VALUES (current_org(),:right,:id,:at,:now,:at,:end,:state,:reason,:available,:quality,:from,:through,:endQuality,
+                  (SELECT id FROM recovery_policy WHERE org_id=current_org() AND published_at IS NOT NULL AND effective_from<=:day ORDER BY effective_from DESC LIMIT 1))
+                ON CONFLICT (org_id,origin_id) DO UPDATE SET communicated_at=excluded.communicated_at,recorded_at=excluded.recorded_at,
+                policy_id=excluded.policy_id,priority_at=excluded.priority_at,state=excluded.state,reason=excluded.reason,available_from=excluded.available_from,
+                availability_quality=excluded.availability_quality,unavailable_from=excluded.unavailable_from,
+                unavailable_through=excluded.unavailable_through,end_quality=excluded.end_quality WHERE recovery_right.state='WITHDRAWN'
+                """).param("day",now.atZoneSameInstant(zone).toLocalDate()).param("right",right).param("id",id).param("at",communicated).param("now",now).param("end",end)
+                .param("state",now.isBefore(end)?"WAITING":"FORFEITED").param("reason",now.isBefore(end)?null:"SUBSCRIPTION_END")
+                .param("available",input.availableFrom()).param("quality",input.quality())
+                .param("from",input.unavailableFrom()).param("through",input.unavailableThrough()).param("endQuality",input.endQuality()).update();
+        return new Result(right,1);
     }
 
     Result availability(String actor,UUID key,UUID id,Availability data) {
@@ -123,19 +124,28 @@ class RecoveryService {
             if (!"DELIVERED".equals(outcome) && !"UNKNOWN".equals(outcome) && !"FAILED".equals(outcome))
                 throw invalid("Esito di trasporto non valido.");
             if ("DELIVERED".equals(offer.delivery())) return new Result(id,0);
+            if (contacts.pending(id)) throw conflict("Un contatto è in corso. Verifica l’esito nella coda telefonica.");
+            if (channel==ContactLog.Channel.PHONE && offer.policyId()!=null && policies.byId(offer.policyId()).manualReviewMinutes()!=null)
+                throw conflict("Avvia il contatto dalla coda telefonica prima di registrare la consegna.");
             var recipient=contacts.authorized(id,channel);
             if (!offer.available()) throw conflict("La seduta o la disponibilità del paziente richiede verifica.");
-            if ("DELIVERED".equals(outcome)) {
-                var policy=offer.policyId()==null?null:policies.byId(offer.policyId());
-                var deadline=RecoveryPolicies.evaluate(policy,offer.responseMinutes(),ZoneId.of(org.timezone()),now,offer.startsAt(),offer.expiresAt()).deadline();
-                jdbc.sql("UPDATE recovery_offer SET delivery='DELIVERED',delivered_at=?,deadline=? WHERE org_id=current_org() AND id=?")
-                        .params(now,deadline,id).update();
-            } else {
-                jdbc.sql("UPDATE recovery_offer SET delivery=? WHERE org_id=current_org() AND id=?").params(outcome,id).update();
-            }
-            contacts.event(id,channel,recipient,outcome,now,actor);
-            return new Result(id,1);
+            return recordDelivery(actor,offer,channel,recipient,outcome,now,ZoneId.of(org.timezone()));
         });
+    }
+
+    Result recordDelivery(String actor,RecoveryLifecycle.Offer offer,ContactLog.Channel channel,String recipient,
+                          String outcome,OffsetDateTime now,ZoneId zone) {
+        UUID id=offer.id();
+        if ("DELIVERED".equals(outcome)) {
+            var policy=offer.policyId()==null?null:policies.byId(offer.policyId());
+            var deadline=RecoveryPolicies.evaluate(policy,offer.responseMinutes(),zone,now,offer.startsAt(),offer.expiresAt()).deadline();
+            jdbc.sql("UPDATE recovery_offer SET delivery='DELIVERED',delivered_at=?,deadline=? WHERE org_id=current_org() AND id=?")
+                    .params(now,deadline,id).update();
+        } else {
+            jdbc.sql("UPDATE recovery_offer SET delivery=? WHERE org_id=current_org() AND id=?").params(outcome,id).update();
+        }
+        contacts.event(id,channel,recipient,outcome,now,actor);
+        return new Result(id,1);
     }
 
     Result receive(String actor,UUID key,UUID id,Reply input) {

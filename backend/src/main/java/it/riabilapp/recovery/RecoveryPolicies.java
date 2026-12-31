@@ -21,10 +21,15 @@ class RecoveryPolicies {
                  @JsonInclude(JsonInclude.Include.NON_NULL) Integer dailyLimit,
                  @JsonInclude(JsonInclude.Include.NON_NULL) Integer weeklyLimit,
                  @JsonInclude(JsonInclude.Include.NON_NULL) Integer weeklyRecoveryLimit,
-                 @JsonInclude(JsonInclude.Include.NON_NULL) Boolean excludeRegularDays) {}
+                 @JsonInclude(JsonInclude.Include.NON_NULL) Boolean excludeRegularDays,
+                 @JsonInclude(JsonInclude.Include.NON_NULL) Integer manualReviewMinutes,
+                 @JsonInclude(JsonInclude.Include.NON_NULL) Boolean allowWaiver,
+                 @JsonInclude(JsonInclude.Include.NON_NULL) Integer prolongedMinDays,
+                 @JsonInclude(JsonInclude.Include.NON_NULL) Integer alertMinutes) {}
     record Policy(UUID id,int version,LocalDate effectiveFrom,int capacityLimit,int responseMinutes,LocalTime quietFrom,
                   LocalTime quietUntil,String reason,String actor,OffsetDateTime publishedAt,String publishedBy,
-                  Integer dailyLimit,Integer weeklyLimit,Integer weeklyRecoveryLimit,boolean excludeRegularDays) {}
+                  Integer dailyLimit,Integer weeklyLimit,Integer weeklyRecoveryLimit,boolean excludeRegularDays,
+                  Integer manualReviewMinutes,boolean allowWaiver,Integer prolongedMinDays,Integer alertMinutes) {}
     record Scenario(OffsetDateTime deliveredAt,OffsetDateTime startsAt,OffsetDateTime expiresAt,Integer groupCapacity) {}
     record Evaluation(OffsetDateTime clockStartsAt,OffsetDateTime deadline,String limit) {}
     record Preview(int version,int capacity,Evaluation timing) {}
@@ -32,7 +37,7 @@ class RecoveryPolicies {
     private final GroupCommands commands;
     private final ObjectMapper json;
     private final OrganizationContext organizations;
-    private static final String FIELDS="id,version,effective_from,capacity_limit,response_minutes,quiet_from,quiet_until,reason,actor,published_at,published_by,daily_limit,weekly_limit,weekly_recovery_limit,exclude_regular_days";
+    private static final String FIELDS="id,version,effective_from,capacity_limit,response_minutes,quiet_from,quiet_until,reason,actor,published_at,published_by,daily_limit,weekly_limit,weekly_recovery_limit,exclude_regular_days,manual_review_minutes,allow_waiver,prolonged_min_days,alert_minutes";
     RecoveryPolicies(JdbcClient jdbc,GroupCommands commands,ObjectMapper json,OrganizationContext organizations) {
         this.jdbc=jdbc; this.commands=commands; this.json=json; this.organizations=organizations;
     }
@@ -47,7 +52,7 @@ class RecoveryPolicies {
 
     Result draft(String actor,UUID key,JsonNode body) {
         if (body==null || !body.isObject() || !Set.of("effectiveFrom","capacityLimit","responseMinutes","quietFrom","quietUntil","reason",
-                "dailyLimit","weeklyLimit","weeklyRecoveryLimit","excludeRegularDays").containsAll(body.propertyNames()))
+                "dailyLimit","weeklyLimit","weeklyRecoveryLimit","excludeRegularDays","manualReviewMinutes","allowWaiver","prolongedMinDays","alertMinutes").containsAll(body.propertyNames()))
             throw invalid("La bozza contiene campi non previsti dalle regole della posturale.");
         for (var field:List.of("capacityLimit","responseMinutes"))
             if (!body.path(field).isIntegralNumber() || !body.path(field).canConvertToInt() || body.path(field).asInt()<1)
@@ -59,6 +64,15 @@ class RecoveryPolicies {
         }
         if (body.has("excludeRegularDays") && !body.path("excludeRegularDays").isBoolean())
             throw invalid("Verifica la scelta sui giorni ordinari.");
+        if (body.has("allowWaiver") && !body.path("allowWaiver").isBoolean())
+            throw invalid("Verifica la scelta sulla rinuncia.");
+        for (var field:List.of("manualReviewMinutes","prolongedMinDays","alertMinutes")) {
+            var value=body.get(field);
+            int max=field.equals("prolongedMinDays")?366:10080;
+            if (value!=null && !value.isNull() && (!value.isIntegralNumber() || !value.canConvertToInt()
+                    || value.asInt()<1 || value.asInt()>max))
+                throw invalid("Indica giorni da 1 a 366 e minuti da 1 a 10080, oppure lascia vuoti i campi.");
+        }
         if (!body.path("effectiveFrom").isString() || !body.path("reason").isString())
             throw invalid("Indica decorrenza e motivo come testo.");
         for (var field:List.of("quietFrom","quietUntil")) {
@@ -77,14 +91,15 @@ class RecoveryPolicies {
             var id=UUID.randomUUID();
             jdbc.sql("""
                     INSERT INTO recovery_policy(org_id,id,version,effective_from,capacity_limit,response_minutes,quiet_from,quiet_until,reason,actor,
-                        daily_limit,weekly_limit,weekly_recovery_limit,exclude_regular_days)
+                        daily_limit,weekly_limit,weekly_recovery_limit,exclude_regular_days,manual_review_minutes,allow_waiver,prolonged_min_days,alert_minutes)
                     SELECT current_org(),:id,coalesce(max(version),0)+1,:day,:cap,:minutes,:start,:end,:reason,:actor,
-                           :daily,:weekly,:recoveries,:exclude
+                           :daily,:weekly,:recoveries,:exclude,:review,:waiver,:period,:alert
                     FROM recovery_policy WHERE org_id=current_org()
                     """).param("id",id).param("day",d.effectiveFrom()).param("cap",d.capacityLimit()).param("minutes",d.responseMinutes())
                     .param("start",d.quietFrom()).param("end",d.quietUntil()).param("reason",d.reason().strip()).param("actor",actor)
                     .param("daily",d.dailyLimit()).param("weekly",d.weeklyLimit()).param("recoveries",d.weeklyRecoveryLimit())
-                    .param("exclude",Boolean.TRUE.equals(d.excludeRegularDays())).update();
+                    .param("exclude",Boolean.TRUE.equals(d.excludeRegularDays())).param("review",d.manualReviewMinutes())
+                    .param("waiver",Boolean.TRUE.equals(d.allowWaiver())).param("period",d.prolongedMinDays()).param("alert",d.alertMinutes()).update();
             return new Result(id,1);
         });
     }

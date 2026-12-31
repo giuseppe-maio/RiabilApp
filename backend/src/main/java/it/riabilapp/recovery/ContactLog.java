@@ -35,6 +35,10 @@ class ContactLog {
             return new Result(id,1);
         });
     }
+    boolean pending(UUID offer) {
+        return jdbc.sql("SELECT EXISTS(SELECT FROM manual_contact WHERE org_id=current_org() AND offer_id=? AND outcome IS NULL)")
+                .param(offer).query(Boolean.class).single();
+    }
     String authorized(UUID offer,Channel channel) {
         return jdbc.sql("""
                 SELECT c.recipient FROM current_channel_permission c JOIN group_participation p

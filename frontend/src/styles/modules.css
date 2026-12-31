@@ -79,3 +79,21 @@
 .recovery-windows {margin-block:var(--lg);border-top:1px solid var(--line)}
 .recovery-windows fieldset {margin-bottom:var(--md);align-items:end}
 .recovery-windows legend {font-weight:700}
+
+.operation-counts {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));
+  gap:var(--md);
+  margin-block:var(--lg);
+}
+.operation-counts span,.operation-card {
+  background:var(--paper);
+  padding:var(--lg);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow-wrap:anywhere;
+}
+.operation-counts strong {display:block;font-size:1.55rem;color:var(--nav)}
+.operation-card {margin-block:var(--md);border-left:4px solid var(--accent)}
+.groups .operation-card h4 {margin-top:0}
+.operation-card p {margin-block:var(--sm)}

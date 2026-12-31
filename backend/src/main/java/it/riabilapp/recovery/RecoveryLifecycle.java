@@ -26,7 +26,7 @@ class RecoveryLifecycle {
             SELECT o.id,o.right_id,o.session_id,o.policy_id,o.state,o.delivery,o.reply_token,o.deadline,o.reply,o.received_at,
                 o.response_minutes,r.expires_at,s.starts_at,
                 recovery_available(r,s.session_date) AND group_resources_available(s) AND patient_available(person,s.session_date)
-                AND cardinality(limits.exclusions)=0 AS available,
+                AND NOT recovery_away(origin.patient_id,s.session_date) AND cardinality(limits.exclusions)=0 AS available,
                 EXISTS(SELECT FROM attendance_correction c WHERE (c.org_id,c.right_id)=(r.org_id,r.id) AND c.state='REVIEW') AS under_review
             FROM recovery_offer o JOIN recovery_right r ON (r.org_id,r.id)=(o.org_id,o.right_id)
             JOIN group_participation origin ON (origin.org_id,origin.id)=(r.org_id,r.origin_id)

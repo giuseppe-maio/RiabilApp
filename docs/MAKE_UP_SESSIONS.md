@@ -14,6 +14,8 @@ Staff report absences in the attendance register. **Recuperi e simulatore** show
 
 ### Patient schedules, attendance limits and explanations (V14)
 
+The [Aruba walkthrough](ARUBA_MAKE_UP_WALKTHROUGH.md) covers the Italian controls, a two-patient test, expected counts, decision history and cleanup.
+
 These demo options extend RF-REC-004/005/006/007/013/014 and RT-REC-002/003/004/005. DEC-009 remains open for pilot eligibility choices. DEC-008 and DEC-012 still govern re-entry and declines. DEC-011 remains open for response deadlines.
 
 1. Open **Gestione quotidiana → Pazienti → Apri → Fasce orarie per i recuperi** in the center. Choose **Aggiungi fascia**, select a weekday and **Disponibile** or **Indisponibile**, then enter times in the center’s time zone and use **Salva paziente**. Multiple rows are allowed. **Rimuovi fascia** followed by saving removes a row.
@@ -32,6 +34,10 @@ These demo options extend RF-REC-004/005/006/007/013/014 and RT-REC-002/003/004/
 For a boundary check, give a patient a Monday window from 11:00 to 11:44 and try a Monday session from 11:00 to 11:45. The next eligible patient should be first. Extend the window to 11:45 and repeat the preview before reserving a seat. The original patient regains eligibility with the same priority.
 
 V14 is a reviewed Flyway migration. The [Aruba updater](VPS_UPDATES.md#database-migrations-on-aruba) restores a copy, runs Flyway there and verifies the result before switching databases.
+
+### Center operations (V15)
+
+See [Center make-up operations](RECOVERY_OPERATIONS.md) for the telephone queue, verified recovery of unfinished calls, operational dashboard, explicit waivers and prolonged absence registration. Each feature uses the existing center policies. A waiver closes the selected entitlement permanently. Declining a single proposal keeps the same priority under DEC-012. A prolonged absence excludes make-up sessions in its date range while retaining the original FIFO and monthly expiry rules.
 
 ### Deadlines, delivery and availability
 

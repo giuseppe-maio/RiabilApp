@@ -88,6 +88,8 @@ The [group checks](docs/GROUPS.md) cover concurrency, isolation and pilot assump
 
 ### Make-up sessions at the center
 
+Follow the [Aruba walkthrough](docs/ARUBA_MAKE_UP_WALKTHROUGH.md) to set each center's attendance limits, test patient availability and check FIFO decisions with two synthetic patients.
+
 1. For a future month, create two groups for the same service. Enroll at least one patient in the first group and leave a seat free in the second. Generate sessions for both.
 2. Under **Programmi e presenze**, open a session and select **Comunica assenza**. Enter when the patient actually notified the center. For a FIFO test, record a second absence with a different notification time.
 3. Open **Recuperi e simulatore**, select a later compatible session in the subscription month and enter test minutes if the entitlement predates the policy. **Simula abbinamento FIFO** previews eligible patients. **Cerca il primo diritto idoneo** holds the seat.
@@ -95,6 +97,8 @@ The [group checks](docs/GROUPS.md) cover concurrency, isolation and pilot assump
 5. For a no-response case, deliver another offer and choose **Avanza al termine della proposta**. The offer shows **Mancata risposta** and releases the seat. The simulated clock affects the whole center. Once open entitlements close, use **Orologio del simulatore → Riprendi tempo reale**.
 
 For weekly availability, use **Gestione quotidiana → Pazienti → Apri → Fasce orarie per i recuperi**. Each center can set optional attendance limits and exclude regular group days in **Regole e comunicazioni → Regole → Nuova bozza**. New limits are off by default. See [eligibility and explanations](docs/MAKE_UP_SESSIONS.md#patient-schedules-attendance-limits-and-explanations-v14).
+
+For the [five center workflows](docs/RECOVERY_OPERATIONS.md), open **Regole e comunicazioni → Regole → Nuova bozza**. Under **Gestione operativa dei recuperi**, configure the telephone queue, interruption checks, dashboard warnings, prolonged absences and explicit waivers. These options start disabled.
 
 The duration and start of the response window are test parameters. DEC-011 remains open. See [eligibility and make-up tests](docs/MAKE_UP_SESSIONS.md).
 

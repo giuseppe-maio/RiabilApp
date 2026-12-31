@@ -1097,6 +1097,128 @@ paths:
         '403': { description: "Insufficient permissions" }
         '404': { description: "Reference unavailable" }
         '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/recovery-rights/{id}/waiver:
+    post:
+      operationId: waiveRecoveryRight
+      summary: "Close an eligible entitlement after explicit waiver, releasing its held seat"
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WaiverInput' }
+      responses:
+        '200':
+          description: "Result scoped to the current center"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/prolonged-absences/preview:
+    post:
+      operationId: previewProlongedAbsence
+      summary: "Preview affected ordinary sessions using the active center policy"
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PeriodInput' }
+      responses:
+        '200':
+          description: "Result scoped to the current center"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PeriodPreview' }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/prolonged-absences:
+    post:
+      operationId: recordProlongedAbsence
+      summary: "Recheck the preview and record ordinary FIFO entitlements atomically"
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PeriodConfirmation' }
+      responses:
+        '200':
+          description: "Result scoped to the current center"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/communications/{id}/calls:
+    post:
+      operationId: startManualContact
+      summary: "Reserve a call for an open offer before the first contact"
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CallStart' }
+      responses:
+        '200':
+          description: "Result scoped to the current center"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/manual-contacts/{id}/outcome:
+    post:
+      operationId: finishManualContact
+      summary: "Flag an uncertain attempt or record a verified outcome once"
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/Csrf' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CallOutcome' }
+      responses:
+        '200':
+          description: "Result scoped to the current center"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupResult' }
+        '400': { description: "Invalid data" }
+        '401': { description: "Authentication required" }
+        '403': { description: "Insufficient permissions" }
+        '404': { description: "Reference unavailable" }
+        '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/communications/{id}/phone-delivery:
     post:
       operationId: confirmPhoneDelivery
@@ -1179,6 +1301,112 @@ components:
               status: { const: 409 }
               detail: { type: string }
   schemas:
+    WaiverInput:
+      type: object
+      required: [confirmed, reason]
+      properties:
+        confirmed: { const: true }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+        offerId: { $ref: '#/components/schemas/OptionalId', description: Current open offer or null for a waiting right }
+    CallStart:
+      type: object
+      required: [permissionVersion, attempts]
+      properties:
+        permissionVersion: { type: integer, minimum: 1 }
+        attempts: { type: integer, minimum: 0, description: Previous manual contact count for this offer }
+    CallOutcome:
+      type: object
+      required: [outcome]
+      properties:
+        outcome: { enum: [UNCERTAIN, DELIVERED, NO_ANSWER, NOT_CONTACTED, ARCHIVED] }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+      if:
+        properties:
+          outcome: { const: UNCERTAIN }
+      else:
+        required: [reason]
+    ManualContact:
+      type: object
+      required: [id, offerId, actor, startedAt, reviewAt, flaggedAt, outcome, resolvedAt, resolvedBy, reason, recipient, permissionVersion]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        offerId: { $ref: '#/components/schemas/Id' }
+        actor: { type: string }
+        startedAt: { type: string, format: date-time }
+        reviewAt: { type: string, format: date-time }
+        flaggedAt: { type: [string, 'null'], format: date-time }
+        outcome: { enum: [DELIVERED, NO_ANSWER, NOT_CONTACTED, ARCHIVED, null] }
+        resolvedAt: { type: [string, 'null'], format: date-time }
+        resolvedBy: { type: [string, 'null'] }
+        reason: { type: [string, 'null'] }
+        recipient: { type: string }
+        permissionVersion: { type: integer }
+    PeriodInput:
+      type: object
+      required: [patientId, starts, ends, communicatedAt]
+      properties:
+        patientId: { $ref: '#/components/schemas/Id' }
+        starts: { type: string, format: date }
+        ends: { type: string, format: date }
+        communicatedAt: { type: string, format: date-time }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    PeriodConfirmation:
+      allOf:
+        - { $ref: '#/components/schemas/PeriodInput' }
+        - type: object
+          required: [policyId, origins, reason]
+          properties:
+            policyId: { $ref: '#/components/schemas/Id' }
+            origins:
+              type: array
+              minItems: 1
+              description: Ordered participation IDs from the preview
+              items: { $ref: '#/components/schemas/Id' }
+    PeriodPreview:
+      type: object
+      required: [policyId, version, sessions]
+      properties:
+        policyId: { $ref: '#/components/schemas/Id' }
+        version: { type: integer }
+        sessions:
+          type: array
+          items:
+            type: object
+            required: [id, groupName, startsAt, registeredOn]
+            properties:
+              id: { $ref: '#/components/schemas/Id' }
+              groupName: { type: string }
+              startsAt: { type: string, format: date-time }
+              registeredOn: { type: string, format: date }
+    RecordedPeriod:
+      type: object
+      required: [id, patient, starts, ends, sessions, version, actor, recordedAt, communicatedAt, reason]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        patient: { type: string }
+        starts: { type: string, format: date }
+        ends: { type: string, format: date }
+        sessions: { type: integer }
+        version: { type: integer }
+        actor: { type: string }
+        recordedAt: { type: string, format: date-time }
+        communicatedAt: { type: string, format: date-time }
+        reason: { type: string }
+    OperationalRight:
+      type: object
+      required: [id, patient, groupName, sessionDate, state, expiresAt, version, underReview, waiverReason, waivedBy, waivedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        patient: { type: string }
+        groupName: { type: string }
+        sessionDate: { type: string, format: date }
+        state: { enum: [WAITING, OFFERED, BOOKED, TO_RECONCILE, WAIVED] }
+        expiresAt: { type: string, format: date-time }
+        version: { type: [integer, 'null'] }
+        underReview: { type: boolean }
+        waiverReason: { type: [string, 'null'] }
+        waivedBy: { type: [string, 'null'] }
+        waivedAt: { type: [string, 'null'], format: date-time }
     RuleDraft:
       type: object
       additionalProperties: false
@@ -1190,13 +1418,17 @@ components:
         weeklyLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
         weeklyRecoveryLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
         excludeRegularDays: { type: boolean, default: false }
+        manualReviewMinutes: { type: [integer, 'null'], minimum: 1, maximum: 10080, description: Enables the manual queue and defines when to flag an unfinished call }
+        allowWaiver: { type: boolean, default: false }
+        prolongedMinDays: { type: [integer, 'null'], minimum: 1, maximum: 366 }
+        alertMinutes: { type: [integer, 'null'], minimum: 1, maximum: 10080 }
         responseMinutes: { type: integer, minimum: 1, maximum: 2147483647 }
         quietFrom: { type: [string, 'null'] }
         quietUntil: { type: [string, 'null'] }
         reason: { type: string, minLength: 1, maxLength: 300 }
     PublishedRule:
       type: object
-      required: [id, version, effectiveFrom, capacityLimit, responseMinutes, quietFrom, quietUntil, reason, actor, publishedBy, publishedAt, dailyLimit, weeklyLimit, weeklyRecoveryLimit, excludeRegularDays]
+      required: [id, version, effectiveFrom, capacityLimit, responseMinutes, quietFrom, quietUntil, reason, actor, publishedBy, publishedAt, dailyLimit, weeklyLimit, weeklyRecoveryLimit, excludeRegularDays, manualReviewMinutes, allowWaiver, prolongedMinDays, alertMinutes]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         version: { type: integer, minimum: 1, maximum: 2147483647 }
@@ -1206,6 +1438,10 @@ components:
         weeklyLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
         weeklyRecoveryLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
         excludeRegularDays: { type: boolean, default: false }
+        manualReviewMinutes: { type: [integer, 'null'], minimum: 1, maximum: 10080, description: Enables the manual queue and defines when to flag an unfinished call }
+        allowWaiver: { type: boolean, default: false }
+        prolongedMinDays: { type: [integer, 'null'], minimum: 1, maximum: 366 }
+        alertMinutes: { type: [integer, 'null'], minimum: 1, maximum: 10080 }
         responseMinutes: { type: integer, minimum: 1, maximum: 2147483647 }
         quietFrom: { type: [string, 'null'] }
         quietUntil: { type: [string, 'null'] }
@@ -1374,7 +1610,7 @@ components:
         weeklyRecoveryLimit: { type: [integer, 'null'], minimum: 1, maximum: 2147483647 }
     CommunicationsBoard:
       type: object
-      required: [now, timezone, policies, patients, permissions, messages, events, inbox, decisions]
+      required: [now, timezone, policies, patients, permissions, messages, events, inbox, decisions, calls, periods, rights]
       properties:
         now: { type: string, format: date-time }
         timezone: { type: string }
@@ -1385,6 +1621,9 @@ components:
         events: { type: array, items: { $ref: '#/components/schemas/ContactEvent' } }
         inbox: { type: array, items: { $ref: '#/components/schemas/InboxItem' } }
         decisions: { type: array, items: { $ref: '#/components/schemas/MatchDecision' } }
+        calls: { type: array, items: { $ref: '#/components/schemas/ManualContact' } }
+        periods: { type: array, items: { $ref: '#/components/schemas/RecordedPeriod' } }
+        rights: { type: array, items: { $ref: '#/components/schemas/OperationalRight' } }
     FinancialObligation:
       type: object
       required: [subscriptionId, amount, terms]
@@ -1612,12 +1851,12 @@ components:
         unavailableFrom: { type: [string, 'null'], format: date }
         unavailableThrough: { type: [string, 'null'], format: date }
         endQuality: { enum: [CERTAIN, ESTIMATED, null] }
-        state: { enum: [WAITING, OFFERED, BOOKED, TO_RECONCILE, SATISFIED, FORFEITED, WITHDRAWN] }
+        state: { enum: [WAITING, OFFERED, BOOKED, TO_RECONCILE, SATISFIED, FORFEITED, WITHDRAWN, WAIVED] }
         reason: { enum: [NO_RESPONSE, SUBSCRIPTION_END, LAST_RECOVERY_MISSED, null] }
         policyVersion: { type: [integer, 'null'] }
     RecoveryOffer:
       type: object
-      required: [id, rightId, sessionId, previousId, sequenceNo, groupName, startsAt, endsAt, responseMinutes, state, delivery, deliveredAt, deadline, replyToken, reply, receivedAt, attempt, participationStatus, policyVersion, deliveryChannel]
+      required: [id, rightId, sessionId, previousId, sequenceNo, groupName, startsAt, endsAt, responseMinutes, state, delivery, deliveredAt, deadline, replyToken, reply, receivedAt, attempt, participationStatus, policyVersion, deliveryChannel, pendingCall]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         rightId: { $ref: '#/components/schemas/Id' }
@@ -1628,7 +1867,7 @@ components:
         startsAt: { type: string, format: date-time }
         endsAt: { type: string, format: date-time }
         responseMinutes: { type: integer, minimum: 1 }
-        state: { enum: [OPEN, ACCEPTED, DECLINED, NO_RESPONSE_TIMEOUT, SESSION_STARTED, SUBSCRIPTION_END, INCOMPATIBLE, CENTER_CANCELLED] }
+        state: { enum: [OPEN, ACCEPTED, DECLINED, NO_RESPONSE_TIMEOUT, SESSION_STARTED, SUBSCRIPTION_END, INCOMPATIBLE, CENTER_CANCELLED, WAIVED] }
         delivery: { enum: [PENDING, DELIVERED, UNKNOWN, FAILED] }
         deliveredAt: { type: [string, 'null'], format: date-time }
         deadline: { type: [string, 'null'], format: date-time }
@@ -1639,6 +1878,7 @@ components:
         participationStatus: { enum: [HELD, EXPECTED, PRESENT, ABSENT, RELEASED] }
         policyVersion: { type: [integer, 'null'] }
         deliveryChannel: { enum: [SIMULATOR, PHONE, null] }
+        pendingCall: { type: boolean }
     RecoveryBoard:
       type: object
       required: [now, simulated, rights, offers]

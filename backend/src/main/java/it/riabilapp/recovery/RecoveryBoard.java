@@ -18,7 +18,7 @@ class RecoveryBoard {
     record Offer(UUID id, UUID rightId, UUID sessionId, UUID previousId, int sequenceNo, String groupName,
                  OffsetDateTime startsAt, OffsetDateTime endsAt, int responseMinutes, String state, String delivery,
                  OffsetDateTime deliveredAt, OffsetDateTime deadline, UUID replyToken, String reply,
-                 OffsetDateTime receivedAt, Integer attempt, String participationStatus,Integer policyVersion,String deliveryChannel) {}
+                 OffsetDateTime receivedAt, Integer attempt, String participationStatus,Integer policyVersion,String deliveryChannel,boolean pendingCall) {}
     record Board(OffsetDateTime now, boolean simulated, List<Right> rights, List<Offer> offers) {}
     private final OrganizationContext orgs;
     private final RecoveryLifecycle life;
@@ -41,7 +41,9 @@ class RecoveryBoard {
         var offers=jdbc.sql("""
                 SELECT o.id,o.right_id,o.session_id,o.previous_id,o.sequence_no,g.name AS group_name,s.starts_at,s.ends_at,
                     o.response_minutes,o.state,o.delivery,o.delivered_at,o.deadline,o.reply_token,o.reply,o.received_at,o.attempt,
-                    p.status AS participation_status,pol.version AS policy_version,e.channel AS delivery_channel FROM recovery_offer o
+                    p.status AS participation_status,pol.version AS policy_version,e.channel AS delivery_channel,
+                    EXISTS(SELECT FROM manual_contact a WHERE (a.org_id,a.offer_id)=(o.org_id,o.id) AND a.outcome IS NULL) AS pending_call
+                FROM recovery_offer o
                 LEFT JOIN recovery_policy pol ON (pol.org_id,pol.id)=(o.org_id,o.policy_id)
                 LEFT JOIN communication_event e ON (e.org_id,e.offer_id)=(o.org_id,o.id) AND e.event='DELIVERED'
                 JOIN group_session s ON (s.org_id,s.id)=(o.org_id,o.session_id)

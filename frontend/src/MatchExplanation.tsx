@@ -8,6 +8,7 @@ const matchReason: Record<string, string> = {
   INCOMPATIBLE_SESSION: "Seduta incompatibile",
   CHECK_AVAILABILITY: "Disponibilità da verificare",
   RESOURCES: "Risorse indisponibili",
+  PROLONGED_ABSENCE: "Assenza prolungata",
   UNDER_REVIEW: "Rettifica in verifica",
   PATIENT_BUSY: "Paziente già impegnato",
   DAILY_LIMIT: "Limite giornaliero raggiunto",

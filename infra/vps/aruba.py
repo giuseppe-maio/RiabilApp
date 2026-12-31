@@ -23,6 +23,7 @@ PROJECT = "riabilapp-demo"
 # Register only reviewed, tested, database-local migrations. Normalize CRLF as in manifest().
 REVIEWED = {
     "V14__recovery_eligibility.sql": "649a49e0665b8cd0e234e67e7338ab6c3fbc39493ab479ddfceed7cd696a5f2c",
+    "V15__recovery_operations.sql": "488ede34e0b65b68375918c95bfa8affd6b6c8b5b178131906b09d45ed7290ca",
 }
 
 

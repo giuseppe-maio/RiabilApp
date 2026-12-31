@@ -17,6 +17,10 @@ export type Policy = {
   weeklyLimit: number | null;
   weeklyRecoveryLimit: number | null;
   excludeRegularDays: boolean;
+  manualReviewMinutes: number | null;
+  prolongedMinDays: number | null;
+  allowWaiver: boolean;
+  alertMinutes: number | null;
   responseMinutes: number;
   quietFrom: string | null;
   quietUntil: string | null;
@@ -143,6 +147,10 @@ export function PolicyPane({
         weeklyLimit: field(f, "weeklyLimit") ? Number(f.get("weeklyLimit")) : null,
         weeklyRecoveryLimit: field(f, "weeklyRecoveryLimit") ? Number(f.get("weeklyRecoveryLimit")) : null,
         excludeRegularDays: f.has("excludeRegularDays"),
+        manualReviewMinutes: Number(f.get("manualReviewMinutes")) || null,
+        prolongedMinDays: Number(f.get("prolongedMinDays")) || null,
+        allowWaiver: f.has("allowWaiver"),
+        alertMinutes: Number(f.get("alertMinutes")) || null,
         quietFrom: field(f, "quietFrom") || null,
         quietUntil: field(f, "quietUntil") || null,
         reason: field(f, "reason"),
@@ -234,6 +242,29 @@ export function PolicyPane({
             </label>
           </fieldset>
           <fieldset>
+            <legend>Gestione operativa dei recuperi</legend>
+            <p className="full">
+              Lascia vuoti i campi per disattivarli. I minuti di verifica segnalano una telefonata interrotta,
+              senza riaprirla né cambiare il termine di risposta.
+            </p>
+            <label>
+              Coda telefonica · minuti prima della verifica
+              <input name="manualReviewMinutes" type="number" min="1" max="10080" defaultValue={seed?.manualReviewMinutes ?? ""} />
+            </label>
+            <label>
+              Avviso di scadenza · minuti di anticipo
+              <input name="alertMinutes" type="number" min="1" max="10080" defaultValue={seed?.alertMinutes ?? ""} />
+            </label>
+            <label>
+              Assenza prolungata · giorni minimi
+              <input name="prolongedMinDays" type="number" min="1" max="366" defaultValue={seed?.prolongedMinDays ?? ""} />
+            </label>
+            <label className="inline-check full">
+              <input type="checkbox" name="allowWaiver" defaultChecked={seed?.allowWaiver ?? false} />
+              Consenti la rinuncia esplicita al diritto
+            </label>
+          </fieldset>
+          <fieldset>
             <label className="full">
               Motivo della versione
               <input name="reason" maxLength={300} required />
@@ -270,6 +301,12 @@ export function PolicyPane({
               Limiti per paziente · Sedute al giorno {policy.dailyLimit ?? "senza limite"} · Sedute a settimana{" "}
               {policy.weeklyLimit ?? "senza limite"} · Recuperi a settimana {policy.weeklyRecoveryLimit ?? "senza limite"} ·{" "}
               Giorni del gruppo {policy.excludeRegularDays ? "esclusi" : "ammessi"}
+            </p>
+            <p>
+              Verifica telefonate {policy.manualReviewMinutes ? "dopo " + policy.manualReviewMinutes + " min" : "disattivata"} ·{" "}
+              Avviso {policy.alertMinutes ? policy.alertMinutes + " min prima" : "disattivato"} ·{" "}
+              Assenza prolungata {policy.prolongedMinDays ? "da " + policy.prolongedMinDays + " giorni" : "disattivata"} ·{" "}
+              Rinuncia {policy.allowWaiver ? "consentita" : "disattivata"}
             </p>
             {policy.publishedAt ? (
               <p>

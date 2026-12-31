@@ -22,7 +22,7 @@ class OrganizationIsolationIT {
     static void migrate() {
         db.start();
         var flyway = RiabilApp.demoMigrations(db.getJdbcUrl(), "riabil_migrator", "migrator-demo");
-        assertEquals(14, flyway.migrate().migrationsExecuted);
+        assertEquals(15, flyway.migrate().migrationsExecuted);
         flyway.validate();
         assertEquals(0, flyway.migrate().migrationsExecuted);
     }
@@ -74,7 +74,7 @@ class OrganizationIsolationIT {
                     SELECT count(*) FROM pg_roles WHERE rolname = current_user
                     AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)
                     """));
-            assertEquals(34, count(c, """
+            assertEquals(37, count(c, """
                     SELECT count(*) FROM pg_class WHERE relnamespace = 'riabil'::regnamespace
                     AND relrowsecurity AND relforcerowsecurity AND pg_get_userbyid(relowner) <> current_user
                     """));

@@ -91,6 +91,15 @@ def exercise(run):
         expect_failure("injected backup failure", lambda: run.run("Update"))
     assert app_id == run.running()["Id"] and not run.pending.exists()
     sql = lambda query: run.pg("psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-c", query).strip()
+    def check_schema_markers(release):
+        # A V14 rollback keeps recovery windows. Only V15 introduces operational records.
+        markers = {"14": ("recovery_window",), "15": ("manual_contact", "recovery_period", "recovery_waiver")}
+        for version, tables in markers.items():
+            for table in tables:
+                present = sql(f"SELECT to_regclass('riabil.{table}') IS NOT NULL") == b"t"
+                assert present == (version in release["history"]), f"Unexpected {table} state for V{len(release['history'])}"
+
+    check_schema_markers(current)
     sql("CREATE TABLE public.deployment_test (marker int); INSERT INTO public.deployment_test VALUES (101)")
     if migrating:
         with mock.patch.object(run, "migrate_copy", side_effect=RuntimeError("injected migration failure")):
@@ -123,7 +132,7 @@ def exercise(run):
     if migrating:
         assert old_db != run.db_id(run.database)
         run.verify_schema(target)
-        assert sql("SELECT to_regclass('riabil.recovery_window') IS NOT NULL") == b"t"
+        check_schema_markers(target)
         assert sql(f"SELECT datallowconn FROM pg_database WHERE oid={old_db}") == b"f"
         assert sql("SELECT count(*) FROM pg_db_role_setting WHERE setdatabase=(SELECT oid FROM pg_database WHERE datname=current_database())") == b"2"
     with (first / "database.dump").open("rb") as dump:
@@ -148,7 +157,7 @@ def exercise(run):
     assert run.running()["Image"] == old and run.db_id(run.database) == old_db
     if cross_version:
         assert sql("SELECT marker FROM public.deployment_test") == b"101"
-        assert sql("SELECT to_regclass('riabil.recovery_window') IS NULL") == b"t"
+        check_schema_markers(current)
         sql("UPDATE public.deployment_test SET marker=202")
     assert sql("SELECT marker FROM public.deployment_test") == b"202"
 

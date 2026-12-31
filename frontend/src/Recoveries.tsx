@@ -33,6 +33,7 @@ type Right = {
 type Offer = {
   policyVersion: number | null;
   deliveryChannel: string | null;
+  pendingCall: boolean;
   id: string;
   rightId: string;
   groupName: string;
@@ -52,6 +53,7 @@ type Offer = {
 type Board = { now: string; simulated: boolean; rights: Right[]; offers: Offer[] };
 
 export const labels: Record<string, string> = {
+  WAIVED: "Rinuncia esplicita",
   WITHDRAWN: "Ritirato per rettifica",
   TO_RECONCILE: "Da riconciliare per annullamento del centro",
   CENTER_CANCELLED: "Seduta annullata dal centro",
@@ -193,7 +195,8 @@ function OfferCard({ offer: o, patient, now, submit }: { offer: Offer; patient: 
             {o.reply === "ACCEPT" ? "Accettazione" : "Rifiuto"} ricevuto il {stamp(o.receivedAt)}.
           </p>
         )}
-        {o.state === "OPEN" && o.delivery !== "DELIVERED" && (
+        {o.pendingCall && <p>Telefonata in corso. Verifica l’esito in Regole e comunicazioni → Coda telefonica.</p>}
+        {o.state === "OPEN" && !o.pendingCall && o.delivery !== "DELIVERED" && (
           <div className="actions">
             {[
               ["DELIVERED", "Simula consegna"],

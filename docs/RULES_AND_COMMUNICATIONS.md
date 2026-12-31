@@ -2,6 +2,8 @@
 
 In the center profile, **Regole e comunicazioni** handles configuration versions, contact permissions, and make-up offers. All test communications go through the local simulator. Sample values are used to review open decisions with pilot contacts.
 
+For the versioned telephone queue, interrupted calls, deadline warnings, prolonged absences and waiver controls, see [Center make-up operations](RECOVERY_OPERATIONS.md).
+
 ## Versions and effective dates
 
 Each draft has a number, reason, author, effective date and explicit parameters. The center can copy it to a new draft. Validation checks allowed fields, whole numbers, room capacity and any evening time window. Publication checks capacity and the effective date again. Each organization can publish one version per effective date. The most recent applicable published version governs.

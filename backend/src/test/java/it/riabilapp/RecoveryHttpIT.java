@@ -360,6 +360,232 @@ class RecoveryHttpIT extends DemoHttpSupport {
                 "name",str(person,"name"),"active",true,"recoveryWindows",windows));
     }
 
+    private Map<String,Object> operations() {
+        return Map.of("manualReviewMinutes",5,"allowWaiver",true,"prolongedMinDays",2,"alertMinutes",45);
+    }
+    private Map<String,Object> waiver(String offer) {
+        var input=new HashMap<String,Object>();
+        input.put("reason","Rinuncia espressa in sede");
+        input.put("confirmed",true);
+        if (offer!=null) input.put("offerId",offer);
+        return input;
+    }
+
+    @Test
+    void waiverIsExplicitPinnedAuditedAndReleasesWithoutCreatingAnAttempt() throws Exception {
+        var old=notice(2,30);
+        publishLimits(operations());
+        post("/recovery-rights/"+old+"/waiver",waiver(null)).expect(409);
+        var first=notice(0,200);
+        var next=notice(1,100);
+        var path="/recovery-rights/"+first+"/waiver";
+        var proposal=offer(0);
+        var id=str(proposal,"id");
+        assertEquals(first,str(proposal,"rightId"));
+        post(path,waiver(null)).expect(409);
+        var input=waiver(id);
+        solo.command(path,UUID.randomUUID(),null,input).expect(403);
+        post(path,Map.of("offerId",id,"confirmed",false,"reason","Prova")).expect(400);
+        var key=UUID.randomUUID();
+        var receipt=center.command(path,key,null,input).expect(200);
+        assertEquals(receipt,center.command(path,key,null,input).expect(200));
+        post(path,input).expect(409);
+        assertEquals("WAIVED",str(row("rights",first),"state"));
+        assertEquals("RELEASED",str(row("offers",id),"participationStatus"));
+        assertTrue(row("offers",id).get("attempt").isNull());
+        var audit=center.get("/communications").get("rights").valueStream().filter(w->first.equals(str(w,"id"))).findFirst().orElseThrow();
+        assertEquals(input.get("reason"),str(audit,"waiverReason"));
+        assertEquals("centro.demo",str(audit,"waivedBy"));
+        assertEquals(next,str(offer(0),"rightId"));
+    }
+
+    @Test
+    void aDeferredReplyWinsOverAStaleWaiverAndBookedRightsAreProtected() throws Exception {
+        publishLimits(operations());
+        var first=notice(0,150);
+        var second=notice(1,50);
+        ok("/recovery-rights/"+second+"/waiver",waiver(null));
+        var o=offer(0);
+        delivery(o,"DELIVERED");
+        respond(o,"ACCEPT",true).expect(200);
+        String path="/recovery-rights/"+first+"/waiver";
+        post(path,waiver(str(o,"id"))).expect(409);
+        ok("/recovery-simulator/process",Map.of());
+        post(path,waiver(null)).expect(409);
+        assertEquals("BOOKED",str(row("rights",first),"state"));
+    }
+
+    @Test
+    void durableCallBlocksDuplicateContactAndResumesWithoutLosingFifo() throws Exception {
+        publishLimits(operations());
+        String right=notice(0,90);
+        var priority=row("rights",right).get("priorityAt");
+        var o=offer(0);
+        String id=str(o,"id");
+        String path="/communications/"+id+"/calls";
+        var start=Map.of("permissionVersion",1,"attempts",0);
+        post(path,start).expect(409);
+        permit(originPatient(),"PHONE",0,"Recapito di prova",true);
+        var race=compete(()->post(path,start),()->post(path,start));
+        assertEquals(List.of(200,409),race.stream().map(Result::code).sorted().toList());
+        var call=center.get("/communications").get("calls").get(0);
+        var endpoint="/manual-contacts/"+str(call,"id")+"/outcome";
+        post("/communications/"+id+"/phone-delivery",Map.of()).expect(409);
+        post("/recovery-offers/"+id+"/delivery",Map.of("outcome","DELIVERED")).expect(409);
+        post("/recovery-rights/"+right+"/waiver",waiver(id)).expect(409);
+        advance(str(call,"reviewAt"));
+        var newSession=new Client("centro.demo");
+        assertEquals(call,newSession.get("/communications").get("calls").get(0));
+        post(path,start).expect(409);
+        ok(endpoint,Map.of("outcome","UNCERTAIN"));
+        post(path,start).expect(409);
+        ok(endpoint,Map.of("outcome","NO_ANSWER","reason","Nessuna risposta verificata"));
+        assertTrue(row("offers",id).get("deadline").isNull());
+        assertEquals(priority,row("rights",right).get("priorityAt"));
+        post(path,start).expect(409);
+        var second=ok(path,Map.of("permissionVersion",1,"attempts",1));
+        var confirmation="/manual-contacts/"+str(second,"id")+"/outcome";
+        var key=UUID.randomUUID();
+        var data=Map.of("outcome","DELIVERED","reason","Consegna verificata");
+        var received=center.command(confirmation,key,null,data).expect(200);
+        assertEquals(received,newSession.command(confirmation,key,null,data).expect(200));
+        post(confirmation,data).expect(409);
+        assertEquals(1,center.get("/communications").get("events").size());
+        assertFalse(row("offers",id).get("deadline").isNull());
+        ok("/communications/"+id+"/phone-response",Map.of("decision","DECLINE"));
+        assertEquals(priority,row("rights",right).get("priorityAt"));
+        assertEquals("OFFERED",str(row("rights",right),"state"));
+    }
+
+    @Test
+    void revokedPermissionAndSessionStartCannotProduceAnUnverifiedDelivery() throws Exception {
+        publishLimits(operations());
+        notice(0,60);
+        var o=offer(0);
+        var pid=originPatient();
+        permit(pid,"PHONE",0,"Contatto di prova",true);
+        var call=ok("/communications/"+str(o,"id")+"/calls",Map.of("permissionVersion",1,"attempts",0));
+        var path="/manual-contacts/"+str(call,"id")+"/outcome";
+        permit(pid,"PHONE",1,"Contatto di prova",false);
+        post(path,Map.of("outcome","DELIVERED","reason","Da verificare")).expect(409);
+        advance(str(o,"startsAt"));
+        ok(path,Map.of("outcome","ARCHIVED","reason","Proposta chiusa, nessun invio"));
+        assertTrue(center.get("/communications").get("events").isEmpty());
+    }
+
+    private Map<String,Object> period() throws Exception {
+        var p=new HashMap<String,Object>();
+        p.put("patientId",originPatient());
+        p.put("starts",month.atDay(1).toString());
+        p.put("ends",month.atDay(7).toString());
+        p.put("communicatedAt",OffsetDateTime.now().minusSeconds(120).toString());
+        p.put("reason","Periodo concordato in sede");
+        return p;
+    }
+    private void inspectPeriod(Map<String,Object> p) throws Exception {
+        var plan=ok("/prolonged-absences/preview",p);
+        assertEquals(2,plan.get("sessions").size());
+        p.put("policyId",str(plan,"policyId"));
+        p.put("origins",plan.get("sessions").valueStream().map(s->str(s,"id")).toList());
+    }
+
+    @Test
+    void periodIsAtomicBlocksAllMakeUpsAndPreservesOriginalPrioritiesAndExpiry() throws Exception {
+        var data=period();
+        post("/prolonged-absences/preview",data).expect(409);
+        publishLimits(operations());
+        solo.command("/prolonged-absences/preview",UUID.randomUUID(),null,data).expect(403);
+        var shortPeriod=new HashMap<>(data);
+        shortPeriod.put("ends",data.get("starts"));
+        post("/prolonged-absences/preview",shortPeriod).expect(400);
+        inspectPeriod(data);
+        assertTrue(board().get("rights").isEmpty());
+        var key=UUID.randomUUID();
+        var result=center.command("/prolonged-absences",key,null,data).expect(200);
+        assertEquals(2,result.get("affected").asInt());
+        assertEquals(result,center.command("/prolonged-absences",key,null,data).expect(200));
+        post("/prolonged-absences",data).expect(409);
+        assertEquals(2,center.get("/communications").get("periods").get(0).get("sessions").asInt());
+        var rights=board().get("rights");
+        assertEquals(2,rights.size());
+        for (var entry:rights) {
+            assertEquals(entry.get("communicatedAt"),entry.get("priorityAt"));
+            assertEquals(month.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant(),OffsetDateTime.parse(str(entry,"expiresAt")).toInstant());
+        }
+        var later=notice(1,30);
+        assertEquals("PROLONGED_ABSENCE",str(preview(1).get(0),"reason"));
+        assertEquals(later,str(offer(1),"rightId"));
+        assertEquals(str(rights.get(0),"id"),str(offer(2),"rightId"));
+    }
+
+    @Test
+    void stalePeriodRefusesPartialChangesAndSettingsAreStrict() throws Exception {
+        for (var invalid:List.of(Map.of("prolongedMinDays",0), Map.of("manualReviewMinutes",10081),
+                Map.of("allowWaiver","yes"),Map.of("alertMinutes",0.5))) {
+            var draft=new HashMap<>(policy(today,30,3));
+            draft.putAll(invalid);
+            post("/rules/drafts",draft).expect(400);
+        }
+        publishLimits(operations());
+        var data=period();
+        inspectPeriod(data);
+        notice(0,60);
+        post("/prolonged-absences",data).expect(409);
+        assertEquals(1,board().get("rights").size());
+        assertTrue(center.get("/communications").get("periods").isEmpty());
+    }
+
+    @Test
+    void reviewRecordsStayInTheCenterAndStaleOrConflictingCommandsFail() throws Exception {
+        publishLimits(operations());
+        var p=period();
+        inspectPeriod(p);
+        var submissions=compete(()->post("/prolonged-absences",p),()->post("/prolonged-absences",p));
+        assertEquals(List.of(200,409),submissions.stream().map(Result::code).sorted().toList());
+        var first=str(board().get("rights").get(0),"id");
+        ok("/recovery-rights/"+first+"/waiver",waiver(null));
+        permit(originPatient(),"PHONE",0,"Recapito di prova",true);
+        var o=offer(2);
+        var offerId=str(o,"id");
+        var path="/communications/"+offerId+"/calls";
+        var start=Map.of("permissionVersion",1,"attempts",0);
+        delivery(o,"UNKNOWN");
+        post(path,start).expect(409);
+        delivery(o,"FAILED");
+        var key=UUID.randomUUID();
+        var result=center.command(path,key,null,start).expect(200);
+        assertEquals(result,center.command(path,key,null,start).expect(200));
+        center.command(path,key,null,Map.of("permissionVersion",1,"attempts",1)).expect(409);
+        assertTrue(row("offers",offerId).get("pendingCall").asBoolean());
+        solo.command(path,UUID.randomUUID(),null,start).expect(403);
+        solo.command("/manual-contacts/"+str(result,"id")+"/outcome",UUID.randomUUID(),null,Map.of("outcome","UNCERTAIN")).expect(403);
+        try (var c=runtimeConnection();var sql=c.createStatement()) {
+            c.setAutoCommit(false);
+            for (int scope:List.of(2,1)) {
+                sql.execute("SELECT set_config('riabil.org_id','00000000-0000-4000-8000-00000000000"+scope+"',true)");
+                try (var rows=sql.executeQuery("SELECT (SELECT count(*) FROM manual_contact),"+
+                        "(SELECT count(*) FROM recovery_period),(SELECT count(*) FROM recovery_waiver)")) {
+                    assertTrue(rows.next());
+                    for (int column=1;column<=3;column++) assertEquals(scope==2?1:0,rows.getInt(column));
+                }
+            }
+        }
+    }
+
+    @Test
+    void waiverAndAcceptanceCannotBothClaimTheSameOffer() throws Exception {
+        publishLimits(operations());
+        var right=notice(0,120);
+        var o=offer(0);
+        delivery(o,"DELIVERED");
+        var id=str(o,"id");
+        var results=compete(()->post("/recovery-rights/"+right+"/waiver",waiver(id)),()->respond(o,"ACCEPT",false));
+        assertEquals(List.of(200,409),results.stream().map(Result::code).sorted().toList());
+        boolean waived=results.get(0).code()==200;
+        assertEquals(waived?"WAIVED":"BOOKED",str(row("rights",right),"state"));
+        assertEquals(waived?"RELEASED":"EXPECTED",str(row("offers",id),"participationStatus"));
+    }
+
     private void publishLimits(Map<String,Object> limits) throws Exception {
         var draft=new HashMap<>(policy(today,30,3));
         draft.putAll(limits);

@@ -32,13 +32,18 @@ abstract class DemoHttpSupport {
     static String origin;
     static Client center, solo;
 
+    static java.sql.Connection runtimeConnection() throws java.sql.SQLException {
+        return app.getBean(javax.sql.DataSource.class).getConnection();
+    }
+
     @BeforeAll
     static void start() throws Exception {
         db.start();
         var migrations = RiabilApp.demoMigrations(db.getJdbcUrl(), "riabil_migrator", "migrator-demo");
         // Upgrade a populated V2 database, matching the previous release's volume.
         assertEquals(2, Flyway.configure().configuration(migrations.getConfiguration()).target("2").load().migrate().migrationsExecuted);
-        assertEquals(12, migrations.migrate().migrationsExecuted);
+        assertEquals(12, Flyway.configure().configuration(migrations.getConfiguration()).target("14").load().migrate().migrationsExecuted);
+        assertEquals(1, migrations.migrate().migrationsExecuted);
         app = new SpringApplicationBuilder(RiabilApp.class).profiles("demo").run("--server.port=0",
                 "--spring.datasource.url=" + db.getJdbcUrl(), "--spring.datasource.username=riabil_runtime",
                 "--spring.datasource.password=runtime-demo");

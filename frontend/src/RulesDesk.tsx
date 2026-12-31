@@ -6,6 +6,7 @@ import { useStamp } from "./Organization";
 import { useChanges, EditForm, FormActions } from "./ui/Changes";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { OperationsPane, type OperationsData } from "./OperationsPane";
 import { PolicyPane } from "./PolicyPane";
 import type { Policy } from "./PolicyPane";
 import { MatchExplanation, type MatchDetails } from "./MatchExplanation";
@@ -23,7 +24,7 @@ type Permission = {
   actor: string;
   recordedAt: string;
 };
-type Message = {
+export type Message = {
   id: string;
   rightId: string;
   patientId: string;
@@ -58,7 +59,7 @@ type Item = {
   reason: string | null;
   handledBy: string | null;
 };
-type Board = {
+export type Board = OperationsData & {
   now: string;
   patients: { id: string; name: string }[];
   policies: Policy[];
@@ -202,10 +203,10 @@ function Permissions({ b, submit }: { b: Board; submit: Submit }) {
   );
 }
 
-function Outbox({ b, submit }: { b: Board; submit: Submit }) {
+function Outbox({ b, submit, initial }: { b: Board; submit: Submit; initial: string }) {
   const stamp = useStamp();
   const { leave } = useChanges();
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(initial);
   const m = b.messages.find((m) => m.id === selected) ?? b.messages[0];
   if (!m)
     return (
@@ -214,6 +215,8 @@ function Outbox({ b, submit }: { b: Board; submit: Submit }) {
       </p>
     );
   const permit = (c: Channel) => b.permissions.find((x) => x.patientId === m.patientId && x.channel === c);
+  const manual = b.policies.find((p) => p.version === m.version)?.manualReviewMinutes;
+  const pending = b.calls.some((c) => c.offerId === m.id && !c.outcome);
   const digital = permit("SIMULATOR"),
     phone = permit("PHONE");
   const history = b.events.filter((e) => e.offerId === m.id);
@@ -255,7 +258,8 @@ function Outbox({ b, submit }: { b: Board; submit: Submit }) {
               : "Invio simulato sospeso per permesso mancante o revocato."}
           </p>
           <div className="actions">
-            {digital?.allowed && (
+            {pending && <p>Verifica la telefonata in corso nella coda telefonica prima di un nuovo invio.</p>}
+            {digital?.allowed && !pending && (
               <>
                 <button onClick={() => send("DELIVERED")}>Simula consegna</button>
                 <button className="secondary" onClick={() => send("FAILED")}>
@@ -270,7 +274,8 @@ function Outbox({ b, submit }: { b: Board; submit: Submit }) {
           <h4>Telefono assistito</h4>
           <p>{phone?.allowed ? phone.recipient : "Permesso telefonico assente o revocato."}</p>
           <div className="actions">
-            {phone?.allowed && (
+            {manual && <p>Gestisci le telefonate da Coda telefonica.</p>}
+            {phone?.allowed && !manual && (
               <button
                 onClick={() =>
                   leave(
@@ -466,6 +471,15 @@ export function RulesDesk({ csrf }: { csrf: string }) {
   const [board, setBoard] = useState<Board | null>(null),
     [error, setError] = useState("");
   const [tab, setTab] = useState("rules");
+  const [proposal, setProposal] = useState("");
+  function openTab(id: string, offer = "") {
+    leave(() => {
+      setTab(id);
+      setProposal(offer);
+      cmd.setNotice("");
+      cmd.setError("");
+    });
+  }
   useEffect(() => {
     const abort = new AbortController();
     setError("");
@@ -502,18 +516,14 @@ export function RulesDesk({ csrf }: { csrf: string }) {
             ["rules", "Regole"],
             ["contacts", "Permessi"],
             ["messages", "Proposte e risposte"],
+            ["operations", "Quadro operativo"],
+            ["calls", "Coda telefonica"],
+            ["periods", "Assenze prolungate"],
           ].map(([id, label]) => (
             <button
               key={id}
               aria-pressed={tab === id}
-              onClick={() =>
-                tab !== id &&
-                leave(() => {
-                  setTab(id);
-                  cmd.setNotice("");
-                  cmd.setError("");
-                })
-              }
+              onClick={() => tab !== id && openTab(id)}
             >
               {label}
             </button>
@@ -547,11 +557,13 @@ export function RulesDesk({ csrf }: { csrf: string }) {
             </>
           ) : tab === "contacts" ? (
             <Permissions b={board} submit={cmd.submit} />
-          ) : (
+          ) : tab === "messages" ? (
             <>
-              <Outbox b={board} submit={cmd.submit} />
+              <Outbox b={board} submit={cmd.submit} initial={proposal} />
               <Inbox b={board} submit={cmd.submit} />
             </>
+          ) : (
+            <OperationsPane b={board} tab={tab} submit={cmd.submit} csrf={csrf} openTab={openTab} />
           ))}
       </fieldset>
     </section>

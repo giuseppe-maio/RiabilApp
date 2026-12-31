@@ -125,8 +125,11 @@ test("Restart · reload transactions from the retained volume", async ({ page: p
   await go(p, "Agenda");
   await p.locator(".week-grid").waitFor();
   const recoveries = await (await p.request.get("/api/v1/recoveries")).json();
-  expect(recoveries.rights[0].state).toBe("BOOKED");
-  expect(recoveries.offers[0].state).toBe("ACCEPTED");
+  const booked = recoveries.rights.find((r: { patient: string }) => r.patient === "Paziente Celeste");
+  expect(booked.state).toBe("BOOKED");
+  const accepted = recoveries.offers.filter((o: { rightId: string }) => o.rightId === booked.id);
+  expect(accepted).toHaveLength(1);
+  expect(accepted[0].state).toBe("ACCEPTED");
 });
 test("Long names, forced colors, independent filters and Esc in drafts", async ({ page: p }) => {
   await p.setViewportSize({ width: 360, height: 800 });

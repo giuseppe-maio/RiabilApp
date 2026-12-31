@@ -45,7 +45,7 @@ The client sends a compressed [Docker image archive](https://docs.docker.com/ref
 
 Use the same **Check** and **Update** commands for a release with a database change. Check is read-only on the server. It validates the plan without uploading the image or executing SQL migrations. Update loads the pinned image and verifies the actual JAR before creating a backup. A release with an unchanged schema keeps the current database.
 
-Only consecutive, append-only SQL migrations in the candidate JAR are eligible. The updater rejects removed, edited, renumbered, duplicate and unreviewed migrations. V14 is the first reviewed upgrade. For a later migration, review its effects and privileges, register the SHA-256 of its LF-normalized SQL in `REVIEWED` in [aruba.py](../infra/vps/aruba.py), then run the integration test below with the current release as the starting image before pushing. Limit these migrations to the application database. Changes to cluster roles, replication, other databases or external services need separate planning.
+Only consecutive, append-only SQL migrations in the candidate JAR are eligible. The updater rejects removed, edited, renumbered, duplicate and unreviewed migrations. The reviewed migrations include V14 (eligibility) and V15 ([center operations](RECOVERY_OPERATIONS.md)). For a later migration, review its effects and privileges, register the SHA-256 of its LF-normalized SQL in `REVIEWED` in [aruba.py](../infra/vps/aruba.py), then run the integration test below with the current release as the starting image before pushing. Limit these migrations to the application database. Changes to cluster roles, replication, other databases or external services need separate planning.
 
 1. Choose a quiet period. The current demo keeps running during backup and migration. A new write during this period can cancel the switch. Avoid other administrative writes or schema changes until the command finishes.
 2. Update restores the verified backup into a new database on the same PostgreSQL server. It copies database access grants and the per-role search paths. It compares all table data and sequence statements to the running database and verifies Flyway history. Only the new database receives migrations. A temporary container uses the exact candidate image, the configured migration login and the database network. The original Compose migrator remains untouched.
@@ -76,10 +76,10 @@ A failed backup, restore or migration stops the release before the app is stoppe
 
 ### Repeat the integration test
 
-The following example assumes the previous V13 app image is already available locally. Substitute the corresponding image on your machine. The test creates a random Compose project, starts PostgreSQL, Caddy, the migrator and the app with synthetic data, then removes only its disposable project and volumes.
+The following example assumes the previous V14 app image is already available locally. Substitute the corresponding image on your machine. The test creates a random Compose project, starts PostgreSQL, Caddy, the migrator and the app with synthetic data, then removes only its disposable project and volumes.
 
 ```powershell
-$previousImage = Read-Host 'Local V13 Docker image ID or tag'
+$previousImage = Read-Host 'Local V14 Docker image ID or tag'
 $pkg = ./scripts/update-vps.ps1 -Action Package
 python -B infra/vps/tests/test_aruba.py $pkg.Archive $previousImage
 ```
