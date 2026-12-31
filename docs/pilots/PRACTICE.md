@@ -12,9 +12,9 @@ Copy this card to `piloti-locali/`. It only records the session code, role and o
 | Sample, repeat, order of the two tests | |
 | Thresholds for time, error and assistance | |
 
-Open the URL returned by `scripts/start-demo.ps1`. Choose **Entra nello studio**. Use the **VisitDay** shown by the script. Repeat each case first in the usual procedure with the same synthetic data and then in the demo. Timer from the beginning of the action to the visible confirmation. It also counts as a manual step a verification done outside the app.
+Open the URL returned by `./scripts/start-demo.ps1`. Choose **Entra come professionista**. Use the **VisitDay** shown by the script. Repeat each case first in the usual procedure with the same synthetic data and then in the demo. Measure the time from the first action to visible confirmation. Count any verification outside the app as a manual step.
 
-On access, check the 12 home visits of the week in **CalendarWeek**. In **Report** download the weekly PDF and a facsimile for one of the patients. For printing you can also use **Agenda → Stampe PDF**. On the phone you find **Amministrazione** in the **Menu**. For A1 and A2 select **Giornaliera** and the day indicated in **VisitDay**.
+Choose **Agenda** to check the 12 home visits in **CalendarWeek**. In **Home → Report** download the weekly PDF and a facsimile for one of the patients. For printing you can also use **Agenda → Stampe PDF**. On desktop and mobile, use **Home → Amministrazione** to record payments. For A1 and A2 select **Agenda → Giornaliera** and the day indicated in **VisitDay**.
 
 | Case | Action of the professional | What to check |
 | --- | --- | --- |

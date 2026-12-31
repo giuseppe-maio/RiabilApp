@@ -1,11 +1,11 @@
-import { test, expect, login, go, button, visitDay } from "./helpers";
+import { test, expect, loginToAgenda, go, button, visitDay } from "./helpers";
 import type { Page } from "@playwright/test";
 import { shiftDate } from "../src/agendaData";
 
 test.use({ timezoneId: "America/Los_Angeles" });
 async function day(p: Page, center = false) {
   test.skip(!visitDay || !process.env.RIABIL_FRESH, "Requires a fresh isolated instance");
-  await login(p, center);
+  await loginToAgenda(p, center);
   await button(p, "Giornaliera").click();
   await p.getByLabel("Giorno", { exact: true }).fill(visitDay!);
   await expect(p.locator(".visits").last()).toContainText(center ? "Celeste" : "Alba");
@@ -96,7 +96,7 @@ test("B1 · equipment conflict and alternative machine", async ({ page: p }) => 
 });
 
 test("Calendar and printing across the year boundary in a different time zone", async ({ page: p }) => {
-  await login(p, true);
+  await loginToAgenda(p, true);
   await p.getByLabel("Settimana del").fill("2026-12-31");
   await p.getByLabel("Filtra per stanza").selectOption({ label: "Stanza B" });
   await expect(p.locator(".week-heading")).toContainText("01/01/2027");

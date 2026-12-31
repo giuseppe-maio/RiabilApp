@@ -27,12 +27,18 @@ export const test = base.extend<{ browserErrors: void }>({
 export { expect };
 export const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
 export async function go(p: Page, name: string) {
-  if (!(await button(p, name).isVisible()) && (await button(p, "Menu").isVisible())) await button(p, "Menu").click();
-  await button(p, name).click();
+  const tiles = p.getByRole("navigation", { name: "Area di lavoro" });
+  if (!(await tiles.isVisible())) await button(p, "Home").click();
+  await tiles.getByRole("button", { name, exact: true }).click();
 }
 export async function login(p: Page, center: boolean) {
   await p.goto("/");
-  await button(p, center ? "Entra nel centro" : "Entra nello studio").click();
+  await button(p, center ? "Entra nello studio medico" : "Entra come professionista").click();
+  await expect(p.getByRole("heading", { level: 1 })).toHaveText("Home");
+}
+export async function loginToAgenda(p: Page, center: boolean) {
+  await login(p, center);
+  await go(p, "Agenda");
   await expect(p.locator(".week-grid")).toBeVisible();
 }
 export async function snapshot(p: Page, name: string) {

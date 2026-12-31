@@ -1,49 +1,40 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useState } from "react";
 import { version } from "../package.json";
-import type { Catalog } from "./navigation";
+import { profileTitles, type Catalog } from "./navigation";
 import { useChanges } from "./ui/Changes";
-import { Button } from "./ui/Controls";
+import { Button, IconButton } from "./ui/Controls";
 import { Icon } from "./ui/Icon";
 
-export function Header({ catalog, csrf, children }: { catalog?: Catalog; csrf?: string; children?: ReactNode }) {
-  const [menu, setMenu] = useState(false),
-    [info, setInfo] = useState(false);
+type HeaderProps = { catalog?: Catalog; csrf?: string; onHome?: () => void };
+
+export function Header({ catalog, csrf, onHome }: HeaderProps) {
+  const [info, setInfo] = useState(false);
   const { leave } = useChanges();
-  const header = useRef<HTMLElement>(null);
   const org = catalog?.organization;
-  const center = org?.profile === "CENTER";
-  function close() {
-    setMenu(false);
-    setInfo(false);
-  }
   return (
     <header
       className="app-header no-print"
-      ref={header}
       onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          header.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus();
-          close();
+        if (info && e.key === "Escape") {
+          e.currentTarget.querySelector<HTMLButtonElement>(".organization")?.focus();
+          setInfo(false);
         }
       }}
       onBlur={(e) => {
-        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) close();
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setInfo(false);
       }}
     >
       <div className="top">
         <div className="shell">
-          {org && (
-            <Button
+          {onHome && (
+            <IconButton
               variant="quiet"
-              className="menu-toggle"
-              icon={menu ? "close" : "menu"}
-              aria-label="Menu"
-              title="Menu"
-              aria-controls="sections"
-              aria-expanded={menu}
+              className="home-button"
+              icon="home"
+              label="Home"
               onClick={() => {
-                setMenu(!menu);
                 setInfo(false);
+                onHome();
               }}
             />
           )}
@@ -56,17 +47,14 @@ export function Header({ catalog, csrf, children }: { catalog?: Catalog; csrf?: 
             <Button
               variant="quiet"
               className="organization"
-              icon={center ? "center" : "home"}
-              aria-label={org.name + " · " + (center ? "Centro" : "Studio") + " · Demo · Catalogo prestazioni"}
+              icon={org.profile === "CENTER" ? "center" : "person"}
+              aria-label={org.name + " · " + profileTitles[org.profile] + " · Demo · Catalogo prestazioni"}
               aria-expanded={info}
               aria-controls="catalog"
-              onClick={() => {
-                setInfo(!info);
-                setMenu(false);
-              }}
+              onClick={() => setInfo(!info)}
             >
               <span className="org-name">{org.name}</span>
-              <span className="short-name">{center ? "Centro" : "Studio"} · Demo</span>
+              <span className="short-name">{profileTitles[org.profile]}</span>
               <Icon name="down" size={15} />
             </Button>
           )}
@@ -82,8 +70,8 @@ export function Header({ catalog, csrf, children }: { catalog?: Catalog; csrf?: 
               }}
             >
               <input type="hidden" name="_csrf" value={csrf} />
-              <Button variant="quiet" type="submit" icon="logout">
-                Cambia profilo
+              <Button variant="quiet" type="submit" icon="logout" aria-label="Cambia profilo" title="Cambia profilo">
+                <span>Cambia profilo</span>
               </Button>
             </form>
           )}
@@ -93,7 +81,7 @@ export function Header({ catalog, csrf, children }: { catalog?: Catalog; csrf?: 
         <div id="catalog" hidden={!info} className="catalog shell">
           <h2>{org.name}</h2>
           <p>
-            {center ? "Profilo centro" : "Profilo domiciliare"} ·{" "}
+            {profileTitles[org.profile]} ·{" "}
             {org.therapists === 1 ? "1 terapista" : org.therapists + " terapisti"}
             {org.administrators > 0 && " · " + org.administrators + " amministratore"}
           </p>
@@ -117,18 +105,6 @@ export function Header({ catalog, csrf, children }: { catalog?: Catalog; csrf?: 
             </tbody>
           </table>
         </div>
-      )}
-      {org && (
-        <nav
-          id="sections"
-          className={"shell sections" + (menu ? " open" : "")}
-          aria-label="Area di lavoro"
-          onClick={(e) => {
-            if ((e.target as Element).closest("button")) close();
-          }}
-        >
-          {children}
-        </nav>
       )}
     </header>
   );

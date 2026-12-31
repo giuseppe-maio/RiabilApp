@@ -1,10 +1,20 @@
-# React interface · testing December 29, 2026
+# React interface · testing through December 31, 2026
 
 The [P0–P8 plan](UI_PLAN.md) uses demo 0.11.0 at revision `40d87da` on `develop` as its baseline. The changes cover the frontend, guides and tests. The session still determines the organization. The API, permissions, transactions, PDF templates, CSV format, schema, RF/RT classifications and v1.2 decisions remain unchanged.
 
+## Profile landing pages
+
+On December 31, 2026, the profile picker and workspace navigation changed. **Entra come professionista** opens four tiles and **Entra nello studio medico** opens six. **Home** returns to the current profile's tiles. **Cambia profilo** ends the session. The demo organization names, identities and capabilities stay unchanged (RF-ORG-001/002 and RF-DEMO-002).
+
+The browser checks cover RF-OPS-003, RT-ARC-003 and RT-TST-003. They verify the available tiles before any calendar request, the **Home** button from every section, keyboard focus, smaller screens, the **Catalogo prestazioni** panel, unsaved edits and **Agenda → Stampe PDF**. Calendar filters survive a trip through **Home** and reset on profile change.
+
+Run `$env:RIABIL_BROWSER = 'chrome'` and `./scripts/verify-ui.ps1 -Phone` from the project root. Add `$env:RIABIL_CAPTURE = 'home-review'` before the run to save screenshots under `frontend/ui-evidence/home-review/`. On Windows with Node 26.12.1, npm 11.11.0 and Docker Engine 29.5.3, the build, 4 component checks, 27 browser checks and 1 restart check passed. The browser checks include concurrent edits with two tabs and switching between the two organizations. Separate Java integration results below refer to the earlier P0–P8 work.
+
+An additional Chrome check at 15 widths from 320 to 1440 pixels found no horizontal overflow on either landing page. Both headers stayed on one row. Clicking the padding or the description on the **Agenda** tile opened the calendar.
+
 ## Repeat the verification
 
-The English scripts were retested on Windows using PowerShell 7.7.0, Node 26.12.1, npm 11.11 and Chrome. With `-Phone`, all four component checks, 25 browser checks and the restart check passed. The [deployment guide](VPS_UPDATES.md) covers separate local tests of the two demo instances.
+The December 29 baseline used PowerShell 7.7.0, Node 26.12.1, npm 11.11 and Chrome on Windows. With `-Phone`, all four component checks, 25 browser checks and the restart check passed. The [deployment guide](VPS_UPDATES.md) covers separate local tests of the two demo instances.
 
 From the root of the repository, with Docker in Linux mode, PowerShell 7.3 or later and the project versions on the PATH, run the following commands. Use a free port 5182 for isolated component testing.
 
@@ -58,7 +68,7 @@ The table recalls the main requirements. For the full list by phase see the [pla
 
 ### Cross-checks and limits
 
-- In the last run on `127.0.0.1:32771` all 30 tests were passed, with 4 on the components, 25 on the demo and 1 on the reopened volume. Including long names, forced colors, independent removal of filters, Esc on the module and B3 at 390 px in 3,0 s. The local testing instances were stopped while retaining the volumes.
+- In the P8 run on `127.0.0.1:32771`, all 30 tests passed, with 4 on the components, 25 on the demo and 1 on the reopened volume. They covered long names, forced colors, independent removal of filters, Esc on the form and B3 at 390 px in 3.0 s. The local testing instances were stopped while retaining the volumes.
 - In the full desktop test on `127.0.0.1:32769`, scenario preparation in 27,6 s and 24 path tests in 59,4 s, as well as 4 component tests and one after reboot. Automatic durabilitys for A1, A2, A3 and B1 respectively 1,69, 1,89, 1,79 and 1,76 s. B2 and B4 together 1,85 s, B3 2,85 s and B5 2,71 s. Operator measurements, usage errors, service requests, and out-of-application steps should be detected with [practice](pilots/PRACTICE.md) and [center](pilots/CENTER.md) cards. The thresholds remain to be agreed in DEC-022.
 - A local comparison of the initial UI and the updated PDF was also performed on the same database. 11 pairs, 13 pages per version, were compared with Playwright and pypdf. Extract text, order, size and number of pages coincide for both weeks, the Room B filter with Therapist 2 and the empty and compiled facsimiles of the two profiles. Physical printer verification remains manual.
 - Axe scanning on main routes, keyboard usage, and 360, 390, 768, 1280, and 1440 px verification. The 200% useful space was played with a window of 640 × 420 px. For manual acceptance, try 200% native zoom, a real touch screen, and a screen reader. Check field names, error announcement, focus on returning from dialogue, sitting line, and absence of repeated announcements during the update. Automatic testing does not certify conformity.

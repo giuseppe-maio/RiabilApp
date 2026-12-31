@@ -3,9 +3,10 @@ import { test, expect, go, button, snapshot, fit, visitDay, groupMonth } from ".
 test("Inspect forms using synthetic demo data", async ({ page: p }) => {
   test.skip(!groupMonth || !visitDay, "Requires an instance prepared by start-demo");
   await p.goto("/");
-  await expect(button(p, "Entra nel centro")).toBeVisible();
+  await expect(button(p, "Entra nello studio medico")).toBeVisible();
   await snapshot(p, "login");
-  await button(p, "Entra nel centro").click();
+  await button(p, "Entra nello studio medico").click();
+  await go(p, "Agenda");
   await p.locator(".week-grid").waitFor();
   await button(p, "Giornaliera").click();
   await p.getByLabel("Giorno", { exact: true }).fill(visitDay!);
@@ -21,7 +22,7 @@ test("Inspect forms using synthetic demo data", async ({ page: p }) => {
   await snapshot(p, "conflict");
   p.once("dialog", (d) => d.accept());
   await p.reload();
-  await p.locator(".week-grid").waitFor();
+  await expect(p.getByRole("heading", { level: 1 })).toHaveText("Home");
   for (const [tab, heading, file] of [
     ["Gestione quotidiana", "Scheda paziente", "patient"],
     ["Regole e comunicazioni", "Regole della posturale", "rules"],

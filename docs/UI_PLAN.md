@@ -2,7 +2,9 @@
 
 **Status** — Plan implemented in the React sources of the 0.11.0 demo from `develop`, revision `40d87da`. The reliefs on the starting code describe that revision. See [testing and elements yet to be verified manually](UI_TESTING.md) for P0–P8 results.
 
-**Goal** — By opening the practice or center, the operator enters the work week directly. It recognizes organization, period and filters, sees what actions are available and, after each command, can distinguish a confirmed outcome from a data to be verified. The same path must work on the computer and on the phone.
+**Navigation update, December 31, 2026** — The [profile landing pages](UI_TESTING.md#profile-landing-pages) supersede the original P2 menu and direct entry into the work week. Choose **Agenda** from **Home** to open the calendar.
+
+**Original goal** — Enter the work week directly, identify the organization, period and filters, and distinguish confirmed outcomes from data that needs verification. Support the same workflows on desktop and phone.
 
 **Technical approach** — Keep the React SPA with functional components, TypeScript in strict mode, Vite and CSS. The Java backend continues to serve assets and decide permissions, availability, and results. Exclude migrations to Angular, porting libraries of the CCE, Kendo, Bootstrap, Nx, global stores and a new router for this intervention. No new service, endpoint, or data schema is needed for the proposed perimeter.
 

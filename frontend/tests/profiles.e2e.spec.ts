@@ -6,6 +6,17 @@ for (const center of [false, true])
     p.on("request", (r) => paths.push(new URL(r.url()).pathname));
     await login(p, center);
     const id = center ? "center" : "practice";
+    await snapshot(p, id + "-home");
+    const tiles = p.getByRole("navigation", { name: "Area di lavoro" });
+    await expect(tiles.getByRole("button")).toHaveCount(center ? 6 : 4);
+    await expect(button(p, "Agenda")).toHaveAccessibleDescription("Pianifica e sposta le visite.");
+    for (const name of ["Agenda", "Report", "Gestione quotidiana", "Amministrazione"])
+      await expect(button(p, name)).toBeVisible();
+    for (const name of ["Posturale di gruppo", "Regole e comunicazioni"])
+      await expect(button(p, name)).toHaveCount(center ? 1 : 0);
+    expect(paths).not.toContain("/api/v1/agenda");
+    await go(p, "Agenda");
+    await expect(p.locator(".week-grid")).toBeVisible();
     await snapshot(p, id);
     await fit(p);
     const room = p.getByLabel("Filtra per stanza");
@@ -14,8 +25,6 @@ for (const center of [false, true])
       await expect(p.locator(".week-grid thead")).not.toContainText("Stanza B");
     } else {
       await expect(room).toHaveCount(0);
-      for (const name of ["Posturale di gruppo", "Regole e comunicazioni"])
-        await expect(button(p, name)).toHaveCount(0);
     }
     await p.locator(".week-grid thead button").first().click();
     await expect(button(p, "Giornaliera")).toHaveAttribute("aria-pressed", "true");

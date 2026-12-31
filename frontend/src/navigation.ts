@@ -12,14 +12,47 @@ export type Catalog = {
   };
   services: { id: string; name: string; mode: "INDIVIDUAL" | "GROUP"; locationKind: "HOME" | "CENTER" }[];
 };
-export type View = "agenda" | "reports" | "groups" | "daily" | "admin" | "rules";
-type Destination = { id: View; title: string; icon: IconName; center?: boolean };
+export const profileTitles = {
+  SOLE_PRACTITIONER: "Professionista",
+  CENTER: "Studio medico",
+};
+
+type Destination = {
+  id: "agenda" | "reports" | "groups" | "daily" | "admin" | "rules";
+  title: string;
+  icon: IconName;
+  description: string;
+  center?: boolean;
+};
+export type View = "home" | Destination["id"];
 const destinations: Destination[] = [
-  { id: "agenda", title: "Agenda", icon: "agenda" },
-  { id: "reports", title: "Report", icon: "reports" },
-  { id: "groups", title: "Posturale di gruppo", icon: "groups", center: true },
-  { id: "daily", title: "Gestione quotidiana", icon: "daily" },
-  { id: "admin", title: "Amministrazione", icon: "admin" },
-  { id: "rules", title: "Regole e comunicazioni", icon: "rules", center: true },
+  { id: "agenda", title: "Agenda", icon: "agenda", description: "Pianifica e sposta le visite." },
+  { id: "reports", title: "Report", icon: "reports", description: "Stampa riepiloghi e moduli." },
+  {
+    id: "groups",
+    title: "Posturale di gruppo",
+    icon: "groups",
+    description: "Gestisci presenze e recuperi.",
+    center: true,
+  },
+  {
+    id: "daily",
+    title: "Gestione quotidiana",
+    icon: "daily",
+    description: "Gestisci pazienti e risorse.",
+  },
+  {
+    id: "admin",
+    title: "Amministrazione",
+    icon: "admin",
+    description: "Controlla incassi e saldi.",
+  },
+  {
+    id: "rules",
+    title: "Regole e comunicazioni",
+    icon: "rules",
+    description: "Gestisci permessi e messaggi.",
+    center: true,
+  },
 ];
 export const navigation = (center: boolean) => destinations.filter((item) => center || !item.center);

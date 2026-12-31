@@ -62,6 +62,6 @@ test("B3 · queue, offer, delivery and exactly one acceptance", async ({ page: p
   await fit(p);
   await snapshot(p, "response");
   await p.reload();
-  await p.locator(".week-grid").waitFor();
+  await expect(p.getByRole("heading", { level: 1 })).toHaveText("Home");
   expect((await board()).offers.map((o: { state: string }) => o.state)).toEqual(["ACCEPTED"]);
 });

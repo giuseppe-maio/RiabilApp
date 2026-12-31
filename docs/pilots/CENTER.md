@@ -11,9 +11,9 @@ Copy the card to `piloti-locali/`. Record the role each action plays. The demo c
 | Current procedure, sample, repetitions and duration of detection | |
 | Thresholds for timing, conflict, contact errors, and assistance | |
 
-From URL of `scripts/start-demo.ps1` choose **Entra nel centro**. Use the **VisitDay** and **GroupMonth** indicated. Repeat the cases with the same synthetic data in the usual procedure and in RiabilApp. Measure each path from the request to confirmation. Write down separately the interventions of the administration and those of the therapist.
+Open the URL returned by `./scripts/start-demo.ps1` and choose **Entra nello studio medico**. Use the **VisitDay** and **GroupMonth** indicated. Repeat the cases with the same synthetic data in the usual procedure and in RiabilApp. Measure each path from the request to confirmation. Write down separately the interventions of the administration and those of the therapist.
 
-On login, check the 12 individual visits of the week in **CalendarWeek**. On your phone, open **Filtri**. Filter by therapist and use **Stampe PDF** to get the summary filtered. For B1 select **Giornaliera** and the date **VisitDay**.
+Choose **Agenda** to check the 12 individual visits in **CalendarWeek**. On your phone, open **Filtri**. Filter by therapist and use **Stampe PDF** to get the filtered summary. For B1 select **Giornaliera** and the date **VisitDay**. Use the **Home** icon to switch sections.
 
 | Case | Actions | What to Watch |
 | --- | --- | --- |

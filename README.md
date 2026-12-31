@@ -12,7 +12,12 @@ $demo.URL
 $demo.Scenarios
 ```
 
-Open the URL on the computer running Docker. **Entra nello studio** opens the home-visit calendar. **Entra nel centro** opens the center calendar with four therapists, a separate administrator, rooms and equipment. Each profile has 12 synthetic patients scheduled over five weekdays and a completed visit with a payment recorded in the launch month. Use **Cambia profilo** to switch. Select the organization name to see staff and services. On phones, use **Menu** to navigate. Unsaved forms ask for confirmation before you leave.
+Open the URL on the computer running Docker. Choose **Entra come professionista** for the home-visit practice or **Entra nello studio medico** for the center with four therapists, a separate administrator, rooms and equipment. Each profile opens its own **Home** page.
+
+- **Professionista** has four tiles for **Agenda**, **Report**, **Gestione quotidiana** and **Amministrazione**.
+- **Studio medico** also has **Posturale di gruppo** and **Regole e comunicazioni**.
+
+Choose **Agenda** to see 12 synthetic patients scheduled over five weekdays. Each profile also has a completed visit with a payment recorded in the launch month. On desktop and mobile, the **Home** icon returns to the tiles and **Cambia profilo** returns to profile selection. Select the organization name to see staff and services. Unsaved forms ask for confirmation before you leave.
 
 Every run creates a separate project and volume. Keep `$demo.Project` to resume it. Use `./scripts/start-demo.ps1 -Port 18081` to select a port. The scenario data includes the following dates.
 
@@ -48,14 +53,14 @@ Open [the local app](http://127.0.0.1:18080/). The Java backend serves the compi
 
 ### Individual appointments
 
-1. In the center choose **Nuova prenotazione**, select the patient, time, therapist, room and machine, then choose **Conferma prenotazione**. The day view shows the location and resources.
+1. In the center choose **Agenda → Nuova prenotazione**, select the patient, time, therapist, room and machine, then choose **Conferma prenotazione**. The day view shows the location and resources.
 2. Book another patient at the same time with a different therapist and room but the same machine. The server reports a conflict. Select the second machine and confirm.
 3. Choose **Sposta** or **Annulla** and enter a reason. Canceling releases the resources and retains the booking in the day's history.
 4. In the practice, a 45-minute home visit at 09:15 ends at 10:00. Try a visit at a different address at 10:20, then at 10:30. This fixture allows 30 minutes for travel. The pilot travel policy is still open.
 
 ### Weekly calendar and PDF reports
 
-The default view is **Agenda → Settimanale**, Monday through Friday. **Giornaliera** also covers weekends. Press **+** in a time slot to book. To reschedule, drag a visit or choose **Sposta**, adjust the minutes and confirm the reason. Select a weekday to open its day view.
+**Agenda** opens in **Settimanale** view, Monday through Friday. **Giornaliera** also covers weekends. Press **+** in a time slot to book. To reschedule, drag a visit or choose **Sposta**, adjust the minutes and confirm the reason. Select a weekday to open its day view.
 
 In the center each day has a column per room. Visits and group sessions occupy their full time intervals. **Filtra per stanza** works together with the therapist filter in both views. The selected cell supplies the room when adding or dragging a visit.
 
@@ -73,7 +78,7 @@ The calendar accepts the full outstanding balance in euros. **Amministrazione** 
 
 ### Group postural exercise
 
-1. Choose **Entra nel centro → Posturale di gruppo**. Set **Mese di attività** to June 2026 to include past sessions.
+1. Choose **Entra nello studio medico → Posturale di gruppo**. Set **Mese di attività** to June 2026 to include past sessions.
 2. Select **Nuovo gruppo**, enter a name and a room, set capacity to two and schedule Tuesdays at 17:00 and Thursdays at 18:00. Save and select **Genera sedute del mese**. The nine sessions also appear in the calendar. Repeating the operation keeps the same nine sessions.
 3. Choose **Nuovo abbonamento**, select a patient and May 20, 2026 as the registration date. Confirm, then choose **Iscrivi al gruppo**. The patient appears on all nine attendance lists.
 4. Repeat for a second patient. A third patient can subscribe, but enrollment reports that the group is full.
@@ -117,7 +122,7 @@ These named examples belong to the tested volume. Create a completed visit or su
 
 ### Rules and communications
 
-1. In **Centro → Regole e comunicazioni → Regole**, select a version or **Nuova bozza**. Set the effective date, seat limit, minutes from delivery, optional evening window and reason. **Simula regole** shows available seats and the deadline. **Pubblica versione demo** applies the version from its effective date to new entitlements and sessions yet to be generated.
+1. In **Studio medico → Regole e comunicazioni → Regole**, select a version or **Nuova bozza**. Set the effective date, seat limit, minutes from delivery, optional evening window and reason. **Simula regole** shows available seats and the deadline. **Pubblica versione demo** applies the version from its effective date to new entitlements and sessions yet to be generated.
 2. Under **Permessi**, select a patient and channel. Record the synthetic recipient and evidence for a grant or revocation. Assisted phone contact has its own permission. In **Proposte e risposte**, simulate delivery, record a technical outcome or confirm a phone contact.
 3. Enter a sender and offer reference to simulate a response. An unreferenced response goes to review. An operator can associate it with a compatible offer from that sender or archive it with a reason.
 4. The tested volume contains **bozza v1** and offers for December 4, 2026 at 13:00. **Alba Fonti demo** illustrates failed and uncertain delivery, successful delivery and a manually matched response. **Bruno Fonti demo** illustrates revoked messaging permission and phone acceptance. Publication was tested on a second isolated instance.
