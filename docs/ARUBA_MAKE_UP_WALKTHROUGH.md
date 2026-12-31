@@ -2,7 +2,7 @@
 
 Open [demo.riabilapp.it](https://demo.riabilapp.it/), pass the usual access prompt and choose **Entra nello studio medico**. Use **Cambia profilo** if you are in the home-visit practice. On desktop and mobile, choose **Home** to return to the tiles.
 
-The [printable V14 walkthrough](../output/pdf/RiabilApp-Aruba-Make-Up-Guide.pdf) uses the earlier sign-in and navigation labels. For telephone calls, interruptions, the dashboard, waivers and prolonged absences, see [Center make-up operations](RECOVERY_OPERATIONS.md).
+The [printable V15 walkthrough](../output/pdf/RiabilApp-Aruba-Make-Up-Guide.pdf) covers center setup and five tests on Aruba. Use pages 1-6 for prolonged absences, the dashboard, explicit waivers, the telephone queue and interrupted calls. Pages 7-8 cover the optional FIFO and attendance checks. For the underlying rules, see [Center make-up operations](RECOVERY_OPERATIONS.md).
 
 Give Anna the earlier notice time, make her temporarily ineligible, then check that she keeps her place in the first-in, first-out (FIFO) queue. You will also see why a seat stays empty when everyone reaches a limit.
 
